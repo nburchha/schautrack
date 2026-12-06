@@ -6,14 +6,15 @@ const STORAGE_KEY = 'schautrack.queryCache';
 const MAX_AGE = 24 * 60 * 60 * 1000;
 
 // Read-side data the app shows offline. Anything not listed here (admin data,
-// food search results) is never written to disk.
+// food search results) is never written to disk. `settings` is deliberately
+// absent: its page autosaves, so a restored copy that is a moment out of date
+// could be edited and written back over newer server values.
 const PERSISTED_ROOTS = new Set([
   'dashboard',
   'day-entries',
   'weight',
   'note',
   'plan',
-  'settings',
   'savedFoods',
   'todos',
   'todos-day',
@@ -24,7 +25,7 @@ export const persister = createSyncStoragePersister({
   storage: typeof window === 'undefined' ? undefined : window.localStorage,
   key: STORAGE_KEY,
   // localStorage writes are synchronous; coalesce bursts of cache updates.
-  throttleTime: 1_000,
+  throttleTime: 250,
 });
 
 export function persistOptions(

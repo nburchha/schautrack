@@ -52,7 +52,13 @@ test.describe('PWA', () => {
     });
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-    await page.waitForFunction(() => window.localStorage.getItem('schautrack.queryCache') !== null, undefined, { timeout: 10000 });
+    // The cache is written shortly after the first data arrives; wait for the
+    // dashboard query itself, not just for the key to exist.
+    await page.waitForFunction(
+      () => (window.localStorage.getItem('schautrack.queryCache') ?? '').includes('"dashboard"'),
+      undefined,
+      { timeout: 10000 },
+    );
 
     await ctx.setOffline(true);
     await page.reload();

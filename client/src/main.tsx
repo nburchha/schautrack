@@ -44,7 +44,15 @@ void i18nReady.then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ErrorBoundary>
-        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions(queryClient)}>
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={persistOptions(queryClient)}
+          // A restored entry can be seconds old and would count as fresh (staleTime),
+          // so a change saved just before a reload would show its old value. Mark
+          // everything stale: online the screen updates immediately, offline the
+          // failed refetch leaves the saved copy on screen (networkMode offlineFirst).
+          onSuccess={() => void queryClient.invalidateQueries()}
+        >
           <MotionConfig reducedMotion="user">
             <BrowserRouter>
               <App />
