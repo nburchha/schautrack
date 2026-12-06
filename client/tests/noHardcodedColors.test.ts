@@ -49,7 +49,7 @@ describe('no hard-coded colors in components', () => {
           const m = line.match(COLOR);
           if (!m) return false;
           const hex = m[0].startsWith('#') ? m[0].slice(1) : '';
-          return !hex || [3, 4, 6, 8].includes(hex.replace(/\b$/, '').length);
+          return !hex || [3, 4, 6, 8].includes(hex.length);
         })
         .map(({ line, n }) => `${n}: ${line.trim()}`);
       expect(hits).toEqual([]);
