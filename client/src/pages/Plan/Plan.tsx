@@ -59,7 +59,7 @@ export default function Plan() {
     behind: { label: t('plan.trend.behind'), classes: 'bg-warning/10 border-warning/35 text-yellow-300' },
     stalled: { label: t('plan.trend.stalled'), classes: 'bg-warning/10 border-warning/35 text-yellow-300' },
     wrong_direction: { label: t('plan.trend.wrongDirection'), classes: 'bg-destructive/10 border-destructive/35 text-red-300' },
-    insufficient_data: { label: t('plan.trend.insufficientData'), classes: 'bg-surface border-white/6 text-muted-foreground' },
+    insufficient_data: { label: t('plan.trend.insufficientData'), classes: 'bg-surface border-separator text-muted-foreground' },
   };
 
   const { data, isLoading } = useQuery({
@@ -121,7 +121,7 @@ export default function Plan() {
       {/* Status header */}
       <div className="surface overflow-hidden">
         <div className="px-4 pt-4 pb-1">
-          <h3 className="font-display text-[13px] font-bold tracking-wide text-[#c3ccdd]">{t('plan.status.title')}</h3>
+          <h3 className="text-[13px] font-bold tracking-wide text-label-2">{t('plan.status.title')}</h3>
         </div>
         <div className={cn('p-4 grid gap-4', composition ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')}>
           <div>
@@ -256,7 +256,7 @@ export default function Plan() {
                 <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
                   <span>{t('plan.percentToGoal', { percent: progressPct.toFixed(0) })}</span>
                 </div>
-                <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div className="h-2 rounded-full bg-fill-2 overflow-hidden">
                   <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${progressPct}%` }} />
                 </div>
               </div>

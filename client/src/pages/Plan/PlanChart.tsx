@@ -272,7 +272,7 @@ export default function PlanChart({
     return (
       <div className={cn('surface overflow-hidden', className)}>
         <div className="px-4 pt-4 pb-2">
-          <h3 className="font-display text-[13px] font-bold tracking-wide text-[#c3ccdd]">{t('plan.chart.title')}</h3>
+          <h3 className="text-[13px] font-bold tracking-wide text-label-2">{t('plan.chart.title')}</h3>
         </div>
         <div className="p-8 flex items-center justify-center min-h-[200px]">
           <span className="text-sm text-muted-foreground text-center">{message}</span>
@@ -425,7 +425,7 @@ export default function PlanChart({
   return (
     <div className={cn('surface overflow-hidden', className)}>
       <div className="px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-display text-[13px] font-bold tracking-wide text-[#c3ccdd]">{t('plan.chart.title')}</h3>
+        <h3 className="text-[13px] font-bold tracking-wide text-label-2">{t('plan.chart.title')}</h3>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           <LegendItem swatch={<span className="inline-block h-0.5 w-3 rounded-full bg-primary" />} label={t('plan.chart.legendActual')} />
           {planCurve.length > 0 && (

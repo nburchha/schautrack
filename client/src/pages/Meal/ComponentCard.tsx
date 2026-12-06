@@ -46,7 +46,7 @@ export default function ComponentCard({ component, share, canEdit, busy, onChang
 
   return (
     <li
-      className="rounded-[16px] border border-white/[0.07] bg-white/[0.03] p-3.5"
+      className="rounded-[16px] border border-separator bg-fill-4 p-3.5"
       data-testid="meal-component"
     >
       <div className="flex items-start gap-2">
@@ -57,7 +57,7 @@ export default function ComponentCard({ component, share, canEdit, busy, onChang
               {t('meal.components.per100g', { kcal: formatNumber(Math.round(component.calories_per_100g)) })}
             </span>
             {component.food_id == null && (
-              <span className="rounded-full border border-white/10 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider">
+              <span className="rounded-full border border-separator px-1.5 py-px text-[10px] font-bold uppercase tracking-wider">
                 {t('meal.components.adHoc')}
               </span>
             )}
@@ -104,7 +104,7 @@ export default function ComponentCard({ component, share, canEdit, busy, onChang
             className={cn(
               'inline-flex h-9 items-center gap-1 rounded-md border px-2.5 text-sm tabular-nums transition-colors',
               canEdit
-                ? 'cursor-pointer border-white/10 bg-white/[0.04] hover:border-primary/40 hover:bg-primary/5'
+                ? 'cursor-pointer border-separator bg-fill-4 hover:border-primary/40 hover:bg-primary/5'
                 : 'cursor-default border-transparent px-0',
             )}
             data-testid="meal-component-grams"
@@ -115,7 +115,7 @@ export default function ComponentCard({ component, share, canEdit, busy, onChang
         )}
 
         <div className="flex min-w-0 flex-1 items-center gap-2" title={t('meal.components.share', { percent })}>
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/35" aria-hidden="true">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill-3" aria-hidden="true">
             <div
               className="h-full rounded-full bg-macro-kcal/80 transition-[width] duration-500"
               style={{ width: `${Math.min(100, share * 100)}%` }}
@@ -148,7 +148,7 @@ export default function ComponentCard({ component, share, canEdit, busy, onChang
             <Button size="sm" variant="ghost" onClick={() => setConfirmingDelete(false)}>{t('meal.components.keep')}</Button>
             <Button
               size="sm"
-              variant="destructive"
+              variant="destructiveTinted"
               loading={busy}
               onClick={async () => { await onDelete(); setConfirmingDelete(false); }}
               data-testid="meal-component-remove-confirm"

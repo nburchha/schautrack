@@ -372,7 +372,7 @@ function TodoManager({ onClose, initialAdd, onAddShown }: { onClose: () => void;
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <Button type="button" size="sm" variant="outline" onClick={() => startEdit(todo)}>{t('todos.editButton')}</Button>
-                    <Button type="button" size="sm" variant="destructive" onClick={() => handleDelete(todo.id)}>{t('todos.removeButton')}</Button>
+                    <Button type="button" size="sm" variant="destructiveTinted" onClick={() => handleDelete(todo.id)}>{t('todos.removeButton')}</Button>
                   </div>
                 </div>
               )}

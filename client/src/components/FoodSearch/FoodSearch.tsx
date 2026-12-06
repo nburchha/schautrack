@@ -200,7 +200,7 @@ export function FoodSearch({ onPick, pickLabel, autoFocus, barcode }: Props) {
               <li key={food.id}>
                 <button
                   type="button"
-                  className="flex w-full min-w-0 cursor-pointer items-center gap-2 bg-transparent px-1 py-2.5 text-left transition-colors hover:bg-white/[0.03] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full min-w-0 cursor-pointer items-center gap-2 bg-transparent px-1 py-2.5 text-left transition-colors hover:bg-fill-3 disabled:cursor-not-allowed disabled:opacity-50"
                   onClick={() => choose(food)}
                   disabled={!usable}
                   data-testid="food-search-result"
@@ -213,7 +213,7 @@ export function FoodSearch({ onPick, pickLabel, autoFocus, barcode }: Props) {
                         : t('foodSearch.noKcal')}
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-full border border-white/10 px-2 py-px text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="shrink-0 rounded-full border border-separator px-2 py-px text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                     {t(`foodSearch.source.${food.source}`)}
                   </span>
                 </button>

@@ -26,7 +26,7 @@ export default function AddComponent() {
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['day-entries'] });
       addToast('success', t('meal.addPage.toastAdded', { name: food.name }));
-      navigate(`/entries/${id}`);
+      navigate(`/today/entries/${id}`);
     } catch (err) {
       addToast('error', err instanceof Error ? err.message : t('meal.addPage.toastFailed'));
       throw err;
@@ -37,8 +37,8 @@ export default function AddComponent() {
     <div className="flex flex-col gap-3">
       <header className="flex flex-col gap-3 px-1 pt-1">
         <Link
-          to={`/entries/${id}`}
-          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[13px] text-muted-foreground no-underline transition-colors hover:border-white/20 hover:text-foreground"
+          to={`/today/entries/${id}`}
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-separator bg-fill-4 px-3 py-1.5 text-[13px] text-muted-foreground no-underline transition-colors hover:border-separator hover:text-foreground"
           data-testid="add-component-back"
         >
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -46,7 +46,7 @@ export default function AddComponent() {
           </svg>
           {t('meal.addPage.back')}
         </Link>
-        <h1 className="m-0 font-display text-2xl font-bold text-foreground">{t('meal.addPage.title')}</h1>
+        <h1 className="m-0 text-2xl font-bold text-foreground">{t('meal.addPage.title')}</h1>
       </header>
       <section className="surface p-4" data-testid="add-component">
         <FoodSearch onPick={add} pickLabel={t('meal.addPage.add')} autoFocus barcode={barcodeEnabled} />

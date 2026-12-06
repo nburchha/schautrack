@@ -44,14 +44,14 @@ function detail(components: EntryComponent[], over: Partial<EntryDetailResponse[
   };
 }
 
-function renderPage(path = '/entries/7') {
+function renderPage(path = '/today/entries/7') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
         {/* Mounted like router.tsx does, so MealRoutes' own <Routes> resolve relative to it. */}
         <Routes>
-          <Route path="/entries/:id/*" element={<MealRoutes />} />
+          <Route path="/today/entries/:id/*" element={<MealRoutes />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -87,7 +87,7 @@ describe('Meal page', () => {
 
   it('asks the server for another account\'s entry when ?user= is set, and is read-only', async () => {
     vi.mocked(getEntry).mockResolvedValue(detail([oats]));
-    renderPage('/entries/7?user=42');
+    renderPage('/today/entries/7?user=42');
 
     await screen.findByTestId('meal-title');
     expect(getEntry).toHaveBeenCalledWith(7, 42);
@@ -180,7 +180,7 @@ describe('Meal page', () => {
 
   it('goes back to the meal from the add page without adding anything', async () => {
     vi.mocked(getEntry).mockResolvedValue(detail([oats]));
-    renderPage('/entries/7/add');
+    renderPage('/today/entries/7/add');
 
     await userEvent.click(await screen.findByTestId('add-component-back'));
     expect(await screen.findByTestId('meal-title')).toBeInTheDocument();

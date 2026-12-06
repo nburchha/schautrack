@@ -100,8 +100,8 @@ export default function SavedFoodsRow({ selectedDate, onTracked }: Props) {
 
   return (
     <>
-      <div data-testid="saved-foods-row" className="rounded-2xl border border-white/[0.06] bg-white/[0.015] overflow-hidden">
-        <div className="px-4 py-2 border-b border-white/[0.06] flex items-center justify-between">
+      <div data-testid="saved-foods-row" className="rounded-2xl border border-separator bg-fill-4 overflow-hidden">
+        <div className="px-4 py-2 border-b border-separator flex items-center justify-between">
           <h3 className="text-sm font-medium text-muted-foreground">{t('savedFoods.sectionTitle')}</h3>
           <Button size="sm" variant="outline" onClick={() => setModalOpen(true)}>
             {t('savedFoods.manageButton')}
@@ -141,7 +141,7 @@ export default function SavedFoodsRow({ selectedDate, onTracked }: Props) {
         </div>
 
         {borrowed.length > 0 && (
-          <div className="border-t border-white/[0.06] px-3 pb-3 pt-2" data-testid="saved-foods-shared">
+          <div className="border-t border-separator px-3 pb-3 pt-2" data-testid="saved-foods-shared">
             <p className="mb-1.5 text-xs text-muted-foreground">{t('savedFoods.sharedHeading')}</p>
             <div className="flex flex-wrap gap-1.5">
               {(expanded ? borrowed : borrowed.slice(0, MOBILE_CHIPS)).map(renderChip)}
@@ -284,7 +284,7 @@ function Chip({ food, loading, quantityPickerOpen, onTrack, onOpenQuantity, onCl
         onContextMenu={handleContextMenu}
         disabled={loading}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-full border border-border bg-white/[0.02] px-3 py-1 text-sm',
+          'inline-flex items-center gap-1.5 rounded-full border border-border bg-fill-4 px-3 py-1 text-sm',
           'hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-colors cursor-pointer',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           'touch-none', // prevent iOS text-selection callout on long-press

@@ -109,7 +109,7 @@ function UserList({ users, onDelete }: { users: { id: number; email: string; ema
               {' \u00B7 '}
               {new Date(user.created_at).toLocaleDateString()}
             </span>
-            <Button size="sm" variant="destructive" onClick={() => onDelete(user.id)}>{t('admin.delete')}</Button>
+            <Button size="sm" variant="destructiveTinted" onClick={() => onDelete(user.id)}>{t('admin.delete')}</Button>
           </div>
         ))}
         {visible.length === 0 && (

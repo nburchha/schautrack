@@ -46,7 +46,7 @@ export function usePullToRefresh({ onRefresh, enabled }: Options) {
     };
 
     const onStart = (e: TouchEvent) => {
-      if (busy || window.scrollY > 0 || document.body.style.overflow === 'hidden') return;
+      if (busy || window.scrollY > 0 || document.body.style.overflow === 'hidden' || document.body.hasAttribute('data-scroll-locked') || document.querySelector('[data-stack-layer]')) return;
       startY = e.touches[0]?.clientY ?? null;
       startX = e.touches[0]?.clientX ?? 0;
     };

@@ -80,8 +80,8 @@ export default function Meal() {
 
   const back = (
     <Link
-      to="/dashboard"
-      className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[13px] text-muted-foreground no-underline transition-colors hover:border-white/20 hover:text-foreground"
+      to="/today"
+      className="inline-flex w-fit items-center gap-1.5 rounded-full border border-separator bg-fill-4 px-3 py-1.5 text-[13px] text-muted-foreground no-underline transition-colors hover:border-separator hover:text-foreground"
       data-testid="meal-back"
     >
       <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -115,7 +115,7 @@ export default function Meal() {
       <header className="flex flex-col gap-3 px-1 pt-1">
         {back}
         <div className="min-w-0">
-          <h1 className="m-0 truncate font-display text-2xl font-bold text-foreground" data-testid="meal-title">
+          <h1 className="m-0 truncate text-2xl font-bold text-foreground" data-testid="meal-title">
             {entry.name || t('meal.untitled')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -153,7 +153,7 @@ export default function Meal() {
         <SectionLabel
           right={canEdit ? (
             <Button asChild size="sm" variant="outline">
-              <Link to={`/entries/${entry.id}/add`} className="no-underline" data-testid="meal-add-component">
+              <Link to={`/today/entries/${entry.id}/add`} className="no-underline" data-testid="meal-add-component">
                 <span aria-hidden="true">+</span> {t('meal.components.add')}
               </Link>
             </Button>
@@ -164,7 +164,7 @@ export default function Meal() {
         </SectionLabel>
 
         {components.length === 0 ? (
-          <div className="rounded-[14px] border border-dashed border-white/10 px-4 py-6 text-center" data-testid="meal-direct">
+          <div className="rounded-[14px] border border-dashed border-separator px-4 py-6 text-center" data-testid="meal-direct">
             <p className="m-0 text-sm font-semibold text-foreground">{t('meal.direct.title')}</p>
             <p className="m-0 mt-1 text-sm text-muted-foreground">{t('meal.direct.body')}</p>
           </div>

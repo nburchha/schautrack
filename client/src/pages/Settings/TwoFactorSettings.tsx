@@ -172,7 +172,7 @@ export default function TwoFactorSettings({ totpEnabled, onUpdate }: Props) {
             {t('twofa.enabledNotice')}
           </p>
           <div className="border-t border-border pt-3 mt-1">
-            <Button type="button" variant="destructive" className="w-full" loading={loading} onClick={handleDisable}>
+            <Button type="button" variant="destructiveTinted" className="w-full" loading={loading} onClick={handleDisable}>
               {t('twofa.disableButton')}
             </Button>
           </div>

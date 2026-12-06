@@ -66,7 +66,7 @@ export default function ShareCard({ view, todayStr, onDotClick, onSelect }: Prop
     >
       <div className={cn(
         'mb-1 inline-flex items-center gap-1.5 border-b-2 pb-0.5 transition-colors',
-        isActive ? 'border-primary' : 'border-transparent group-hover:border-white/15'
+        isActive ? 'border-primary' : 'border-transparent group-hover:border-separator'
       )}>
         {editing && canEditLabel ? (
           <input

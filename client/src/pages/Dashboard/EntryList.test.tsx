@@ -63,15 +63,15 @@ describe('EntryList -> meal page', () => {
   it('opens the meal page when the card is clicked', async () => {
     renderList([entry()]);
     await userEvent.click(screen.getByTestId('entry-row'));
-    expect(screen.getByTestId('where')).toHaveTextContent('/entries/7');
+    expect(screen.getByTestId('where')).toHaveTextContent('/today/entries/7');
   });
 
   it('opens the meal page through the chevron link', async () => {
     renderList([entry()]);
     const link = screen.getByRole('link', { name: /open details for porridge/i });
-    expect(link).toHaveAttribute('href', '/entries/7');
+    expect(link).toHaveAttribute('href', '/today/entries/7');
     await userEvent.click(link);
-    expect(screen.getByTestId('where')).toHaveTextContent('/entries/7');
+    expect(screen.getByTestId('where')).toHaveTextContent('/today/entries/7');
   });
 
   it('keeps the controls inside the card to themselves', async () => {
@@ -84,7 +84,7 @@ describe('EntryList -> meal page', () => {
 
   it('carries the linked account into the link so the right entry is read', () => {
     renderList([entry()], { viewUserId: 42, canEdit: false });
-    expect(screen.getByRole('link', { name: /open details/i })).toHaveAttribute('href', '/entries/7?user=42');
+    expect(screen.getByRole('link', { name: /open details/i })).toHaveAttribute('href', '/today/entries/7?user=42');
   });
 });
 

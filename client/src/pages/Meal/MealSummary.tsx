@@ -60,7 +60,7 @@ export default function MealSummary({ entry, caloriesEnabled }: Props) {
           {split ? (
             <>
               <div
-                className="flex h-2.5 overflow-hidden rounded-full bg-black/35"
+                className="flex h-2.5 overflow-hidden rounded-full bg-fill-3"
                 role="img"
                 aria-label={(['protein', 'carbs', 'fat'] as const)
                   .map((k) => `${MACRO_LABELS[k].label} ${formatNumber(Math.round(split[k] * 100))}%`)
@@ -125,7 +125,7 @@ function MacroTile({ macroKey, value, known, total, incomplete, components }: {
 
   return (
     <div
-      className="flex min-w-0 flex-col gap-0.5 last:col-span-2 sm:last:col-span-1 rounded-[14px] border border-white/[0.07] bg-white/[0.03] px-3 py-2.5"
+      className="flex min-w-0 flex-col gap-0.5 last:col-span-2 sm:last:col-span-1 rounded-[14px] border border-separator bg-fill-4 px-3 py-2.5"
       title={hint}
       data-testid={`meal-total-${macroKey}`}
     >

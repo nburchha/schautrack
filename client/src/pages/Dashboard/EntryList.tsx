@@ -86,7 +86,7 @@ function EntryRow({ entry, canEdit, enabledMacros, caloriesEnabled, autoCalcCalo
   const addToast = useToastStore((s) => s.addToast);
   const { user } = useAuth();
   const navigate = useNavigate();
-  const mealPath = `/entries/${entry.id}${viewUserId ? `?user=${viewUserId}` : ''}`;
+  const mealPath = `/today/entries/${entry.id}${viewUserId ? `?user=${viewUserId}` : ''}`;
   const componentCount = entry.componentCount ?? 0;
 
   // The whole card opens the meal page. Anything interactive inside it (name
@@ -180,8 +180,8 @@ function EntryRow({ entry, canEdit, enabledMacros, caloriesEnabled, autoCalcCalo
     <SwipeToDelete enabled={canEdit && !editing} onDelete={handleDelete} label={t('entries.deleteEntryAriaLabel')}>
     <div
       className={cn(
-        'cursor-pointer py-0.5 transition-colors duration-150 hover:bg-white/[0.02]',
-        editing && 'rounded-[10px] bg-[#0ea5e9]/5',
+        'cursor-pointer py-0.5 transition-colors duration-150 hover:bg-fill-3',
+        editing && 'rounded-[10px] bg-tint-soft',
       )}
       onClick={handleCardClick}
       data-testid="entry-row"
@@ -194,7 +194,7 @@ function EntryRow({ entry, canEdit, enabledMacros, caloriesEnabled, autoCalcCalo
           ) : (
             <button
               type="button"
-              className={cn('bg-transparent border border-transparent px-2 py-0.5 text-[15px] font-semibold text-foreground text-left truncate w-full rounded-md transition-colors', canEdit ? 'cursor-pointer hover:text-[#0ea5e9]' : 'cursor-default')}
+              className={cn('bg-transparent border border-transparent px-2 py-0.5 text-[15px] font-semibold text-foreground text-left truncate w-full rounded-md transition-colors', canEdit ? 'cursor-pointer hover:text-tint' : 'cursor-default')}
               onClick={() => handleEdit('name', entry.name)}
               disabled={!canEdit}
             >
@@ -230,7 +230,7 @@ function EntryRow({ entry, canEdit, enabledMacros, caloriesEnabled, autoCalcCalo
         )}
         <Link
           to={mealPath}
-          className="size-7 flex items-center justify-center rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors shrink-0"
+          className="size-7 flex items-center justify-center rounded-[10px] text-muted-foreground hover:text-foreground hover:bg-fill-3 transition-colors shrink-0"
           aria-label={t('entries.openMeal', { name: entry.name || t('entries.unnamedEntryFallback') })}
           title={t('entries.openMealTitle')}
           data-testid="entry-open"
@@ -294,7 +294,7 @@ function EntryRow({ entry, canEdit, enabledMacros, caloriesEnabled, autoCalcCalo
             );
           })}
           {componentCount > 0 && (
-            <span className="rounded-full border border-white/10 px-2 py-px text-[11px] text-muted-foreground" data-testid="entry-component-count">
+            <span className="rounded-full border border-separator px-2 py-px text-[11px] text-muted-foreground" data-testid="entry-component-count">
               {t('entries.componentCount', { count: componentCount })}
             </span>
           )}

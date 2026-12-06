@@ -157,7 +157,7 @@ function AdjustmentForm({ onClose, goal, autoCalcCalories }: Omit<Props, 'open'>
                   type="button"
                   data-testid="goal-adjust-pick"
                   onClick={() => applyPick(pick)}
-                  className="flex w-full flex-col items-start gap-0.5 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-left transition-colors hover:border-white/20 hover:bg-white/[0.06]"
+                  className="flex w-full flex-col items-start gap-0.5 rounded-md border border-separator bg-fill-4 px-3 py-2 text-left transition-colors hover:border-separator hover:bg-fill-3"
                 >
                   <span className="max-w-full truncate text-sm font-semibold">{pick.reason ?? t('goalAdjust.noReason')}</span>
                   <PickSummary pick={pick} macroKeys={macroKeys} caloriesEnabled={showCalories} />

@@ -10,7 +10,6 @@ import { formatDate } from '@/lib/format';
 import { QueryError } from '@/components/ui/QueryError';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { Sheet } from '@/components/ui/Sheet';
-import { Fab } from '@/components/ui/Fab';
 import TodayPanel from './TodayPanel';
 import AdjustmentSheet from './AdjustmentSheet';
 import EntryForm from './EntryForm';
@@ -147,7 +146,7 @@ export default function Dashboard() {
         {/* Ghost date pill: the real (transparent) input sits on top so keyboard
             entry and the aria-label keep working, and onClick calls showPicker()
             so the calendar opens on desktop too — see openDatePicker. */}
-        <div className="relative inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:border-white/20 hover:text-foreground">
+        <div className="relative inline-flex items-center gap-1.5 rounded-full border border-separator bg-fill-4 px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:border-separator hover:text-foreground">
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" />
           </svg>
@@ -193,13 +192,12 @@ export default function Dashboard() {
         />
       )}
 
-      {/* One add-food flow at every width: the FAB opens the sheet, which is a
+      {/* One add-food flow at every width: the tab bar's Add button opens the sheet (/today?add=1), a
           bottom sheet on mobile and a centered dialog on desktop. Desktop used
           to get an always-open inline form instead; two flows meant two sets of
           behaviour to keep in step for no gain. */}
       {canEdit && (
         <>
-          <Fab aria-label={t('entries.addFood')} onClick={() => setAddOpen(true)} />
           <Sheet open={addOpen} onClose={() => setAddOpen(false)} title={t('entries.addFood')}>
             <SavedFoodsRow selectedDate={selectedDate} onTracked={() => setAddOpen(false)} />
             <EntryForm

@@ -55,7 +55,7 @@ export default function OIDCSettings({ linked, onUpdate }: Props) {
   return (
     <div className="surface overflow-hidden">
       <div className="px-4 pt-4 pb-1">
-        <h3 className="font-display text-[13px] font-bold tracking-wide text-[#c3ccdd]">{t('oidc.heading')}</h3>
+        <h3 className="text-[13px] font-bold tracking-wide text-label-2">{t('oidc.heading')}</h3>
       </div>
       <div className="p-4 flex flex-col gap-2">
         <div className="flex items-center justify-between py-1.5">

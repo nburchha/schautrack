@@ -52,7 +52,7 @@ export default function DeleteAccount() {
             </label>
             <Button
               type="button"
-              variant="destructive"
+              variant="destructiveTinted"
               loading={loading}
               disabled={!confirm}
               onClick={handleDelete}

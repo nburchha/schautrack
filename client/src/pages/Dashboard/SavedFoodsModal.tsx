@@ -146,7 +146,7 @@ export default function SavedFoodsModal({ isOpen, onClose }: Props) {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[300] bg-background/80 backdrop-blur-sm" />
         <Dialog.Content data-modal-layer="saved-foods" className="fixed left-1/2 top-1/2 z-[300] w-[calc(100%-2rem)] max-w-2xl max-h-[90dvh] -translate-x-1/2 -translate-y-1/2 flex flex-col rounded-xl border-2 border-border bg-card overflow-hidden focus:outline-none">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-separator">
           <Dialog.Title className="text-base font-semibold">{t('savedFoods.modalTitle')}</Dialog.Title>
           <Dialog.Close
             aria-label={t('dashboard.closeAriaLabel')}
@@ -339,8 +339,8 @@ function SavedFoodRow({
 
   return (
     <div className={cn(
-      'group rounded-[10px] border border-border bg-white/[0.015] transition-[border-color,background] duration-150 hover:bg-white/[0.04] hover:border-white/10',
-      editing && 'border-[#0ea5e9]/40 ring-1 ring-primary/40',
+      'group rounded-[10px] border border-border bg-fill-4 transition-[border-color,background] duration-150 hover:bg-fill-3 hover:border-separator',
+      editing && 'border-tint/40 ring-1 ring-primary/40',
     )}>
       {/* Row 1: emoji + name + badges + actions */}
       <div className="flex items-center gap-1.5 px-3 py-2">
@@ -358,7 +358,7 @@ function SavedFoodRow({
         ) : food.emoji ? (
           <button
             type="button"
-            className="size-7 flex items-center justify-center rounded-md border border-transparent text-lg leading-none shrink-0 bg-transparent cursor-pointer hover:border-border hover:bg-white/[0.04]"
+            className="size-7 flex items-center justify-center rounded-md border border-transparent text-lg leading-none shrink-0 bg-transparent cursor-pointer hover:border-border hover:bg-fill-3"
             onClick={() => beginEdit('emoji', food.emoji)}
             title={t('savedFoods.changeEmojiTitle')}
           >
@@ -382,7 +382,7 @@ function SavedFoodRow({
             <button
               type="button"
               className={cn(
-                'bg-transparent border border-transparent px-2 py-0.5 text-[15px] font-semibold text-left truncate w-full rounded-md transition-colors cursor-pointer hover:text-[#0ea5e9]',
+                'bg-transparent border border-transparent px-2 py-0.5 text-[15px] font-semibold text-left truncate w-full rounded-md transition-colors cursor-pointer hover:text-tint',
                 food.name ? 'text-foreground' : 'text-muted-foreground/60 italic',
               )}
               onClick={() => beginEdit('name', food.name)}

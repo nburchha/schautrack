@@ -28,7 +28,7 @@ export default function PlanCard({ weightUnit: contextUnit }: Props) {
     behind: { label: t('plan.card.trend.behind'), classes: 'bg-warning/10 border-warning/35 text-yellow-300' },
     stalled: { label: t('plan.card.trend.stalled'), classes: 'bg-warning/10 border-warning/35 text-yellow-300' },
     wrong_direction: { label: t('plan.card.trend.wrongDirection'), classes: 'bg-destructive/10 border-destructive/35 text-red-300' },
-    insufficient_data: { label: t('plan.card.trend.insufficientData'), classes: 'bg-surface border-white/6 text-muted-foreground' },
+    insufficient_data: { label: t('plan.card.trend.insufficientData'), classes: 'bg-surface border-separator text-muted-foreground' },
   };
 
   if (data?.goal?.status !== 'active') return null;
@@ -48,7 +48,7 @@ export default function PlanCard({ weightUnit: contextUnit }: Props) {
 
   return (
     <Link
-      to="/plan"
+      to="/trends"
       className="surface block p-4 no-underline text-foreground transition-[filter] hover:brightness-110"
     >
       <SectionLabel
@@ -76,7 +76,7 @@ export default function PlanCard({ weightUnit: contextUnit }: Props) {
             <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
               <span>{t('plan.percentToGoal', { percent: progressPct.toFixed(0) })}</span>
             </div>
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div className="h-2 rounded-full bg-fill-2 overflow-hidden">
               <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${progressPct}%` }} />
             </div>
           </div>

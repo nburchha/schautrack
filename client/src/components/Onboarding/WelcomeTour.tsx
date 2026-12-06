@@ -26,11 +26,11 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { key: 'welcome', color: '#6d8cff', art: StreakArt },
-  { key: 'log', color: '#22d3ee', art: LogArt },
-  { key: 'day', color: '#a78bfa', art: DayArt },
-  { key: 'plan', color: '#4ade80', art: PlanArt },
-  { key: 'share', color: '#f472b6', art: ShareArt },
+  { key: 'welcome', color: 'var(--tint)', art: StreakArt },
+  { key: 'log', color: 'var(--protein)', art: LogArt },
+  { key: 'day', color: 'var(--carbs)', art: DayArt },
+  { key: 'plan', color: 'var(--fiber)', art: PlanArt },
+  { key: 'share', color: 'var(--sugar)', art: ShareArt },
 ];
 
 const RING_SIZE = 46;
@@ -179,7 +179,7 @@ export default function WelcomeTour() {
                 cy={RING_SIZE / 2}
                 r={RING_R}
                 fill="none"
-                stroke="rgba(255,255,255,0.09)"
+                stroke="var(--fill-3)"
                 strokeWidth={3}
               />
               <circle
@@ -199,14 +199,14 @@ export default function WelcomeTour() {
               />
             </svg>
             <span
-              className="absolute inset-0 flex items-center justify-center font-display text-[13px] font-bold tabular-nums"
+              className="absolute inset-0 flex items-center justify-center text-[13px] font-bold tabular-nums"
               style={{ color: step.color }}
             >
               {index + 1}
             </span>
           </div>
 
-          <p className="min-w-0 flex-1 truncate font-display text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
             {t(`onboarding.steps.${step.key}.eyebrow`)}
           </p>
 
@@ -215,7 +215,7 @@ export default function WelcomeTour() {
             onClick={dismiss}
             aria-label={t('onboarding.close')}
             data-testid="welcome-tour-close"
-            className="-mr-1 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]"
+            className="-mr-1 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-muted-foreground transition-colors hover:bg-fill-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tint"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <path d="M18 6 6 18M6 6l12 12" />
@@ -236,21 +236,21 @@ export default function WelcomeTour() {
             )}
           >
             <div
-              className="mt-4 aspect-[320/132] w-full overflow-hidden rounded-[14px] border border-white/[0.07] bg-black/25 p-3"
+              className="mt-4 aspect-[320/132] w-full overflow-hidden rounded-[14px] border border-separator bg-black/25 p-3"
               role="img"
               aria-label={t(stepKey('art'))}
             >
               <Art withAi={aiAvailable} />
             </div>
 
-            <h2 id="welcome-tour-title" className="mt-4 font-display text-[21px] font-bold leading-tight">
+            <h2 id="welcome-tour-title" className="mt-4 text-[21px] font-bold leading-tight">
               {t(stepKey('title'))}
             </h2>
             <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{t(stepKey('body'))}</p>
           </div>
         </div>
 
-        <footer className="mt-5 flex items-center gap-2 border-t border-white/[0.07] pt-4">
+        <footer className="mt-5 flex items-center gap-2 border-t border-separator pt-4">
           <p className="flex-1 text-[12px] tabular-nums text-muted-foreground/70">
             {t('onboarding.progress', { current: index + 1, total: STEPS.length })}
           </p>

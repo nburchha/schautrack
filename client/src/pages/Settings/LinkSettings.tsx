@@ -158,7 +158,7 @@ function LinkRow({ link, onRemove, onUpdate }: { link: AcceptedLink; onRemove: (
             {link.label || link.email}
           </button>
         )}
-        <Button size="sm" variant="destructive" onClick={onRemove}>{t('link.remove')}</Button>
+        <Button size="sm" variant="destructiveTinted" onClick={onRemove}>{t('link.remove')}</Button>
       </div>
       <div className="text-xs text-muted-foreground mb-1">{t('link.share.readOnlyNote')}</div>
       <div className="flex flex-wrap gap-x-4 gap-y-1">

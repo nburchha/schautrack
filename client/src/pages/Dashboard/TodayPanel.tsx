@@ -63,7 +63,7 @@ function EditButton({ onEdit }: { onEdit: () => void }) {
       aria-label={t('todayPanel.editGoal')}
       title={t('todayPanel.editGoal')}
       onClick={onEdit}
-      className="-m-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
+      className="-m-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-fill-3 hover:text-foreground"
     >
       <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
@@ -79,7 +79,7 @@ function CalorieHeader({ goal, eaten, onEdit }: { goal: DayGoal; eaten: number; 
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span data-testid="today-eaten" className="font-display text-3xl font-bold leading-none tabular-nums text-macro-kcal">
+        <span data-testid="today-eaten" className="text-3xl font-bold leading-none tabular-nums text-macro-kcal">
           {formatNumber(eaten)}
         </span>
         {calorieGoal != null ? (
@@ -92,7 +92,7 @@ function CalorieHeader({ goal, eaten, onEdit }: { goal: DayGoal; eaten: number; 
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {remaining != null && (
-          <span data-testid="today-remaining" className="text-sm font-semibold tabular-nums text-[#c3ccdd]">
+          <span data-testid="today-remaining" className="text-sm font-semibold tabular-nums text-label-2">
             {remaining >= 0
               ? t('todayPanel.kcalLeft', { amount: formatNumber(remaining) })
               : t('todayPanel.kcalOver', { amount: formatNumber(-remaining) })}
@@ -137,7 +137,7 @@ function SourceBar({ keys, totals, calorieGoal }: { keys: EnergyKey[]; totals: R
       data-testid="today-source-bar"
       role="img"
       aria-label={`${t('todayPanel.sourceBar')}: ${aria}`}
-      className="flex h-3 overflow-hidden rounded-full bg-black/35"
+      className="flex h-3 overflow-hidden rounded-full bg-fill-3"
     >
       {segments.map((s) => (
         <div
@@ -155,8 +155,8 @@ function MacroCell({ macroKey, eaten, goal }: { macroKey: string; eaten: number;
   const { t } = useTranslation('dashboard');
   return (
     <div data-testid={`today-macro-${macroKey}`} className="min-w-0">
-      <div className={cn('font-display text-[11px] font-bold uppercase tracking-wider', TEXT_COLOR[macroKey])}>{label(macroKey)}</div>
-      <div className="mt-0.5 text-sm font-bold tabular-nums text-[#c3ccdd]">
+      <div className={cn('text-[11px] font-bold uppercase tracking-wider', TEXT_COLOR[macroKey])}>{label(macroKey)}</div>
+      <div className="mt-0.5 text-sm font-bold tabular-nums text-label-2">
         {goal ? t('todayPanel.gramsOfGoal', { eaten, goal }) : t('todayPanel.grams', { eaten })}
       </div>
     </div>
@@ -168,7 +168,7 @@ function FiberRow({ eaten, goal }: { eaten: number; goal: number | undefined }) 
   const fill = goal ? Math.min(100, Math.max(0, (eaten / goal) * 100)) : 0;
   return (
     <div data-testid="today-fiber" className="flex items-center gap-3">
-      <span className={cn('font-display text-[11px] font-bold uppercase tracking-wider', TEXT_COLOR.fiber)}>{label('fiber')}</span>
+      <span className={cn('text-[11px] font-bold uppercase tracking-wider', TEXT_COLOR.fiber)}>{label('fiber')}</span>
       {goal ? (
         <div
           role="progressbar"
@@ -176,14 +176,14 @@ function FiberRow({ eaten, goal }: { eaten: number; goal: number | undefined }) 
           aria-valuemin={0}
           aria-valuenow={eaten}
           aria-valuemax={goal}
-          className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-black/35"
+          className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-fill-3"
         >
           <div className={cn('h-full rounded-full transition-[width] duration-700 ease-out', BG_COLOR.fiber)} style={{ width: pct(fill) }} />
         </div>
       ) : (
         <div className="flex-1" />
       )}
-      <span className="shrink-0 text-sm font-bold tabular-nums text-[#c3ccdd]">
+      <span className="shrink-0 text-sm font-bold tabular-nums text-label-2">
         {goal ? t('todayPanel.gramsOfGoal', { eaten, goal }) : t('todayPanel.grams', { eaten })}
       </span>
     </div>

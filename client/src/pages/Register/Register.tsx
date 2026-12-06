@@ -66,7 +66,7 @@ export default function Register() {
       if (result.requireInviteCode) { setRequireInvite(true); setLoading(false); return; }
       if (result.requireCaptcha && result.captchaSvg) { setCaptchaSvg(result.captchaSvg); setCaptchaQuestion(result.captchaQuestion || ''); setStep('captcha'); setCaptcha(''); setLoading(false); return; }
       if (result.requireVerification) { navigate('/verify-email'); return; }
-      if (result.ok) { await fetchUser(); navigate('/dashboard'); }
+      if (result.ok) { await fetchUser(); navigate('/today'); }
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);

@@ -27,7 +27,7 @@ export default function VerifyEmail() {
       const result = await verifyEmail({ code });
       if (result.ok) {
         await fetchUser();
-        navigate('/dashboard');
+        navigate('/today');
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('verifyEmail.verificationFailed'));

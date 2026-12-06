@@ -1,14 +1,12 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useRequireAuth } from '@/hooks/useAuth';
-import { useLogout } from '@/hooks/useLogout';
 import { useAuthStore } from '@/stores/authStore';
 import { getSettings, importData, exportData } from '@/api/settings';
 import { ApiError } from '@/api/client';
-import { useToastStore } from '@/stores/toastStore';
 import { Card } from '@/components/ui/Card';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -27,13 +25,9 @@ import { PageSkeleton } from '@/components/ui/Skeleton';
  * Identity, credentials and data ownership. Split out of Settings so that page
  * can stay about tracking (goals, macros, units) — the things tuned while using
  * the app — instead of mixing them with things set once at signup.
- *
- * This is also the app's single logout. It previously existed twice: a sidebar
- * button on desktop and an `lg:hidden` row in Settings on mobile.
  */
 export default function Account() {
   const { t } = useTranslation('settings');
-  const doLogout = useLogout();
   const { isLoading: authLoading } = useRequireAuth();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -42,28 +36,6 @@ export default function Account() {
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [confirmImportOpen, setConfirmImportOpen] = useState(false);
   const [exportLoading, setExportLoading] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const addToast = useToastStore((s) => s.addToast);
-
-  // The OIDC link flow redirects back here with ?error=/?success=; surface them
-  // as toasts then strip the params so a refresh doesn't replay them.
-  useEffect(() => {
-    const errorCode = searchParams.get('error');
-    const successCode = searchParams.get('success');
-    if (!errorCode && !successCode) return;
-    if (errorCode) {
-      const msg = t('oidc.errors.' + errorCode, { defaultValue: t('oidc.genericError') });
-      addToast('error', msg);
-    }
-    if (successCode) {
-      const msg = t('oidc.success.' + successCode, { defaultValue: '' });
-      if (msg) addToast('success', msg);
-    }
-    const next = new URLSearchParams(searchParams);
-    next.delete('error');
-    next.delete('success');
-    setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams, addToast, t]);
 
   const handleFileChange = useCallback(() => {
     const file = fileInputRef.current?.files?.[0];
@@ -194,7 +166,7 @@ export default function Account() {
                   {selectedFileName ?? t('data.chooseFile')}
                 </button>
                 <Button
-                  variant="destructive"
+                  variant="destructiveTinted"
                   className="w-full"
                   onClick={() => setConfirmImportOpen(true)}
                   loading={importLoading}
@@ -213,14 +185,14 @@ export default function Account() {
             an explicit confirmation independent of step-up state. */}
         <Dialog.Root open={confirmImportOpen} onOpenChange={setConfirmImportOpen}>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+            <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim" />
             <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-md border border-border bg-card p-6 text-card-foreground shadow-lg focus:outline-none">
               <Dialog.Title className="text-base font-semibold mb-1 text-destructive">{t('confirmImport.title')}</Dialog.Title>
               <Dialog.Description className="text-sm text-muted-foreground mb-4">
                 {t('confirmImport.descriptionPrefix')}{selectedFileName ? <> <span className="font-medium text-foreground">{selectedFileName}</span></> : ''} {t('confirmImport.descriptionSuffix')}
               </Dialog.Description>
               <div className="flex flex-col gap-2">
-                <Button variant="destructive" className="w-full" onClick={handleImport} loading={importLoading}>
+                <Button variant="destructiveTinted" className="w-full" onClick={handleImport} loading={importLoading}>
                   {t('confirmImport.replaceAll')}
                 </Button>
                 <Dialog.Close asChild>
@@ -238,7 +210,7 @@ export default function Account() {
             <h3 className="text-sm font-semibold mb-2 text-destructive">{t('danger.heading')}</h3>
             <p className="text-xs text-muted-foreground mb-3">{t('danger.description')}</p>
             <div className="border-t border-border pt-3 mt-1">
-              <a href="/delete"><Button variant="destructive" className="w-full">{t('danger.deleteAccount')}</Button></a>
+              <Link to="/settings/delete-account"><Button variant="destructiveTinted" className="w-full">{t('danger.deleteAccount')}</Button></Link>
             </div>
           </Card>
         </div>
@@ -249,17 +221,6 @@ export default function Account() {
 
         <div className="break-inside-avoid">
           <ReportIssueCard />
-        </div>
-
-        {/* The app's only logout. Ghost inside a surface card like every other
-            row here — logging out is routine, so it shouldn't carry a button
-            border that competes with Delete account right above it. */}
-        <div className="break-inside-avoid">
-          <Card>
-            <Button variant="default" className="w-full" onClick={doLogout}>
-              {t('account.logout')}
-            </Button>
-          </Card>
         </div>
       </div>
     </div>

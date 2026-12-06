@@ -41,10 +41,9 @@ const inputClass = 'w-full rounded-md border border-input bg-muted/50 px-3 py-2 
 // at tile scale, so they read as part of the card rather than as leftover
 // bordered boxes next to the primary action.
 const actionTileClass =
-  'grid size-10 shrink-0 place-items-center rounded-xl bg-white/[0.04] text-muted-foreground cursor-pointer ' +
-  'shadow-[0_0_0_1px_rgba(255,255,255,0.07),inset_0_1px_0_rgba(255,255,255,0.06)] ' +
-  'transition-colors hover:bg-white/[0.07] hover:text-foreground ' +
-  'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/[0.04] disabled:hover:text-muted-foreground';
+  'grid size-10 shrink-0 place-items-center rounded-xl bg-fill-4 text-muted-foreground cursor-pointer ' +
+    'transition-colors hover:bg-fill-3 hover:text-foreground ' +
+  'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-fill-3 disabled:hover:text-muted-foreground';
 
 /** A past day has no "now" to fall back on, so the time starts at a plausible morning hour. */
 const PAST_DAY_TIME = '09:00';
@@ -460,8 +459,8 @@ export default function EntryForm({ selectedDate, caloriesEnabled, autoCalcCalor
               disabled={!hasInput}
               className={`flex-1 sm:flex-initial border-0 font-semibold ${
                 hasInput
-                  ? 'bg-gradient-to-br from-secondary to-primary text-primary-foreground shadow-[0_4px_16px_rgba(109,140,255,0.35)] hover:brightness-110'
-                  : 'bg-white/[0.04] text-muted-foreground shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)]'
+                  ? 'bg-tint text-on-tint'
+                  : 'bg-fill-4 text-muted-foreground'
               }`}
             >
               {t('entries.trackButton')}
