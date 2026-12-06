@@ -22,12 +22,12 @@ test.describe.serial('Weight Planner', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
   }
 
   async function gotoPlan(page: Page) {
-    await page.goto(`${baseURL}/plan`);
-    await page.waitForURL(/\/plan/, { timeout: 10000 });
+    await page.goto(`${baseURL}/trends`);
+    await page.waitForURL(/\/trends/, { timeout: 10000 });
     // Wait for the ['plan'] query to resolve and the page to render (not the
     // loading spinner) before interacting.
     await expect(page.getByRole('heading', { name: 'Goal Setup' })).toBeVisible({ timeout: 15000 });
@@ -80,8 +80,8 @@ test.describe.serial('Weight Planner', () => {
     await expect(page.getByText('Calorie goal updated')).toBeVisible({ timeout: 10000 });
 
     // 6. The dashboard PlanCard should now show the weight-goal summary.
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/, { timeout: 10000 });
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/, { timeout: 10000 });
     await expect(page.getByRole('heading', { name: 'Weight Goal' })).toBeVisible({ timeout: 10000 });
     await expect(page.getByText(/130\.0\s*kg\s*→\s*80\.0\s*kg/)).toBeVisible({ timeout: 10000 });
 

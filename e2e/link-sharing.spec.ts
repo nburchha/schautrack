@@ -44,7 +44,7 @@ test.describe('Granular link sharing', () => {
     await page.getByLabel('Email').fill(viewer.email);
     await page.getByLabel('Password').fill(viewer.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
   }
 
   // Returns the owner's ShareCard label locator (absent when nothing is shared).
@@ -91,8 +91,8 @@ test.describe('Granular link sharing', () => {
     await page.getByLabel('Email').fill(owner.email);
     await page.getByLabel('Password').fill(owner.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    await page.goto(`${baseURL}/settings`);
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    await page.goto(`${baseURL}/settings/tracking`);
     // The label wraps the checkbox — clicking the label toggles it. Addressed
     // by testid, not by text: the visible copy is translated and has changed.
     const notesLabel = page.getByTestId('share-toggle-notes').first();

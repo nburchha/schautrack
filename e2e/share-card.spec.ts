@@ -12,7 +12,7 @@ test.describe('Share Card', () => {
 
   test('share card renders "You" label and at least one dot button', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     // The share card for the logged-in user always shows "You"
@@ -32,7 +32,7 @@ test.describe('Share Card', () => {
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     const today = new Date().toISOString().split('T')[0];
@@ -63,7 +63,7 @@ test.describe('Share Card', () => {
 
   test('share card dots are rendered in the correct container', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     // "You" text should be in the same area as the dot buttons

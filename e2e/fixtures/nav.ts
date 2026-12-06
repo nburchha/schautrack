@@ -1,0 +1,41 @@
+import { expect, type Page } from '@playwright/test';
+
+/**
+ * Navigation helpers for the three-tab shell. Specs go through these instead of
+ * re-deriving "which control reaches Settings" so a change to the shell is one
+ * edit here. They work at both widths: the tab bar below lg, the sidebar above
+ * it — the test ids are `tab-*` and `sidebar-*` and exactly one set is visible.
+ */
+
+export type TabName = 'today' | 'trends' | 'settings';
+
+const TAB_PATH: Record<TabName, RegExp> = {
+  today: /\/today(\?|$)/,
+  trends: /\/trends(\?|$)/,
+  settings: /\/settings(\?|$)/,
+};
+
+/** Tap a tab (or its sidebar twin) and wait for its root. */
+export async function openTab(page: Page, tab: TabName) {
+  const bar = page.getByTestId(`tab-${tab}`);
+  const target = (await bar.isVisible()) ? bar : page.getByTestId(`sidebar-${tab}`);
+  await target.click();
+  await expect(page).toHaveURL(TAB_PATH[tab], { timeout: 10000 });
+}
+
+/** From Settings, push one of its rows by its visible title. */
+export async function openSettingsRow(page: Page, title: string | RegExp) {
+  await page.getByRole('link', { name: title }).click();
+}
+
+/** The Today tab is showing: right URL and its large title. */
+export async function expectOnToday(page: Page) {
+  await expect(page).toHaveURL(/\/today(\?|$)/, { timeout: 15000 });
+}
+
+/** Sign out from the only place it lives: the Sign out row on the Settings root. */
+export async function logout(page: Page) {
+  await page.goto('/settings');
+  await page.getByTestId('sign-out').click();
+  await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
+}

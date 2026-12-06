@@ -16,14 +16,14 @@ test.describe.serial('Body Fat Tracking', () => {
     psql(`UPDATE users SET body_fat_enabled = true WHERE id = ${user.id}`);
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -37,14 +37,14 @@ test.describe.serial('Body Fat Tracking', () => {
 
     await expect(page.locator(bodyFatInput)).toHaveCount(0);
 
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/);
     const toggle = page.locator('[data-testid="body-fat-settings-card"] [role="switch"]');
     await expect(toggle).toHaveAttribute('aria-checked', 'false', { timeout: 10000 });
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
 
-    await page.goto(`${baseURL}/dashboard`);
+    await page.goto(`${baseURL}/today`);
     await expect(page.locator(bodyFatInput)).toHaveCount(1, { timeout: 10000 });
 
     await ctx.close();
@@ -118,8 +118,8 @@ test.describe.serial('Body Fat Tracking', () => {
     await bodyFat.blur();
     await expect(page.getByText('Body fat tracked')).toBeVisible({ timeout: 5000 });
 
-    await page.goto(`${baseURL}/plan`);
-    await page.waitForURL(/\/plan/);
+    await page.goto(`${baseURL}/trends`);
+    await page.waitForURL(/\/trends/);
 
     await expect(page.getByText('Body Fat', { exact: true })).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('25.0')).toBeVisible({ timeout: 5000 });

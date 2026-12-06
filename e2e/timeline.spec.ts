@@ -9,14 +9,14 @@ test.describe('Timeline', () => {
     user = createIsolatedUser('timeline');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }

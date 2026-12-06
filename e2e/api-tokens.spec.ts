@@ -60,8 +60,8 @@ test.describe('API tokens', () => {
 
   /** Open /account and scroll the token card into view. */
   async function openTokenCard(page: Page) {
-    await page.goto('/account');
-    await page.waitForURL('/account');
+    await page.goto('/settings/account');
+    await page.waitForURL('/settings/account');
     const heading = page.getByRole('heading', { name: 'API tokens' });
     await heading.scrollIntoViewIfNeeded();
     await expect(heading).toBeVisible();

@@ -49,7 +49,7 @@ test.describe('Food search', () => {
 
   test('needs two letters, then finds foods while typing, ignoring spaces', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${mealId}/add`);
+    await page.goto(`/today/entries/${mealId}/add`);
 
     const input = page.getByTestId('food-search-input');
     await input.pressSequentially('z');
@@ -72,7 +72,7 @@ test.describe('Food search', () => {
 
   test('never shows another account\'s own foods', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${mealId}/add`);
+    await page.goto(`/today/entries/${mealId}/add`);
 
     await page.getByTestId('food-search-input').fill('Zwvbrei');
     await expect(page.getByTestId('food-search-empty')).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('Food search', () => {
 
   test('adds a food with grams to an existing meal and the totals follow', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${mealId}`);
+    await page.goto(`/today/entries/${mealId}`);
     await expect(page.getByTestId('meal-component')).toHaveCount(1);
 
     await page.getByTestId('meal-add-component').click();
@@ -93,20 +93,20 @@ test.describe('Food search', () => {
     await expect(page.getByTestId('food-search-kcal')).toContainText('108');
     await page.getByTestId('food-search-add').click();
 
-    await expect(page).toHaveURL(new RegExp(`/entries/${mealId}$`));
+    await expect(page).toHaveURL(new RegExp(`/today/entries/${mealId}$`));
     await expect(page.getByTestId('meal-component')).toHaveCount(2);
     // 50 g oats (186) + 120 g banana (108)
     await expect(page.getByRole('img', { name: /: 294 kcal/ })).toBeVisible();
 
     // Stored: the day list agrees after a reload.
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await expect(page.getByTestId('entry-row').filter({ hasText: 'Porridge' })).toContainText('294');
     await context.close();
   });
 
   test('turns a direct entry into a meal built from components', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${directId}/add`);
+    await page.goto(`/today/entries/${directId}/add`);
 
     await page.getByTestId('food-search-input').fill('Zyxdrink');
     await page.getByTestId('food-search-result').click();
@@ -120,7 +120,7 @@ test.describe('Food search', () => {
 
   test('refuses grams the server would refuse', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${mealId}/add`);
+    await page.goto(`/today/entries/${mealId}/add`);
 
     await page.getByTestId('food-search-input').fill('Qjkbanane');
     await page.getByTestId('food-search-result').click();
@@ -133,7 +133,7 @@ test.describe('Food search', () => {
 
   test('changes the time a meal was eaten from the meal page', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${mealId}`);
+    await page.goto(`/today/entries/${mealId}`);
 
     const input = page.getByTestId('meal-time-input');
     await input.fill('07:30');

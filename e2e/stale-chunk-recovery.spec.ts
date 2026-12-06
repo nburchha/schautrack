@@ -40,9 +40,9 @@ test.describe('Stale chunk recovery', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In', exact: true }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
 
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
 
     // The chunk was missing, the page reloaded itself, and Settings rendered.
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 20000 });

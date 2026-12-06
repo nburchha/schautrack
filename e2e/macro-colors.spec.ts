@@ -54,7 +54,7 @@ test.describe('Today panel status semantics', () => {
           VALUES (${targetUser.id}, '${TODAY}', 200, 10, 'Light snack')`);
 
     const { context: ctx, page } = await loginUser(browser, targetUser.email, targetUser.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     const protein = page.getByTestId('today-macro-protein');
@@ -70,7 +70,7 @@ test.describe('Today panel status semantics', () => {
           VALUES (${targetUser.id}, '${TODAY}', 500, 120, 'High protein meal')`);
 
     const { context: ctx, page } = await loginUser(browser, targetUser.email, targetUser.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     await expect(page.getByTestId('today-macro-protein')).toHaveText(/120 \/ 100 g/, { timeout: 10000 });
@@ -84,7 +84,7 @@ test.describe('Today panel status semantics', () => {
           VALUES (${limitUser.id}, '${TODAY}', 1200, 'Over limit meal')`);
 
     const { context: ctx, page } = await loginUser(browser, limitUser.email, limitUser.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     await expect(page.getByTestId('today-eaten')).toHaveText('1,200', { timeout: 10000 });
@@ -100,7 +100,7 @@ test.describe('Today panel status semantics', () => {
           VALUES (${fatUser.id}, '${TODAY}', 1100, 120, 'Fatty meal')`);
 
     const { context: ctx, page } = await loginUser(browser, fatUser.email, fatUser.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     await expect(page.getByTestId('today-macro-fat')).toHaveText(/120 \/ 67 g/, { timeout: 10000 });

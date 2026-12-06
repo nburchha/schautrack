@@ -19,14 +19,14 @@ test.describe('Email Change', () => {
     user = createIsolatedUser('email-change');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -37,7 +37,7 @@ test.describe('Email Change', () => {
     const page = await ctx.newPage();
 
     await clearMailpit();
-    await loginAndGo(page, '/account');
+    await loginAndGo(page, '/settings/account');
 
     const newEmail = `change-test-${Date.now()}@test.local`;
 
@@ -69,7 +69,7 @@ test.describe('Email Change', () => {
 
     // Cancel so serial state is clean for next test
     await page.getByRole('button', { name: 'Cancel' }).click();
-    await page.waitForURL(/\/account$/, { timeout: 10000 });
+    await page.waitForURL(/\/settings\/account$/, { timeout: 10000 });
 
     await ctx.close();
   });
@@ -80,7 +80,7 @@ test.describe('Email Change', () => {
 
     // Clear MailPit, then start the change flow to get a fresh code
     await clearMailpit();
-    await loginAndGo(page, '/account');
+    await loginAndGo(page, '/settings/account');
 
     const newEmail = `verify-test-${Date.now()}@test.local`;
     const emailSection = page.getByText('Change Email').first();
@@ -103,7 +103,7 @@ test.describe('Email Change', () => {
     await page.getByRole('button', { name: 'Verify' }).click();
 
     // After successful verification, should redirect back to /account (not /settings/email/verify)
-    await page.waitForURL(/\/account$/, { timeout: 10000 });
+    await page.waitForURL(/\/settings\/account$/, { timeout: 10000 });
 
     // The email should now be updated — verify via psql
     const updatedEmail = psql(`SELECT email FROM users WHERE email = '${newEmail}'`);
@@ -120,7 +120,7 @@ test.describe('Email Change', () => {
     const page = await ctx.newPage();
 
     await clearMailpit();
-    await loginAndGo(page, '/account');
+    await loginAndGo(page, '/settings/account');
 
     // Initiate an email change
     const newEmail = `cancel-test-${Date.now()}@test.local`;
@@ -140,7 +140,7 @@ test.describe('Email Change', () => {
     await page.getByRole('button', { name: 'Cancel' }).click();
 
     // Should redirect back to /account (not /settings/email/verify)
-    await page.waitForURL(/\/account$/, { timeout: 10000 });
+    await page.waitForURL(/\/settings\/account$/, { timeout: 10000 });
 
     // The Change Email form should be visible again (no pending indicator blocking it)
     const emailSectionAfter = page.getByText('Change Email').first();
@@ -161,7 +161,7 @@ test.describe('Email Change', () => {
     // Verify we can still navigate to settings as the isolated user
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, extraHTTPHeaders });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/account');
+    await loginAndGo(page, '/settings/account');
     await expect(page.getByText(user.email)).toBeVisible({ timeout: 5000 });
 
     await ctx.close();

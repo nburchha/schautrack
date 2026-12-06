@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { logout } from './fixtures/nav';
 import { psql, generateTOTP, bcryptHash, expireStepUpGrace } from './fixtures/helpers';
 import { completeStepUp } from './fixtures/stepup';
 
@@ -77,18 +78,7 @@ async function submit2faCode(page: import('@playwright/test').Page, code: string
   const posted = loginPosted(page);
   await page.getByRole('button', { name: /verify/i }).click();
   expect((await posted).status()).toBe(200);
-  await page.waitForURL('/dashboard', { timeout: 15000 });
-}
-
-async function logout(page: import('@playwright/test').Page) {
-  // Logout now exists exactly once, on /account. It used to be duplicated as a
-  // sidebar button on desktop plus an lg:hidden row in Settings on mobile,
-  // which is why this needed visibility-aware matching to stay unambiguous.
-  await page.goto('/account');
-  await page.getByRole('button', { name: 'Logout' }).click();
-  // useLogout() navigates to /login. The old /\/login|\// matched any URL with
-  // a slash in it, so this returned before the logout had happened at all.
-  await page.waitForURL(/\/login/, { timeout: 10000 });
+  await page.waitForURL('/today', { timeout: 15000 });
 }
 
 test.describe('Two-Factor Authentication', () => {
@@ -107,10 +97,10 @@ test.describe('Two-Factor Authentication', () => {
     const page = await context.newPage();
 
     await loginAs2faUser(page);
-    await page.waitForURL('/dashboard', { timeout: 15000 });
+    await page.waitForURL('/today', { timeout: 15000 });
 
-    await page.goto('/account');
-    await page.waitForURL('/account');
+    await page.goto('/settings/account');
+    await page.waitForURL('/settings/account');
 
     // Intercept the setup API to capture the secret
     let setupData: any = null;
@@ -176,7 +166,7 @@ test.describe('Two-Factor Authentication', () => {
 
     // Should see the TOTP prompt (not redirect to dashboard yet), then verify.
     await submit2faCode(page, generateTOTP(capturedSecret));
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/today/);
 
     await logout(page);
     await context.close();
@@ -191,7 +181,7 @@ test.describe('Two-Factor Authentication', () => {
     // The same input accepts both TOTP and backup codes.
     expect(capturedBackupCodes.length).toBeGreaterThan(0);
     await submit2faCode(page, capturedBackupCodes[0]);
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/today/);
 
     await logout(page);
     await context.close();
@@ -205,8 +195,8 @@ test.describe('Two-Factor Authentication', () => {
     await loginAs2faUser(page);
     await submit2faCode(page, generateTOTP(capturedSecret));
 
-    await page.goto('/account');
-    await page.waitForURL('/account');
+    await page.goto('/settings/account');
+    await page.waitForURL('/settings/account');
 
     // Expire the step-up grace server-side (deterministic) so the action is gated.
     expireStepUpGrace(twoFaUserId);
@@ -252,8 +242,8 @@ test.describe('Two-Factor Authentication', () => {
     await loginAs2faUser(page);
     await submit2faCode(page, generateTOTP(capturedSecret));
 
-    await page.goto('/account');
-    await page.waitForURL('/account');
+    await page.goto('/settings/account');
+    await page.waitForURL('/settings/account');
 
     // Expire the step-up grace server-side so the disable is gated.
     expireStepUpGrace(twoFaUserId);
@@ -279,8 +269,8 @@ test.describe('Two-Factor Authentication', () => {
     await loginAs2faUser(page);
 
     // Should go straight to dashboard — no TOTP prompt
-    await page.waitForURL('/dashboard', { timeout: 15000 });
-    await expect(page).toHaveURL(/\/dashboard/);
+    await page.waitForURL('/today', { timeout: 15000 });
+    await expect(page).toHaveURL(/\/today/);
 
     // Make sure the TOTP prompt is NOT visible
     const totpInput = page.getByLabel('2FA Code');

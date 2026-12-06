@@ -49,7 +49,7 @@ test.describe('Barcode Extended', () => {
     await setAdminSetting(browser, 'enable_barcode', 'false');
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     // Barcode button should NOT be visible. It lives in the add-food sheet, so
@@ -75,7 +75,7 @@ test.describe('Barcode Extended', () => {
     );
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     // Mock the barcode API AFTER page is loaded

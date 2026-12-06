@@ -20,14 +20,14 @@ test.describe.serial('Daily Notes', () => {
     user = createIsolatedUser('notes');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -36,7 +36,7 @@ test.describe.serial('Daily Notes', () => {
   test('enable notes and write a note', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     const { heading, toggle } = await getNotesToggle(page);
     await heading.scrollIntoViewIfNeeded();
@@ -51,8 +51,8 @@ test.describe.serial('Daily Notes', () => {
     }
 
     // Go to dashboard
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/);
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/);
 
     // Notes section should be visible
     const textarea = page.locator('textarea[placeholder*="Write a note"]');
@@ -68,7 +68,7 @@ test.describe.serial('Daily Notes', () => {
 
     // Reload and verify persistence
     await page.reload();
-    await page.waitForURL(/\/dashboard/);
+    await page.waitForURL(/\/today/);
     await page.waitForLoadState('domcontentloaded');
     const reloadedTextarea = page.locator('textarea[placeholder*="Write a note"]');
     await expect(reloadedTextarea).toHaveValue(testNote, { timeout: 10000 });
@@ -116,7 +116,7 @@ test.describe.serial('Daily Notes', () => {
   test('disable notes hides editor', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     const { heading, toggle } = await getNotesToggle(page);
     await heading.scrollIntoViewIfNeeded();
@@ -134,13 +134,13 @@ test.describe.serial('Daily Notes', () => {
     await page.waitForTimeout(500);
 
     // Go to dashboard — note editor should not be visible
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/);
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/);
     const textarea = page.locator('textarea[placeholder*="Write a note"]');
     await expect(textarea).not.toBeVisible({ timeout: 3000 });
 
     // Re-enable notes for other tests
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/);
     const { heading: h2, toggle: t2 } = await getNotesToggle(page);
     await h2.scrollIntoViewIfNeeded();
@@ -204,7 +204,7 @@ test.describe.serial('Daily Notes', () => {
 
     // Reload and verify the note is empty
     await page.reload();
-    await page.waitForURL(/\/dashboard/);
+    await page.waitForURL(/\/today/);
     await page.waitForLoadState('domcontentloaded');
     const reloadedTextarea = page.locator('textarea[placeholder*="Write a note"]');
     await expect(reloadedTextarea).toHaveValue('', { timeout: 10000 });

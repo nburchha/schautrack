@@ -14,7 +14,7 @@ test.describe.serial('Settings Extra', () => {
 
   test('no spurious Saved indicator on initial load', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/settings');
+    await page.goto('/settings/tracking');
     await page.waitForLoadState('domcontentloaded');
 
     // Wait for the settings page to fully render
@@ -31,7 +31,7 @@ test.describe.serial('Settings Extra', () => {
 
   test('set personal AI provider and model then verify persistence', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/settings');
+    await page.goto('/settings/tracking');
     await page.waitForLoadState('domcontentloaded');
 
     // Scroll to AI Settings card
@@ -92,7 +92,7 @@ test.describe.serial('Settings Extra', () => {
     psql(`UPDATE users SET ai_key = NULL, ai_key_last4 = NULL, preferred_ai_provider = 'openai', ai_model = NULL WHERE id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/settings');
+    await page.goto('/settings/tracking');
     await page.waitForLoadState('domcontentloaded');
 
     const aiHeading = page.getByText('AI Settings');

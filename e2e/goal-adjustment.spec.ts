@@ -9,7 +9,7 @@ test.describe('Goal adjustment sheet', () => {
     // Base: 2000 kcal, protein 150, carbs 250, fat 65, fiber 25, sugar 50.
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     await expect(page.getByTestId('today-goal')).toHaveText('/ 2,000 kcal', { timeout: 10000 });
@@ -88,7 +88,7 @@ test.describe('Goal adjustment sheet', () => {
       WHERE id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
     await expect(page.getByTestId('today-edit')).toBeVisible({ timeout: 10000 });
 

@@ -63,7 +63,7 @@ test.describe('Meal detail page', () => {
 
   test('opens from the day list and shows components with all macros', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
 
     const row = page.getByTestId('entry-row').filter({ hasText: 'Porridge' });
     await expect(row.getByTestId('entry-component-count')).toHaveText('2 components');
@@ -73,7 +73,7 @@ test.describe('Meal detail page', () => {
     // Clicking the card's empty space opens the page, not just the chevron.
     await row.getByTestId('entry-open').focus();
     await row.click({ position: { x: 4, y: 4 } });
-    await expect(page).toHaveURL(new RegExp(`/entries/${porridgeId}$`));
+    await expect(page).toHaveURL(new RegExp(`/today/entries/${porridgeId}$`));
 
     await expect(page.getByTestId('meal-title')).toHaveText('Porridge');
     await expect(page.getByTestId('meal-component')).toHaveCount(2);
@@ -84,13 +84,13 @@ test.describe('Meal detail page', () => {
     await expect(page.getByTestId('meal-component-kcal').first()).toHaveText('186');
 
     await page.getByTestId('meal-back').click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/today$/);
     await context.close();
   });
 
   test('changing grams recomputes the meal and the day', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${porridgeId}`);
+    await page.goto(`/today/entries/${porridgeId}`);
 
     await page.getByTestId('meal-component-grams').first().click();
     const input = page.getByTestId('meal-component-grams-input');
@@ -102,14 +102,14 @@ test.describe('Meal detail page', () => {
     await expect(page.getByTestId('meal-total-fiber')).toContainText('10');
 
     // The server stored it: the day list shows the new total after a reload.
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await expect(page.getByTestId('entry-row').filter({ hasText: 'Porridge' })).toContainText('500');
     await context.close();
   });
 
   test('removing a component asks first and updates the totals', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${porridgeId}`);
+    await page.goto(`/today/entries/${porridgeId}`);
 
     await page.getByTestId('meal-component-remove').last().click();
     await expect(page.getByTestId('meal-component')).toHaveCount(2); // still there until confirmed
@@ -122,13 +122,13 @@ test.describe('Meal detail page', () => {
 
   test('a direct entry explains itself and the plus button leads to the food search', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto(`/entries/${directId}`);
+    await page.goto(`/today/entries/${directId}`);
 
     await expect(page.getByTestId('meal-direct')).toBeVisible();
     await expect(page.getByTestId('meal-component')).toHaveCount(0);
 
     await page.getByTestId('meal-add-component').click();
-    await expect(page).toHaveURL(new RegExp(`/entries/${directId}/add$`));
+    await expect(page).toHaveURL(new RegExp(`/today/entries/${directId}/add$`));
     await expect(page.getByTestId('food-search-input')).toBeVisible();
     await page.getByTestId('add-component-back').click();
     await expect(page.getByTestId('meal-direct')).toBeVisible();
@@ -138,14 +138,14 @@ test.describe('Meal detail page', () => {
   test('a linked account\'s meal is readable but not editable, and strangers get nothing', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
 
-    await page.goto(`/entries/${friendEntryId}?user=${friend.id}`);
+    await page.goto(`/today/entries/${friendEntryId}?user=${friend.id}`);
     await expect(page.getByTestId('meal-title')).toHaveText('Friend lunch');
     await expect(page.getByTestId('meal-add-component')).toHaveCount(0);
     await expect(page.getByTestId('meal-component-remove')).toHaveCount(0);
     await expect(page.getByTestId('meal-component-grams')).toBeDisabled();
 
     // Without ?user= the same id is not the viewer's entry.
-    await page.goto(`/entries/${friendEntryId}`);
+    await page.goto(`/today/entries/${friendEntryId}`);
     await expect(page.getByText(/doesn't exist/i)).toBeVisible();
     await context.close();
   });

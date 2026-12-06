@@ -27,7 +27,7 @@ test.describe('SSE Real-time Updates', () => {
    * the handler flushes those headers and then subscribes the channel with no
    * I/O in between. Armed before the login so a fast connect cannot slip past.
    */
-  async function loginAndGo(page: import('@playwright/test').Page, targetPath = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, targetPath = '/today') {
     const streamOpen = page.waitForResponse(
       (res) => res.url().includes('/events/entries') && res.status() === 200,
       { timeout: 30000 },
@@ -37,9 +37,9 @@ test.describe('SSE Real-time Updates', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
     await streamOpen;
-    if (targetPath !== '/dashboard') {
+    if (targetPath !== '/today') {
       await page.goto(`${baseURL}${targetPath}`);
       await page.waitForURL(new RegExp(targetPath), { timeout: 10000 });
     }

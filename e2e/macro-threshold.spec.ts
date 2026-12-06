@@ -26,7 +26,7 @@ test.describe.serial('Macro Threshold', () => {
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     const today = new Date().toISOString().split('T')[0];
@@ -66,7 +66,7 @@ test.describe.serial('Macro Threshold', () => {
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     const today = new Date().toISOString().split('T')[0];
@@ -113,7 +113,7 @@ test.describe.serial('Macro Threshold', () => {
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     await openAddFood(page);

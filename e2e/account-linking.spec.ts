@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { psql, bcryptHash, createIsolatedUser } from './fixtures/helpers';
+import { psql, bcryptHash, createIsolatedUser, addFoodTrigger } from './fixtures/helpers';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let user: { email: string; password: string; id: string };
@@ -26,14 +26,14 @@ test.describe('Account Linking', () => {
     }
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path.replace('/', '\\/')), { timeout: 10000 });
     }
@@ -47,14 +47,14 @@ test.describe('Account Linking', () => {
     await page.getByLabel('Email').fill(linkUser.email);
     await page.getByLabel('Password').fill(linkUser.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
     return { ctx, page };
   }
 
   test('send link request', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     const emailInput = page.getByLabel('Link by email');
     await emailInput.scrollIntoViewIfNeeded();
@@ -69,7 +69,7 @@ test.describe('Account Linking', () => {
   test('accept link request from other user', async ({ browser }) => {
     const { ctx, page } = await loginAsLinkUser(browser);
 
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/, { timeout: 10000 });
 
     const incomingHeading = page.getByText('Incoming');
@@ -95,7 +95,7 @@ test.describe('Account Linking', () => {
   test('view linked user data on dashboard', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/dashboard');
+    await loginAndGo(page, '/today');
 
     const linkUserCard = page.getByText(linkUser.email).or(page.getByText(linkUser.email.split('@')[0]));
     await expect(linkUserCard.first()).toBeVisible({ timeout: 5000 });
@@ -105,7 +105,7 @@ test.describe('Account Linking', () => {
   test('set custom label on linked user', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     const linkedHeading = page.getByText('Linked');
     await linkedHeading.scrollIntoViewIfNeeded({ timeout: 5000 });
@@ -128,7 +128,7 @@ test.describe('Account Linking', () => {
   test('linked user entries are read-only', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/dashboard');
+    await loginAndGo(page, '/today');
 
     const partnerLabel = page.getByText('My Test Partner');
     await partnerLabel.scrollIntoViewIfNeeded({ timeout: 5000 });
@@ -141,7 +141,7 @@ test.describe('Account Linking', () => {
 
     await page.evaluate(() => window.scrollTo(0, 0));
     // A friend's day is read-only: no add-food FAB, so no way into the entry form.
-    await expect(page.getByRole('button', { name: 'Add food' })).not.toBeVisible({ timeout: 3000 });
+    await expect(addFoodTrigger(page)).not.toBeVisible({ timeout: 3000 });
     await expect(page.getByRole('button', { name: 'Track' })).not.toBeVisible({ timeout: 3000 });
     await ctx.close();
   });
@@ -149,7 +149,7 @@ test.describe('Account Linking', () => {
   test('remove link', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     const removeButton = page.getByRole('button', { name: 'Remove' });
     await removeButton.scrollIntoViewIfNeeded({ timeout: 5000 });
@@ -166,7 +166,7 @@ test.describe('Account Linking', () => {
     // Send a fresh link request from main user to link user
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     const emailInput = page.getByLabel('Link by email');
     await emailInput.scrollIntoViewIfNeeded();
@@ -177,7 +177,7 @@ test.describe('Account Linking', () => {
     // Log in as link user and decline
     const { ctx: linkCtx, page: linkPage } = await loginAsLinkUser(browser);
 
-    await linkPage.goto(`${baseURL}/settings`);
+    await linkPage.goto(`${baseURL}/settings/tracking`);
     await linkPage.waitForURL(/\/settings/, { timeout: 10000 });
 
     const incomingHeading = linkPage.getByText('Incoming');
@@ -219,7 +219,7 @@ test.describe('Account Linking', () => {
 
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     const emailInput = page.getByLabel('Link by email');
     await expect(emailInput).not.toBeVisible({ timeout: 5000 });

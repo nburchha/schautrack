@@ -37,8 +37,8 @@ test.describe.serial('Bcrypt Migration', () => {
       await page.getByLabel('Password').fill(BCRYPT_PASSWORD);
       await page.getByRole('button', { name: 'Log In' }).click();
 
-      await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-      await expect(page).toHaveURL(/\/dashboard/);
+      await page.waitForURL(/\/today/, { timeout: 15000 });
+      await expect(page).toHaveURL(/\/today/);
     } finally {
       await context.close();
     }
@@ -60,12 +60,12 @@ test.describe.serial('Bcrypt Migration', () => {
       await page.getByLabel('Email').fill(BCRYPT_EMAIL);
       await page.getByLabel('Password').fill(BCRYPT_PASSWORD);
       await page.getByRole('button', { name: 'Log In' }).click();
-      await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+      await page.waitForURL(/\/today/, { timeout: 15000 });
 
       // Change the password. The account-level rows live on /account since the
       // redesign split them out of /settings.
-      await page.goto(`${baseURL}/account`);
-      await page.waitForURL(/\/account/);
+      await page.goto(`${baseURL}/settings/account`);
+      await page.waitForURL(/\/settings\/account/);
 
       const passwordHeading = page.getByText('Change Password');
       await passwordHeading.scrollIntoViewIfNeeded();

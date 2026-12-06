@@ -12,14 +12,14 @@ test.describe.serial('Settings', () => {
     user = createIsolatedUser('settings');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -28,7 +28,7 @@ test.describe.serial('Settings', () => {
   test('settings page loads with preferences', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 15000 });
     await ctx.close();
   });
@@ -36,7 +36,7 @@ test.describe.serial('Settings', () => {
   test('preferences save on change', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     // Find the weight unit select
     const weightSelect = page.locator('#pref-weight-unit');
@@ -78,7 +78,7 @@ test.describe.serial('Settings', () => {
   test('change daily calorie goal persists after reload', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
 
@@ -118,7 +118,7 @@ test.describe.serial('Settings', () => {
   test('toggle notes disabled hides notes section on dashboard', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     // Find the Daily Notes card toggle
     const notesHeading = page.getByRole('heading', { name: 'Daily Notes' });
@@ -142,13 +142,13 @@ test.describe.serial('Settings', () => {
     await page.waitForTimeout(600);
 
     // Notes section should be gone from dashboard
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/);
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/);
     const textarea = page.locator('textarea[placeholder*="Write a note"]');
     await expect(textarea).not.toBeVisible({ timeout: 5000 });
 
     // Re-enable notes to restore state
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/);
     const notesHeading2 = page.getByRole('heading', { name: 'Daily Notes' });
     await notesHeading2.scrollIntoViewIfNeeded();
@@ -162,7 +162,7 @@ test.describe.serial('Settings', () => {
   test('change timezone preference autosaves', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     // Wait for the Internationalization card to load
     await expect(page.getByText('Internationalization')).toBeVisible({ timeout: 10000 });
@@ -197,7 +197,7 @@ test.describe.serial('Settings', () => {
   test('no spurious Saved indicator on initial page load', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     // Wait for the page to fully render
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 15000 });
@@ -211,7 +211,7 @@ test.describe.serial('Settings', () => {
   test('autosave indicators appear across settings sections', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 15000 });
 
@@ -257,7 +257,7 @@ test.describe.serial('Settings', () => {
   test('toggle todos disabled hides todos section on dashboard', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     // Find the Todos card toggle (heading "Todos" within a Card)
     const todosHeading = page.getByRole('heading', { name: 'Todos', exact: true });
@@ -281,15 +281,15 @@ test.describe.serial('Settings', () => {
     await page.waitForTimeout(600);
 
     // The todos section heading should not appear on dashboard
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/);
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/);
     // The TodoList component returns null when disabled, so the "Todos" heading in that widget is gone
     // We check the specific card heading, not the Settings page heading
     const todoWidget = page.locator('h3').filter({ hasText: 'Todos' });
     await expect(todoWidget).not.toBeVisible({ timeout: 5000 });
 
     // Re-enable todos
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/);
     const todosHeading2 = page.getByRole('heading', { name: 'Todos', exact: true });
     await todosHeading2.scrollIntoViewIfNeeded();

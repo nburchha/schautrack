@@ -14,7 +14,7 @@ test.describe('Entry Cards', () => {
 
   test('entry rows display as cards with macro pills', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     // Wait for the form

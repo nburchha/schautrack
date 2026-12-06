@@ -17,7 +17,7 @@ test.describe('AI Photo Modal', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
 
     await openAddFood(page);
     const aiButton = page.locator('button[title="Estimate with AI"]');

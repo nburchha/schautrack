@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { psql, createIsolatedUser, loginUser, openAddFood } from './fixtures/helpers';
+import { psql, createIsolatedUser, loginUser, openAddFood, addFoodTrigger } from './fixtures/helpers';
 
 // SSE propagation for linked users:
 // User B views User A's data via the share card. When User A adds an entry (via the app UI),
@@ -47,11 +47,11 @@ test.describe('Linked User SSE Propagation', () => {
 
     try {
       // Load both dashboards
-      await pageA.goto('/dashboard');
+      await pageA.goto('/today');
       await pageA.waitForLoadState('domcontentloaded');
-      await expect(pageA.getByRole('button', { name: 'Add food' })).toBeVisible({ timeout: 10000 });
+      await expect(addFoodTrigger(pageA)).toBeVisible({ timeout: 10000 });
 
-      await pageB.goto('/dashboard');
+      await pageB.goto('/today');
       await pageB.waitForLoadState('domcontentloaded');
 
       // Wait directly for user A's share card label — don't use Timeline heading as a proxy
@@ -111,14 +111,14 @@ test.describe('Linked User SSE Propagation', () => {
     const { context: ctxB, page: pageB } = await loginUser(browser, userB.email, userB.password);
 
     try {
-      await pageB.goto('/dashboard');
+      await pageB.goto('/today');
       const userALabel = pageB
         .locator('.text-sm.font-medium')
         .filter({ hasText: new RegExp(userA.email.split('@')[0], 'i') })
         .first();
       await expect(userALabel).toBeVisible({ timeout: 20000 });
 
-      await pageA.goto('/settings');
+      await pageA.goto('/settings/tracking');
       const linkButton = pageA.getByRole('button', { name: userB.email });
       await expect(linkButton).toBeVisible({ timeout: 10000 });
       const linkRow = linkButton.locator('../..');

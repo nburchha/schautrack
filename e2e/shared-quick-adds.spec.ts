@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { psql, createIsolatedUser } from './fixtures/helpers';
+import { psql, createIsolatedUser, addFoodTrigger } from './fixtures/helpers';
 
 /**
  * Quick-add sharing, end to end across two real accounts (#537).
@@ -69,7 +69,7 @@ test.describe('Shared quick-adds', () => {
     await page.getByLabel('Email').fill(friend.email);
     await page.getByLabel('Password').fill(friend.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
     // Wait for the list call the row fires on mount, not just for the sheet to
     // appear. The two "nothing is shared" tests assert an absence, and an
     // absence is true before the response lands as well as after — without this
@@ -78,7 +78,7 @@ test.describe('Shared quick-adds', () => {
       (r) => r.url().includes('/api/saved-foods') && r.url().includes('scope=all'),
       { timeout: 15000 },
     );
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     await expect(page.getByRole('dialog', { name: 'Add food' })).toBeVisible({ timeout: 15000 });
     await listed;
     // Scope every chip assertion to the quick-add row. Unscoped, /Owner Oats/

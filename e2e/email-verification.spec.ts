@@ -57,8 +57,8 @@ test.describe('Email Verification', () => {
     await page.getByLabel('Verification Code').fill(code);
     await page.getByRole('button', { name: 'Verify' }).click();
 
-    await page.waitForURL(/\/dashboard/, { timeout: 10000 });
-    await expect(page).toHaveURL(/\/dashboard/);
+    await page.waitForURL(/\/today/, { timeout: 10000 });
+    await expect(page).toHaveURL(/\/today/);
 
     await context.close();
   });
@@ -93,8 +93,8 @@ test.describe('Email Verification', () => {
     await page.getByLabel('Verification Code').fill(newCode);
     await page.getByRole('button', { name: 'Verify' }).click();
 
-    await page.waitForURL(/\/dashboard/, { timeout: 10000 });
-    await expect(page).toHaveURL(/\/dashboard/);
+    await page.waitForURL(/\/today/, { timeout: 10000 });
+    await expect(page).toHaveURL(/\/today/);
 
     await context.close();
   });

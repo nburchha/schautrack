@@ -33,8 +33,8 @@ schautrack/
 ├── client/                # React 19 SPA (Vite + TypeScript)
 │   ├── src/
 │   │   ├── api/           # API client layer (fetch wrappers)
-│   │   ├── components/    # Shared components (Layout, ui)
-│   │   ├── pages/         # Page components (Dashboard, Settings, etc.)
+│   │   ├── components/    # Shared components (shell = tab bar / sidebar / stack layers, ui = design-system primitives)
+│   │   ├── pages/         # Page components (Today, Trends, Settings, etc.)
 │   │   ├── hooks/         # Custom hooks (useAuth, useSSE)
 │   │   ├── stores/        # Zustand stores (auth, dashboard)
 │   │   ├── types/         # TypeScript types
@@ -82,7 +82,7 @@ schautrack/
 - **Routing:** React Router v7
 - **Data Fetching:** TanStack Query v5
 - **State:** Zustand v5
-- **Styling:** CSS Modules with CSS custom properties
+- **Styling:** Tailwind v4 (CSS-first) over CSS custom properties — tokens in `client/src/styles/global.css`
 
 ### Backend
 - **Language:** Go 1.26
@@ -108,6 +108,14 @@ schautrack/
 - Dot rows in share cards have 16px top/bottom margin, 36px row-gap for wrapping
 - Dots use `justify-content: space-between` with 8px left/right padding in share cards
 - 8px column gap between dots for tighter spacing
+
+### Client shell and navigation (iOS-native PWA)
+- **Three tabs: Today · Trends · Settings.** Defined once in `components/shell/tabs.ts`; the floating `TabBar` (below `lg`) and the `Sidebar` (≥1024px) both render from it. There is no Sharing tab and no person switcher — linked people live under Settings.
+- **A child route is a pushed layer over its still-mounted parent.** `Page` renders a `StackOutlet`; each layer portals into the shell's `#stack-root` (`StackRootContext` — never `document.getElementById` in render, a portal whose container changes remounts) and the page below goes `inert`/`aria-hidden`. Back is `useStackBack` (`navigate(-1)` when the push came from the parent in this session, else replace with the parent).
+- **SPA paths must never equal a server GET path.** `/settings/nutrition`, `/settings/linked` — not `/settings/macros`, `/settings/link`. The Vite dev proxy uses anchored regex keys for that reason; a plain prefix would swallow the SPA route.
+- **Retired paths keep working** via `LEGACY_REDIRECTS` (`components/shell/legacyRoutes.ts`): `/dashboard`, `/entries/:id`, `/plan`, `/account`, `/admin`, `/delete`.
+- **Theme:** light and dark follow `prefers-color-scheme`; tint is Forest (`#25643D` / `#5FC184`). Colors come from tokens only — `client/tests/noHardcodedColors.test.ts` fails the build on a hex/rgb literal in a `.tsx`. Glass (`.material-chrome`) is for chrome only (tab bar, nav bar while scrolled, toast); content sits on opaque cells.
+- **Destructive confirmations use `AlertDialog`/`ActionSheet`** (`components/ui`), not `window.confirm`.
 
 ### Timezone Handling
 - Each user has their own timezone stored in the database

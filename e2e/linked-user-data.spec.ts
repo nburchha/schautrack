@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { psql, createIsolatedUser } from './fixtures/helpers';
+import { psql, createIsolatedUser, addFoodTrigger } from './fixtures/helpers';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let viewer: { email: string; password: string; id: string };
@@ -56,7 +56,7 @@ test.describe('Linked User Data', () => {
     await page.getByLabel('Email').fill(viewer.email);
     await page.getByLabel('Password').fill(viewer.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
 
     const timeline = page.getByText('Timeline');
     await timeline.scrollIntoViewIfNeeded({ timeout: 5000 });
@@ -88,7 +88,7 @@ test.describe('Linked User Data', () => {
     await expect(entries.getByText(String(TEST_ENTRY_AMOUNT))).toBeVisible({ timeout: 5000 });
 
     // A friend's day is read-only: no add-food FAB, so no way into the entry form.
-    await expect(page.getByRole('button', { name: 'Add food' })).not.toBeVisible({ timeout: 3000 });
+    await expect(addFoodTrigger(page)).not.toBeVisible({ timeout: 3000 });
     await expect(page.getByRole('button', { name: 'Track' })).not.toBeVisible({ timeout: 3000 });
 
     const deleteButton = entries.getByRole('button', { name: /delete/i });

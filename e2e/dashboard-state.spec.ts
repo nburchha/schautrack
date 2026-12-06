@@ -49,7 +49,7 @@ test.describe('Dashboard State', () => {
           VALUES (${user.id}, '${today}', 1420, 92, 148, 41, 14, 'Breakfast and lunch')`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     await expect(page.getByTestId('today-eaten')).toHaveText('1,420', { timeout: 10000 });

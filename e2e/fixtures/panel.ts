@@ -4,8 +4,13 @@ import { expect, type Locator } from '@playwright/test';
 // reached yet is no failure, and an exceeded limit is shown by its numbers.
 // So nothing inside it may be painted red (destructive) or amber (warning).
 const WARNING_COLORS = new Set([
-  'rgb(239, 68, 68)', // #ef4444 destructive
-  'rgb(245, 158, 11)', // #f59e0b warning
+  'rgb(255, 59, 48)', // --red, light (#FF3B30)
+  'rgb(255, 69, 58)', // --red, dark (#FF453A)
+  'rgb(255, 149, 0)', // --orange, light (#FF9500)
+  'rgb(255, 159, 10)', // --orange, dark (#FF9F0A)
+  // The pre-rework Tailwind reds, kept so a stray legacy class still fails.
+  'rgb(239, 68, 68)',
+  'rgb(245, 158, 11)',
 ]);
 
 /** Fails when the locator or any descendant is painted in a warning colour. */
@@ -14,7 +19,7 @@ export async function expectNoWarningColors(root: Locator) {
     const found: string[] = [];
     for (const node of [el, ...Array.from(el.querySelectorAll('*'))]) {
       // Theme colours can compute to oklch(), so also reject status class names.
-      if (/destructive|danger|warning|\bred-|\bamber-|macro-stat--/.test(node.getAttribute('class') ?? '')) {
+      if (/destructive|danger|warning|\bred-|\bamber-|\b(?:bg|text|border)-(?:red|orange)\b|macro-stat--/.test(node.getAttribute('class') ?? '')) {
         found.push(`${node.tagName}.class=${node.getAttribute('class')}`);
       }
       const style = getComputedStyle(node);

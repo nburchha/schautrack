@@ -10,14 +10,14 @@ test.describe.serial('Weight Tracking', () => {
     user = createIsolatedUser('weight');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -83,7 +83,7 @@ test.describe.serial('Weight Tracking', () => {
     await loginAndGo(page);
 
     // Go to Settings and switch the weight unit
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/);
     const weightUnitSelect = page.locator('#pref-weight-unit');
     await expect(weightUnitSelect).toBeVisible({ timeout: 5000 });
@@ -93,15 +93,15 @@ test.describe.serial('Weight Tracking', () => {
     await page.waitForTimeout(1500); // autosave debounce
 
     // Navigate to dashboard
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/);
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/);
 
     // Verify the weight input label changed
     const expectedLabel = newValue === 'kg' ? 'Weight in kg' : 'Weight in lb';
     await expect(page.locator(`input[aria-label="${expectedLabel}"]`)).toBeVisible({ timeout: 5000 });
 
     // Restore
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/);
     const restoreSelect = page.locator('#pref-weight-unit');
     await chooseOption(page, restoreSelect, currentValue);

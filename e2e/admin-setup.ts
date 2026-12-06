@@ -22,7 +22,7 @@ setup('authenticate as admin', async ({ page }) => {
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Log In' }).click();
 
-  await page.waitForURL('/dashboard', { timeout: 15000 });
+  await page.waitForURL('/today', { timeout: 15000 });
 
   // Verify this user actually has admin access
   const meRes = await page.request.get('/api/me');

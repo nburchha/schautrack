@@ -63,7 +63,7 @@ setup('authenticate', async ({ page }) => {
   await page.getByLabel('Password').fill('test1234test');
   await page.getByRole('button', { name: 'Log In' }).click();
 
-  await page.waitForURL('/dashboard', { timeout: 15000 });
+  await page.waitForURL('/today', { timeout: 15000 });
 
   // Save session for all parallel workers to reuse
   await page.context().storageState({ path: AUTH_FILE });

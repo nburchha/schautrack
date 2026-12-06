@@ -55,7 +55,7 @@ test.describe('Linked User Timezone Display', () => {
 
   test('entry times show in creator timezone when viewing linked user', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, viewer.email, viewer.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     // Scroll to bring share cards into view and wait for the creator's card label

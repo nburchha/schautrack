@@ -10,7 +10,7 @@ test.describe('Entry Tracking', () => {
 
   test('create and delete a calorie entry', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     await openAddFood(page);
@@ -29,7 +29,7 @@ test.describe('Entry Tracking', () => {
 
   test('math expressions evaluate correctly', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     // Wait for the entry form to render
@@ -49,7 +49,7 @@ test.describe('Entry Tracking', () => {
 
   test('daily total updates after adding entry', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
     await openAddFood(page);
@@ -67,7 +67,7 @@ test.describe('Entry Tracking', () => {
 
   test('dot colors reflect goal progress', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
     const today = new Date().toISOString().split('T')[0];
 
@@ -90,7 +90,7 @@ test.describe('Entry Tracking', () => {
 
   test('entry date can be changed via date picker', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
 
     const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
 

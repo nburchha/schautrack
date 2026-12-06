@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { createIsolatedUser, psql } from './fixtures/helpers';
+import { createIsolatedUser, psql, addFoodTrigger } from './fixtures/helpers';
+import { openTab } from './fixtures/nav';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 const MOBILE_VIEWPORT = { width: 390, height: 844 };
@@ -16,7 +17,7 @@ test.describe('Mobile shell (redesign)', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
   }
 
   test('bottom tabs navigate', async ({ browser }) => {
@@ -24,10 +25,11 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('link', { name: 'Settings' }).click();
-    await expect(page).toHaveURL(/\/settings/, { timeout: 10000 });
-    await page.getByRole('link', { name: 'Today' }).click();
-    await expect(page).toHaveURL(/\/dashboard/, { timeout: 10000 });
+    await openTab(page, 'trends');
+    await openTab(page, 'settings');
+    await openTab(page, 'today');
+    // Three tabs, no more: Sharing lives under Settings, not in the bar.
+    await expect(page.getByTestId('tab-bar').getByRole('link')).toHaveCount(3);
     await ctx.close();
   });
 
@@ -36,7 +38,7 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const dialog = page.getByRole('dialog', { name: 'Add food' });
     await expect(dialog).toBeVisible();
 
@@ -60,7 +62,7 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const dialog = page.getByRole('dialog', { name: 'Add food' });
     await expect(dialog).toBeVisible();
 
@@ -81,7 +83,7 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const sheet = page.getByRole('dialog', { name: 'Add food' });
     await expect(sheet).toBeVisible();
 
@@ -120,7 +122,7 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const sheet = page.getByRole('dialog', { name: 'Add food' });
     await expect(sheet).toBeVisible();
 
@@ -159,7 +161,7 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     await page.getByRole('dialog', { name: 'Add food' }).getByRole('button', { name: 'Manage', exact: true }).click();
     const manage = page.locator('[data-modal-layer="saved-foods"]');
     await expect(manage).toBeVisible({ timeout: 10000 });
@@ -195,7 +197,7 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const dialog = page.getByRole('dialog', { name: 'Add food' });
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
@@ -203,14 +205,14 @@ test.describe('Mobile shell (redesign)', () => {
     await ctx.close();
   });
 
-  test('the undo toast clears the FAB', async ({ browser }) => {
-    // Toast and FAB are both bottom-right fixed; the toast paints above the FAB
-    // (z-200 vs z-60), so at equal offsets Undo lands on top of the + button.
+  test('the undo toast clears the tab bar', async ({ browser }) => {
+    // The toast is a capsule above the tab bar; sitting on it would cover the
+    // tabs and the + while Undo is up.
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: MOBILE_VIEWPORT });
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const dialog = page.getByRole('dialog', { name: 'Add food' });
     await dialog.locator('input[placeholder="Breakfast, snack..."]').fill('Undo overlap');
     await dialog.locator('input[inputmode="tel"]').first().fill('123');
@@ -225,30 +227,27 @@ test.describe('Mobile shell (redesign)', () => {
     // because handleDelete() shows the toast before the invalidated entry
     // query has refetched the row away. That is a strict-mode violation, not a
     // wait: the locator resolves to 2 elements.
-    const toast = page.locator('[role="status"] > div').first();
+    const toast = page.getByTestId('toast').first();
     const undo = toast.getByRole('button', { name: 'Undo', exact: true });
     await expect(undo).toBeVisible({ timeout: 10000 });
 
-    const fabBox = await page.getByRole('button', { name: 'Add food' }).boundingBox();
+    const barBox = await page.getByTestId('tab-bar').boundingBox();
     const toastBox = await toast.boundingBox();
-    expect(fabBox).not.toBeNull();
+    expect(barBox).not.toBeNull();
     expect(toastBox).not.toBeNull();
-    // The toast stack sits fully above the FAB, so Undo stays tappable.
-    expect(toastBox!.y + toastBox!.height).toBeLessThanOrEqual(fabBox!.y);
+    // The toast sits fully above the bar (and so above the + beside it).
+    expect(toastBox!.y + toastBox!.height).toBeLessThanOrEqual(barBox!.y);
 
     await ctx.close();
   });
 
-  test('account tab reaches logout in one tap', async ({ browser }) => {
+  test('settings reaches sign out in two taps', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: MOBILE_VIEWPORT });
     const page = await ctx.newPage();
     await login(page);
 
-    // Account is its own tab, so /account is one tap from anywhere — it is not
-    // reached by going through Settings.
-    await page.getByRole('link', { name: 'Account' }).click();
-    await page.waitForURL(/\/account/, { timeout: 10000 });
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await openTab(page, 'settings');
+    await page.getByTestId('sign-out').click();
     await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
     await ctx.close();
   });

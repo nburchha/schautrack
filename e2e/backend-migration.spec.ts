@@ -25,8 +25,8 @@ test.describe('Go Backend Migration', () => {
       await page.getByLabel('Email').fill(BCRYPT_USER_EMAIL);
       await page.getByLabel('Password').fill(BCRYPT_USER_PASSWORD);
       await page.getByRole('button', { name: 'Log In' }).click();
-      await page.waitForURL('/dashboard', { timeout: 15000 });
-      await expect(page).toHaveURL(/\/dashboard/);
+      await page.waitForURL('/today', { timeout: 15000 });
+      await expect(page).toHaveURL(/\/today/);
     } finally {
       await context.close();
       psql(`DELETE FROM users WHERE email = '${BCRYPT_USER_EMAIL}'`);
@@ -172,7 +172,7 @@ test.describe('Go Backend Migration', () => {
       await page.getByLabel('Email').fill('test@test.com');
       await page.getByLabel('Password').fill('test1234test');
       await page.getByRole('button', { name: 'Log In' }).click();
-      await page.waitForURL('/dashboard', { timeout: 15000 });
+      await page.waitForURL('/today', { timeout: 15000 });
 
       const cookies = await context.cookies();
       const cookieNames = cookies.map((c) => c.name);

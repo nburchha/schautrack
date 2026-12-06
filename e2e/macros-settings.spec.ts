@@ -50,14 +50,14 @@ test.describe.serial('Macro Settings', () => {
     user = createIsolatedUser('macros');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -66,7 +66,7 @@ test.describe.serial('Macro Settings', () => {
   test('toggle macro saves', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 5000 });
 
@@ -92,7 +92,7 @@ test.describe.serial('Macro Settings', () => {
   test('disable calories tracking removes calorie input from entry form', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
 
@@ -111,8 +111,8 @@ test.describe.serial('Macro Settings', () => {
     await triggerAndWaitForMacroSave(page, () => macroCheckbox(page, 'Calories').click());
 
     // Go to dashboard and verify the calorie input label is gone
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/);
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/);
     await expect(page.getByText('Calories').first()).not.toBeVisible({ timeout: 5000 });
 
     // Also confirm the "Calories" label in the entry form is absent
@@ -120,7 +120,7 @@ test.describe.serial('Macro Settings', () => {
     await expect(caloriesLabel).not.toBeVisible({ timeout: 3000 });
 
     // Restore: re-enable calories
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/);
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
     await triggerAndWaitForMacroSave(page, () => macroCheckbox(page, 'Calories').click());
@@ -131,7 +131,7 @@ test.describe.serial('Macro Settings', () => {
   test('set protein goal with target mode persists after reload', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
 
@@ -181,7 +181,7 @@ test.describe.serial('Macro Settings', () => {
   test('auto-calc calories computes value from macros in entry form', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/tracking');
 
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
 
@@ -224,8 +224,8 @@ test.describe.serial('Macro Settings', () => {
     await expect(page.getByText('Auto-calculate calories').locator('..').locator('input[type="checkbox"]')).toBeChecked({ timeout: 5000 });
 
     // Go to dashboard and fill in protein=10, carbs=20, fat=5
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/);
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/);
 
     // The entry form lives in the "Add food" sheet, not inline on the page.
     // Desktop used to render an always-open inline form and this spec was
@@ -253,7 +253,7 @@ test.describe.serial('Macro Settings', () => {
     await expect(caloriesInput).toHaveValue('165', { timeout: 5000 });
 
     // Restore: go back to settings and disable auto-calc + revert macros
-    await page.goto(`${baseURL}/settings`);
+    await page.goto(`${baseURL}/settings/tracking`);
     await page.waitForURL(/\/settings/);
     await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
 

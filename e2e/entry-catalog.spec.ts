@@ -45,7 +45,7 @@ test.describe('Entry form with the food catalog', () => {
 
   test('builds a meal from searched foods and tracks it with components', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await openAddFood(page);
 
     await pickFood(page, 'ZyxFlocken', '50');
@@ -74,7 +74,7 @@ test.describe('Entry form with the food catalog', () => {
 
   test('another day starts at 09:00 and the time is stored', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await openAddFood(page);
 
     await expect(page.getByTestId('entry-form-time-input')).toHaveValue('');
@@ -95,7 +95,7 @@ test.describe('Entry form with the food catalog', () => {
 
   test('today without a time leaves the eaten time to the moment of tracking', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await openAddFood(page);
 
     await page.locator('form input[placeholder="Breakfast, snack..."]').fill('Right now');
@@ -110,7 +110,7 @@ test.describe('Entry form with the food catalog', () => {
 
   test('undoing a delete brings the components and the time back', async ({ browser }) => {
     const { context, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/dashboard');
+    await page.goto('/today');
     await openAddFood(page);
     await pickFood(page, 'ZyxFlocken', '50');
     await pickFood(page, 'Qjkbanane', '120');

@@ -21,7 +21,7 @@ test.describe('Todo Persistence', () => {
       const { context: ctx, page } = await loginUser(browser, user.email, user.password);
 
       try {
-        await page.goto('/dashboard');
+        await page.goto('/today');
         await page.waitForLoadState('domcontentloaded');
 
         // The Todos section is below the entry form and Timeline in the DOM.

@@ -16,14 +16,14 @@ test.describe('Data Export / Import', () => {
     user = createIsolatedUser('data-export');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -42,7 +42,7 @@ test.describe('Data Export / Import', () => {
     psql(`INSERT INTO goal_adjustments (user_id, goal_date, calories, protein, carbs, fat, fiber, reason) VALUES (${user.id}, '2026-01-15', 3100, 150, 480, 67, 35, 'E2E Lauf 25 km')`);
     psql(`INSERT INTO goal_adjustments (user_id, goal_date, calories) VALUES (${user.id}, '2026-01-16', 2400)`);
 
-    await loginAndGo(page, '/account');
+    await loginAndGo(page, '/settings/account');
 
     // Expire the step-up grace server-side (deterministic) so the modal triggers.
     expireStepUpGrace(user.id);
@@ -172,7 +172,7 @@ test.describe('Data Export / Import', () => {
     const tmpFile = path.join(tmpDir, `schautrack-import-test-${Date.now()}.json`);
     fs.writeFileSync(tmpFile, JSON.stringify(importFixture));
 
-    await loginAndGo(page, '/account');
+    await loginAndGo(page, '/settings/account');
 
     // Scroll to and click the file chooser button (hidden input via button proxy)
     const fileChooserButton = page.locator('button', { hasText: 'Choose a file' });
@@ -249,7 +249,7 @@ test.describe('Data Export / Import', () => {
     expect(fs.existsSync(exportCopy)).toBe(true);
     psql(`DELETE FROM goal_adjustments WHERE user_id = ${user.id}`);
 
-    await loginAndGo(page, '/account');
+    await loginAndGo(page, '/settings/account');
     const fileChooserButton = page.locator('button', { hasText: 'Choose a file' });
     await fileChooserButton.scrollIntoViewIfNeeded({ timeout: 10000 });
     await page.locator('input[type="file"][accept=".json,application/json"]').setInputFiles(exportCopy);
@@ -280,7 +280,7 @@ test.describe('Data Export / Import', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
 
-    await loginAndGo(page, '/account');
+    await loginAndGo(page, '/settings/account');
 
     const importBtn = page.getByRole('button', { name: 'Import', exact: true });
     await importBtn.scrollIntoViewIfNeeded({ timeout: 10000 });
