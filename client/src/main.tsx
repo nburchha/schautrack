@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
+import { MotionConfig } from 'motion/react';
 import { QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -44,9 +45,11 @@ void i18nReady.then(() => {
     <StrictMode>
       <ErrorBoundary>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions(queryClient)}>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
+          <MotionConfig reducedMotion="user">
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </MotionConfig>
         </PersistQueryClientProvider>
       </ErrorBoundary>
     </StrictMode>

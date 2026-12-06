@@ -6,6 +6,7 @@ import Footer from './Footer';
 import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
 import OfflineBanner from './OfflineBanner';
+import PullToRefresh from './PullToRefresh';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import WelcomeTour from '@/components/Onboarding/WelcomeTour';
 
@@ -51,6 +52,7 @@ export default function Layout() {
         </div>
       </div>
       <BottomNav />
+      <PullToRefresh />
       {/* Mounted once for the whole authenticated shell: the tour opens on the
           first login wherever the user lands, and Settings replays it without
           having to navigate anywhere. */}

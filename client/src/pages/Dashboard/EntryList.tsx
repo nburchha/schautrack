@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import type { Entry, EntryDetail } from '@/types';
@@ -11,6 +12,7 @@ import { MACRO_LABELS } from '@/lib/macros';
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toastStore';
 import { MacroPill, MacroPillEditing } from '@/components/ui/MacroPill';
+import { SwipeToDelete } from '@/components/ui/SwipeToDelete';
 
 interface Props {
   entries: Entry[];
@@ -32,9 +34,18 @@ export default function EntryList({ entries, canEdit, enabledMacros, caloriesEna
 
   return (
     <div className="flex flex-col divide-y divide-divider">
+      <AnimatePresence initial={false}>
       {entries.map((entry) => (
-        <EntryRow
+        <motion.div
           key={entry.id}
+          layout="position"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.2 }}
+          className="overflow-hidden"
+        >
+        <EntryRow
           entry={entry}
           canEdit={canEdit}
           enabledMacros={enabledMacros}
@@ -51,7 +62,9 @@ export default function EntryList({ entries, canEdit, enabledMacros, caloriesEna
             queryClient.invalidateQueries({ queryKey: ['savedFoods'] });
           }}
         />
+        </motion.div>
       ))}
+      </AnimatePresence>
     </div>
   );
 }
@@ -164,6 +177,7 @@ function EntryRow({ entry, canEdit, enabledMacros, caloriesEnabled, autoCalcCalo
   const hasMacros = caloriesEnabled || enabledMacros.length > 0;
 
   return (
+    <SwipeToDelete enabled={canEdit && !editing} onDelete={handleDelete} label={t('entries.deleteEntryAriaLabel')}>
     <div
       className={cn(
         'cursor-pointer py-0.5 transition-colors duration-150 hover:bg-white/[0.02]',
@@ -287,5 +301,6 @@ function EntryRow({ entry, canEdit, enabledMacros, caloriesEnabled, autoCalcCalo
         </div>
       )}
     </div>
+    </SwipeToDelete>
   );
 }

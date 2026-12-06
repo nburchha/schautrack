@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DayGoal } from '@/types';
 import { useDashboardStore } from '@/stores/dashboardStore';
@@ -60,11 +61,13 @@ beforeEach(() => {
   vi.mocked(getWeightDay).mockResolvedValue({ entry: null, lastWeight: null } as never);
 });
 
-function renderDashboard() {
+function renderDashboard(initialPath = '/dashboard') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <Dashboard />
+      <MemoryRouter initialEntries={[initialPath]}>
+        <Dashboard />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -102,5 +105,22 @@ describe('Dashboard Today panel', () => {
 
     next.resolve({ ok: true, date: DAY2, entries: [], goal: goalOf(DAY2, 3100) } as never);
     expect(await screen.findByTestId('today-panel')).toHaveTextContent(`${DAY2}:3100`);
+  });
+});
+
+describe('Dashboard add-food shortcut', () => {
+  it('opens the add sheet for /dashboard?add=1 and clears the flag', async () => {
+    vi.mocked(getDayEntries).mockImplementation(((_: number, date: string) =>
+      Promise.resolve({ ok: true, date, entries: [], goal: goalOf(date, 2400) })) as never);
+    renderDashboard('/dashboard?add=1');
+    expect(await screen.findByRole('dialog', { name: /add food/i })).toBeInTheDocument();
+  });
+
+  it('does not open the sheet without the flag', async () => {
+    vi.mocked(getDayEntries).mockImplementation(((_: number, date: string) =>
+      Promise.resolve({ ok: true, date, entries: [], goal: goalOf(date, 2400) })) as never);
+    renderDashboard('/dashboard');
+    await screen.findByTestId('today-panel');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
