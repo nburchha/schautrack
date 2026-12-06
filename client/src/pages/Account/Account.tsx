@@ -20,6 +20,7 @@ import PasskeySettings from '../Settings/PasskeySettings';
 import OIDCSettings from '../Settings/OIDCSettings';
 import ApiTokenSettings from '../Settings/ApiTokenSettings';
 import ReportIssueCard from '../Settings/ReportIssueCard';
+import InstallCard from '@/components/InstallCard';
 
 /**
  * Identity, credentials and data ownership. Split out of Settings so that page
@@ -239,6 +240,10 @@ export default function Account() {
               <a href="/delete"><Button variant="destructive" className="w-full">{t('danger.deleteAccount')}</Button></a>
             </div>
           </Card>
+        </div>
+
+        <div className="break-inside-avoid empty:hidden">
+          <InstallCard />
         </div>
 
         <div className="break-inside-avoid">

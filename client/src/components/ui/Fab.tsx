@@ -1,3 +1,4 @@
+import { useOnline } from '@/hooks/useOnline';
 import { cn } from '@/lib/utils';
 
 // Floating action button — the add-food entry point at every width. On mobile it
@@ -8,15 +9,19 @@ export function Fab({ onClick, className, 'aria-label': ariaLabel }: {
   className?: string;
   'aria-label': string;
 }) {
+  // Adding food needs the server; say so instead of letting the sheet fail on submit.
+  const online = useOnline();
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={!online}
       aria-label={ariaLabel}
       className={cn(
         'fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-[60] grid size-14 cursor-pointer place-items-center rounded-2xl',
         'bg-gradient-to-br from-secondary to-primary text-primary-foreground shadow-[0_6px_24px_rgba(109,140,255,0.45)]',
         'transition-transform active:scale-95 lg:bottom-8 lg:right-8',
+        'disabled:opacity-40 disabled:saturate-0',
         className,
       )}
     >

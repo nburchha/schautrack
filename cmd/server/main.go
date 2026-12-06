@@ -507,6 +507,16 @@ func warnUncappedAIKey(ctx context.Context, cfg *config.Config, settings *databa
 		"ai_key_source", key.Source)
 }
 
+// isPWAControlFile reports whether path (without the leading slash) is one of
+// the unfingerprinted files the installable app depends on. A missing one must
+// be a plain 404: answering a service-worker request with index.html and a 200
+// makes the browser reject the registration with a MIME-type error that hides
+// the real cause.
+func isPWAControlFile(path string) bool {
+	return path == "sw.js" || path == "manifest.webmanifest" ||
+		(strings.HasPrefix(path, "workbox-") && strings.HasSuffix(path, ".js"))
+}
+
 // spaFallback serves static files from the client dist directory and public directory,
 // falling back to index.html for SPA routing.
 func spaFallback(clientDir, publicDir string) http.Handler {
@@ -549,6 +559,14 @@ func spaFallback(clientDir, publicDir string) http.Handler {
 				// build receives a different URL and these responses are safe to
 				// cache for a year.
 				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			} else if isPWAControlFile(path) {
+				// The service worker, its Workbox runtime and the manifest sit at
+				// fixed URLs, not fingerprinted ones: they are how a client learns a
+				// new build exists, so they must revalidate on every check.
+				w.Header().Set("Cache-Control", "no-cache")
+				if path == "manifest.webmanifest" {
+					w.Header().Set("Content-Type", "application/manifest+json")
+				}
 			} else if path == "index.html" {
 				w.Header().Set("Cache-Control", "no-cache")
 			}
@@ -562,7 +580,7 @@ func spaFallback(clientDir, publicDir string) http.Handler {
 		// the real cause (a tab holding an index.html from a previous deploy that
 		// references a since-replaced chunk) stays invisible. 404 says so plainly
 		// and lets the client recover.
-		if strings.HasPrefix(path, "assets/") {
+		if strings.HasPrefix(path, "assets/") || isPWAControlFile(path) {
 			http.NotFound(w, r)
 			return
 		}

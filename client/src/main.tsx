@@ -1,10 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import App from './App';
 import { i18nReady } from '@/i18n';
+import { persistOptions } from '@/lib/queryPersistence';
+import { initPwa } from '@/lib/pwa';
 // Self-hosted Noto Sans (weights 400/500/600/700) and Space Grotesk (500/700) —
 // replaces the third-party Google Fonts request for GDPR compliance and
 // air-gapped/self-hosted support. Latin and Latin Extended only; see the header
@@ -19,7 +22,16 @@ export const queryClient = new QueryClient({
       staleTime: 5_000,
       retry: 1,
       refetchOnWindowFocus: true,
+      // Keep serving the persisted copy while offline instead of pausing the
+      // query forever: the request fails fast and the cached data stays on screen.
+      networkMode: 'offlineFirst',
+      // Persisted entries must outlive the 5 s staleTime window, or a restored
+      // cache would be garbage-collected before the first render uses it.
+      gcTime: 24 * 60 * 60 * 1000,
     },
+    // Writes fail fast offline (the existing error toasts show) instead of
+    // queueing silently and replaying minutes later; offline editing is out of scope.
+    mutations: { networkMode: 'always' },
   },
 });
 
@@ -31,12 +43,14 @@ void i18nReady.then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions(queryClient)}>
           <BrowserRouter>
             <App />
           </BrowserRouter>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </ErrorBoundary>
     </StrictMode>
   );
 });
+
+initPwa();

@@ -60,6 +60,17 @@
     "offline": "Du scheinst offline zu sein. Prüfe deine Verbindung und versuche es erneut.",
     "retry": "Erneut versuchen"
   },
+  "pwa": {
+    "updateAvailable": "Eine neue Version ist verfügbar.",
+    "reload": "Neu laden",
+    "offlineBanner": "Du bist offline. Gespeicherte Daten werden angezeigt.",
+    "offlineWrite": "Du bist offline. Dafür brauchst du eine Verbindung.",
+    "installTitle": "Schautrack installieren",
+    "installDescription": "Füge die App zum Home-Bildschirm hinzu: Vollbild und sofort startklar.",
+    "installButton": "Installieren",
+    "installIos": "Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
+    "dismiss": "Später"
+  },
   "toaster": {
     "dismiss": "Schließen"
   },

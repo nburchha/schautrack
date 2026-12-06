@@ -5,6 +5,7 @@ import Header from './Header';
 import Footer from './Footer';
 import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
+import OfflineBanner from './OfflineBanner';
 import WelcomeTour from '@/components/Onboarding/WelcomeTour';
 
 export default function Layout() {
@@ -28,6 +29,7 @@ export default function Layout() {
     <div className="min-h-screen overflow-x-hidden">
       <Sidebar />
       <div className="flex min-h-screen flex-col lg:pl-[220px]">
+        <OfflineBanner />
         {/* On mobile the tab-bar clearance lives on the footer wrapper below,
             so main only needs ordinary bottom padding — reserving it in both
             places is what left a canyon between the last card and the footer. */}

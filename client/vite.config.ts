@@ -2,10 +2,84 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  define: {
+    // Cache-buster for the persisted query cache (lib/queryPersistence.ts): a
+    // new release may change response shapes, so it must not read an old one's.
+    'import.meta.env.VITE_BUILD_VERSION': JSON.stringify(process.env.BUILD_VERSION ?? 'dev'),
+  },
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      // 'prompt': a new build never swaps in under a running session. The app
+      // shows an "update available" toast and the user decides (lib/pwa.ts).
+      registerType: 'prompt',
+      // Registered from src/lib/pwa.ts so the code ships inside the bundled
+      // entry chunk. The default inline registration snippet would violate the
+      // `script-src 'self'` CSP.
+      injectRegister: false,
+      manifest: {
+        id: '/',
+        name: 'Schautrack',
+        short_name: 'Schautrack',
+        description:
+          'Self-hostable nutrition tracker — log calories, macros, and weight, set goals, and track progress.',
+        lang: 'en',
+        dir: 'ltr',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        display_override: ['standalone'],
+        orientation: 'portrait-primary',
+        categories: ['health', 'fitness', 'lifestyle'],
+        theme_color: '#070d1a',
+        background_color: '#070d1a',
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+        shortcuts: [
+          { name: 'Add food', url: '/?add=1', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Plan', url: '/plan', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
+      },
+      workbox: {
+        // App shell only. Account data must never sit in a service-worker cache
+        // where a logout cannot reach it: the offline view of the data comes from
+        // the persisted query cache, which is cleared on logout (lib/queryPersistence.ts).
+        globPatterns: ['**/*.{js,css,html,woff2,png,webp,svg}'],
+        // public/ files (icons, logos) live outside the Vite graph; precache the ones the shell uses.
+        additionalManifestEntries: [
+          { url: '/icon-192.png', revision: null },
+          { url: '/icon-512.png', revision: null },
+          { url: '/apple-touch-icon.png', revision: null },
+        ],
+        navigateFallback: '/index.html',
+        // Server-handled GETs that must never be answered with the SPA shell.
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/events\//,
+          /^\/auth\//,
+          /^\/\.well-known\//,
+          /^\/imprint\/.*\.svg$/,
+          /^\/robots\.txt$/,
+          /^\/sitemap\.xml$/,
+        ],
+        cleanupOutdatedCaches: true,
+        // 'prompt' flow: the new worker waits until the page asks it to take over.
+        skipWaiting: false,
+        clientsClaim: false,
+        // Keep large lazy chunks (barcode scanner) out of the precache; they are
+        // fetched on demand like before.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      },
+    }),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),

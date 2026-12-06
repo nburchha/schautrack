@@ -8,6 +8,8 @@ RUN npm ci && \
     npm cache clean --force
 
 COPY client/ ./
+ARG BUILD_VERSION=dev
+ENV BUILD_VERSION=$BUILD_VERSION
 
 RUN npm run build
 
