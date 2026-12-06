@@ -50,11 +50,11 @@
     "toggleFailed": "Einstellung konnte nicht aktualisiert werden"
   },
   "savedFoods": {
-    "heading": "Gespeicherte Lebensmittel",
-    "description": "Schnellzugriff-Chips im Dashboard. {{count}} gespeichert.",
-    "manage": "Gespeicherte Lebensmittel verwalten",
-    "description_one": "Schnellzugriff-Chips im Dashboard. {{count}} gespeichert.",
-    "description_other": "Schnellzugriff-Chips im Dashboard. {{count}} gespeichert."
+    "heading": "Favoriten",
+    "description": "Favoriten zum schnellen Hinzufügen. {{count}} gespeichert.",
+    "manage": "Favoriten verwalten",
+    "description_one": "Favoriten zum schnellen Hinzufügen. {{count}} gespeichert.",
+    "description_other": "Favoriten zum schnellen Hinzufügen. {{count}} gespeichert."
   },
   "ai": {
     "heading": "KI-Einstellungen",
@@ -344,7 +344,7 @@
     "heading": "Willkommenstour"
   },
   "bodyFat": {
-    "heading": "Körperfett tracken",
+    "heading": "Körperfett erfassen",
     "description": "Erfasse bei jedem Wiegen den Körperfettanteil. Liefert Mager-/Fettmasse und ein genaueres Kalorienbudget.",
     "toggleFailed": "Einstellung konnte nicht aktualisiert werden"
   },

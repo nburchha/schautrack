@@ -54,6 +54,9 @@ test.describe.serial('Body Fat Tracking', () => {
     await expect(toggle).toHaveAttribute('aria-checked', 'false', { timeout: 10000 });
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
+    // The switch flips at once; wait for the server to have it before leaving
+    // the page, or the navigation can cancel the save.
+    await expect.poll(() => psql(`SELECT body_fat_enabled FROM users WHERE id = ${user.id}`).trim(), { timeout: 10000 }).toBe('t');
 
     await page.goto(`${baseURL}/today`);
     sheet = await openWeightSheet(page);

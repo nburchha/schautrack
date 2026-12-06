@@ -160,8 +160,10 @@ test.describe('Passkeys', () => {
       // failed assertion can't break later tests.
       expireStepUpGrace(user.id);
 
-      const exportBtn = page.getByRole('button', { name: 'Export JSON', exact: true });
-      await exportBtn.scrollIntoViewIfNeeded();
+      // Export lives under Settings › Data.
+      await page.goto('/settings/data');
+      const exportBtn = page.getByTestId('data-export');
+      await expect(exportBtn).toBeVisible({ timeout: 10000 });
 
       const [download] = await Promise.all([
         page.waitForEvent('download'),

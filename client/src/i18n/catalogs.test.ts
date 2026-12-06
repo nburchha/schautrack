@@ -129,3 +129,34 @@ describe('optional admin section descriptions stay falsy', () => {
     });
   }
 });
+
+// The German glossary: the app says "Eintrag" for a logged item, "Favoriten"
+// for the reusable ones, "erfassen" for logging and "Direkteintrag" for typing
+// calories in by hand. These older words crept in through translation and made
+// the same thing read three ways on one screen.
+describe('German glossary', () => {
+  const FORBIDDEN: [RegExp, string][] = [
+    [/mahlzeit/i, 'Mahlzeit → Eintrag'],
+    [/schnellzugriff|quick-?add/i, 'Schnellzugriff / Quick-Add → Favoriten'],
+    [/gespeicherte[sn]? lebensmittel/i, 'Gespeicherte Lebensmittel → Favoriten'],
+    [/\btracken\b|\bgetrackt\b|\btrackst\b|\btrackt\b/i, 'Tracken → Erfassen'],
+    [/schnelleintrag/i, 'Schnelleintrag → Direkteintrag'],
+  ];
+
+  function strings(node: unknown, path: string, out: [string, string][]) {
+    if (typeof node === 'string') out.push([path, node]);
+    else if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) strings(v, path ? `${path}.${k}` : k, out);
+    }
+  }
+
+  it('uses none of the retired terms', () => {
+    const all: [string, string][] = [];
+    for (const [ns, catalog] of Object.entries(catalogs.de)) strings(catalog, ns, all);
+    expect(all.length).toBeGreaterThan(500);
+    const offenders = all.flatMap(([path, value]) =>
+      FORBIDDEN.filter(([re]) => re.test(value)).map(([, hint]) => `${path}: "${value}" (${hint})`),
+    );
+    expect(offenders).toEqual([]);
+  });
+});

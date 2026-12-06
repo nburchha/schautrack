@@ -39,3 +39,27 @@ export async function logout(page: Page) {
   await page.getByTestId('sign-out').click();
   await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
 }
+
+/**
+ * Tap Back on the topmost pushed layer. Layers portal into one shared root, so
+ * DOM order is not stack order; the stack order is the layer's z-index. While
+ * layers are moving (one sliding in, one sliding out, the one below parallaxing
+ * away) no Back button is a safe target, so this first waits for every layer to
+ * be at rest.
+ */
+export async function backFromTopLayer(page: Page) {
+  await expect(page.locator('[data-stack-layer][data-state="opening"], [data-stack-layer][data-state="closed"]')).toHaveCount(0, { timeout: 10000 });
+  const layers = page.locator('[data-stack-layer]');
+  const count = await layers.count();
+  let top = 0;
+  let topZ = -1;
+  for (let i = 0; i < count; i++) {
+    const z = await layers.nth(i).evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+    if (z >= topZ) {
+      topZ = z;
+      top = i;
+    }
+  }
+  await layers.nth(top).getByTestId('nav-back').click();
+  await expect(page.locator('[data-stack-layer][data-state="closed"]')).toHaveCount(0, { timeout: 10000 });
+}

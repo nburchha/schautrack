@@ -431,7 +431,7 @@ jobs:
       # `npm ci` above is now the whole prerequisite. Nothing in e2e/ or
       # scripts/ shells to python3 any more — re-check before adding it back.
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       # These three steps are `npm run test:e2e` split apart on purpose.
       #

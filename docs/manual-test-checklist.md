@@ -123,21 +123,22 @@ Items marked [A] are covered by automated E2E tests (`npm run test:e2e`).
 - [x] [A] Verify linked user can see your notes (read-only)
 - [x] [A] Disable notes, verify editor disappears
 
-## Account Linking
+## Account Linking (Settings › Linked accounts)
 
 - [x] [A] Send a link request to another user
 - [x] [A] Accept/decline a link request
-- [x] [A] Set a custom label on a linked user (click name to edit)
-- [x] [A] View linked user's entries (read-only, cannot edit/delete)
-- [x] [A] View linked user's weight, todos, and notes
+- [x] [A] Set a custom label on a linked user (their day › ⋯ › Name)
+- [x] [A] View linked user's entries (read-only: no add, no swipe, no context menu)
+- [x] [A] View linked user's weight, todos, and notes (only what they share)
+- [x] [A] A link that shares nothing still opens, with a "nothing shared" state and the ⋯ page
 - [x] [A] Verify entry times show in CREATOR's timezone (when they ate)
-- [x] [A] Verify linked user's share card shows their dot history
-- [x] [A] Remove a link
-- [x] [A] Verify max 3 links enforced
+- [x] [A] Per-category sharing switches persist and propagate to the viewer without reload
+- [x] [A] Remove a link (alert, then back on the list)
+- [x] [A] Verify the link cap (10) hides the request field
 
 ## Timezone Handling
 
-- [x] [A] Change timezone in settings
+- [x] [A] Change timezone in settings (Settings › Time zone, searchable list)
 - [x] [A] Add entries near midnight, verify they land on correct date
 - [x] [A] View linked user's entries across timezone boundaries
 
@@ -155,12 +156,11 @@ Items marked [A] are covered by automated E2E tests (`npm run test:e2e`).
 - [x] [A] Import data (JSON) — verify entries and weights (with body fat) restored
 - [x] [A] Toggle notes enabled/disabled
 - [x] [A] Toggle todos enabled/disabled
-- [x] [A] Preferences: change weight unit (autosaves)
-- [x] [A] Preferences: change timezone (autosaves)
+- [x] [A] Preferences: Language, Units and Time zone are pushed pages with a checkmark list; a pick saves at once
+- [x] [A] Display › Reduce transparency makes the tab bar and nav bar opaque (and stays across reloads)
 - [x] [A] Verify autosave indicators across all settings sections
 - [x] [A] Verify no spurious "Saved" indicator on initial settings load
-- [ ] Verify all action buttons are full-width at card bottom (visual)
-- [x] [A] Data card: Export button works, Import disabled until file selected
+- [x] [A] Data: Export works, Import is disabled until a file is chosen, then asks before replacing everything
 
 ## Real-time (SSE)
 
@@ -168,11 +168,18 @@ Items marked [A] are covered by automated E2E tests (`npm run test:e2e`).
 - [x] [A] Verify linked user updates propagate in real-time
 - [x] [A] Verify todo/note/weight changes propagate in real-time
 
-## Share Card
+## Today · Trends · Navigation
 
-- [x] [A] Verify share card renders with dots for own user
-- [x] [A] Verify dots update after adding entries
-- [ ] Dots wrap correctly on narrow screens (row gap, spacing) (visual)
+- [x] [A] Three tabs (Today, Trends, Settings): the floating bar below 1024px, a sidebar from 1024px; the current one has `aria-current`
+- [x] [A] Week strip selects a day; the ring and macros follow it
+- [x] [A] Add food opens the Add sheet (manual, search, favorites, basket); Log closes it and the row appears
+- [x] [A] Row → entry page → Back returns to the same scroll position
+- [x] [A] Swipe a row left (touch) → entry deleted with Undo; right-click / long-press a row → Delete entry (own entries only)
+- [x] [A] Trends: calories and weight cards follow the 7d / 30d / 6m control; Weight goal and Calendar are pushed pages
+- [x] [A] Calendar day → Today on that date
+- [x] [A] Old paths (`/dashboard`, `/plan`, `/account`, `/admin`, `/entries/:id`) redirect to their new home
+- [ ] Deep link into a nested page (e.g. `/settings/account/password`) paints the whole stack at once
+- [ ] The iOS edge-swipe back works in the installed PWA (standalone, touch only)
 
 ## Admin Panel
 
@@ -199,7 +206,8 @@ Items marked [A] are covered by automated E2E tests (`npm run test:e2e`).
 - [x] [A] Navigation and modals work on small screens
 - [ ] AI photo modal works fullscreen on mobile (hardware dependent)
 - [ ] Entry list card rows and macro pills readable on mobile (visual)
-- [x] [A] Active nav item highlighted (cyan tint + border)
+- [x] [A] Active tab is tinted and carries `aria-current`
+- [x] [A] `ios-smoke` (WebKit, iPhone 15): tabs, manual entry, scroll kept across a push, two-level Settings drill-in, black dark page, blurred tab bar
 - [x] [A] Note editor usable on mobile
 
 ## Security
@@ -256,3 +264,26 @@ Items marked [A] are covered by automated E2E tests (`npm run test:e2e`).
 - [x] [A] TypeScript compiles cleanly (`npx tsc --noEmit` in `client/`)
 - [x] [A] Vite production build succeeds (`npx vite build` in `client/`)
 - [x] [A] Playwright e2e tests pass
+
+## Design: light / dark matrix
+
+Walk Today, the Add sheet, an entry, Trends, Settings, a pushed Settings page, a linked person's day and the login page in **each** cell:
+
+| | Light | Dark |
+|---|---|---|
+| Phone, standalone PWA | [ ] | [ ] |
+| Phone, Safari tab | [ ] | [ ] |
+| iPad / desktop ≥ 1024px | [ ] | [ ] |
+| Reduce transparency on | [ ] | [ ] |
+| Increase contrast on | [ ] | [ ] |
+
+For each: text is readable (label-2 on cells ≥ 4.5:1), nothing is cut by the safe areas, sheets and alerts follow the scheme, and the glass chrome (tab bar, nav bar while scrolled, toast, basket bar) has a visible edge over content.
+
+## Device checks
+
+- [ ] iPhone, installed PWA: no input zooms on focus (all inputs ≥ 16px); the keyboard never covers the focused field in a sheet
+- [ ] iPhone: a long list scrolls at 60fps with the glass tab bar; if it does not, the frame probe turns blur off once (Display › Reduce transparency shows it on)
+- [ ] iPhone: Add food → camera/barcode scanner still opens above the sheet
+- [ ] Android Chrome: long-press on a row opens the Delete action sheet and does not also open the entry
+- [ ] Desktop Safari: right-click on a row opens Delete (as an alert); Esc closes it
+- [ ] Welcome sheet opens on first login, steps with the arrow keys, closes with Esc, and Settings › Replay tour reopens it

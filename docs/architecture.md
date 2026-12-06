@@ -15,6 +15,7 @@ has no way to tell.
 - [Realtime updates](#realtime-updates)
 - [Data model](#data-model)
 - [Build and deployment](#build-and-deployment)
+- [Client shell and design language](#client-shell-and-design-language)
 
 ---
 
@@ -451,3 +452,51 @@ Signals are handled natively via `signal.NotifyContext`, so there is no
 `dumb-init` in the image. Shutdown marks the health endpoint as draining, then
 gives in-flight requests 30 seconds before closing the pool
 (the `srv.Shutdown` block in [`cmd/server/main.go`](../cmd/server/main.go)).
+
+
+---
+
+## Client shell and design language
+
+The React client is a single-page PWA that behaves like an iOS app. The decisions and
+their alternatives are recorded in
+[ADR 0027](adr/0027-ios-design-language-and-navigation.md); this is the map.
+
+```mermaid
+flowchart TB
+    subgraph app ["AppShell (signed in)"]
+        direction TB
+        tabs["TabBar &lt; 1024px · Sidebar ≥ 1024px<br/>Today · Trends · Settings"]
+        root["Tab root page<br/>(document scroll, kept per tab)"]
+        stack["#stack-root<br/>pushed layers: /settings/account → /password"]
+        sheets["Sheets · AlertDialog · ActionSheet<br/>(Radix Dialog)"]
+        welcome["WelcomeSheet (first login)"]
+    end
+    guest["GuestShell<br/>/ · /login · /register · legal"]
+    root --> stack
+    root -.-> sheets
+```
+
+- **Tabs.** Defined once in `client/src/components/shell/tabs.ts`; the floating `TabBar`
+  and the `Sidebar` both render from it.
+- **Stack.** Nested routes in `client/src/router.tsx`. `Page` renders a `StackOutlet`;
+  each child route is a `StackLayer` portaled into `#stack-root`. The parent stays mounted
+  (and `inert` while covered). Back is `useStackBack`.
+- **Information architecture.**
+  Today (week strip, ring, entries by day part, todos, note) → entry page → add component;
+  Trends (calories and weight over 7/30/180 days) → weight goal, calendar;
+  Settings → account and security, nutrition, body and weight goal, favorites, linked
+  accounts → person's read-only day → sharing, language, units, time zone, display, AI,
+  data, API tokens, legal, report, admin.
+- **Shortcuts, never the only path.** Swipe-to-delete (touch), the entry context menu
+  (right-click, long-press), pull-to-refresh and the edge-swipe back (installed PWA only)
+  are all backed by a visible control on the page.
+- **Tokens.** Every color is a semantic token in
+  [`client/src/styles/global.css`](../client/src/styles/global.css); light and dark follow
+  `prefers-color-scheme`. The glass material (`.material-chrome`) is reserved for chrome and
+  has opaque fallbacks, including the user's own switch and the scroll frame probe in
+  `client/src/lib/transparency.ts`.
+- **Server paths.** The SPA never claims a path the Go router serves on GET; `e2e/routes.spec.ts`
+  checks every route and `LEGACY_REDIRECTS` keeps retired URLs alive.
+- **Data.** Pages read the same JSON API as before (TanStack Query); only
+  `/overview` is used more widely (week strip, calendar, Trends, a person's day).

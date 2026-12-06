@@ -8,6 +8,7 @@ test.describe('Trends tab', () => {
   test.beforeAll(() => {
     user = createIsolatedUser('trends');
     psql(`INSERT INTO calorie_entries (user_id, entry_date, amount, entry_name) VALUES (${user.id}, CURRENT_DATE, 640, 'E2E trends meal')`);
+    psql(`INSERT INTO calorie_entries (user_id, entry_date, amount, entry_name) VALUES (${user.id}, CURRENT_DATE - 1, 410, 'E2E trends yesterday')`);
   });
 
   test('shows calories and weight for the chosen range, and the way into goal and calendar', async ({ browser }) => {
@@ -36,10 +37,11 @@ test.describe('Trends tab', () => {
     await page.goto('/trends/calendar');
     await expect(page.getByTestId('trends-calendar')).toBeVisible({ timeout: 15000 });
 
-    const today = new Date().toLocaleDateString('en-CA');
-    await page.getByTestId(`calendar-day-${today}`).click();
-    await expect(page).toHaveURL(/\/today\?date=/);
-    await expect(page.getByTestId('entry-row').filter({ hasText: 'E2E trends meal' })).toBeVisible({ timeout: 15000 });
+    // Today itself opens plain /today; any other day carries ?date=.
+    const yesterday = new Date(Date.now() - 86_400_000).toLocaleDateString('en-CA', { timeZone: 'UTC' });
+    await page.getByTestId(`calendar-day-${yesterday}`).click();
+    await expect(page).toHaveURL(new RegExp(`/today\\?date=${yesterday}`));
+    await expect(page.getByTestId('entry-row').filter({ hasText: 'E2E trends yesterday' })).toBeVisible({ timeout: 15000 });
 
     await context.close();
   });

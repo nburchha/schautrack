@@ -181,13 +181,27 @@ export default defineConfig({
       testMatch: /graceful-shutdown\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
+    // iOS smoke: the handful of things only WebKit on a touch iPhone viewport can
+    // break (backdrop blur, true-black dark scheme, scroll across a push). Opt-in
+    // by path (`e2e/ios/`), so chromium ignores it. Each test signs in its own
+    // user, which is why it needs `setup` (the shared DB seed) but not a saved
+    // session. IOS_SMOKE_BROWSER=chromium dry-runs it where WebKit is not installed.
+    {
+      name: 'ios-smoke',
+      testMatch: /ios\/.*\.spec\.ts/,
+      use: {
+        ...devices['iPhone 15'],
+        browserName: (process.env.IOS_SMOKE_BROWSER as 'webkit' | 'chromium' | undefined) ?? 'webkit',
+      },
+      dependencies: ['setup'],
+    },
     // Everything else: parallel with shared session. Nothing depends on this
     // project, so a failure here costs exactly the failing test. This list
     // REPLACES the top-level `testIgnore`, so `**/*.helper.spec.ts` has to be
     // repeated here.
     {
       name: 'chromium',
-      testIgnore: [/auth\.spec\.ts/, /two-factor\.spec\.ts/, /stepup\.spec\.ts/, /passkey\.spec\.ts/, /admin\.spec\.ts/, /barcode\.spec\.ts/, /mobile-shell\.spec\.ts/, /register\.spec\.ts/, /email-verification\.spec\.ts/, /barcode-extended\.spec\.ts/, /legal\.spec\.ts/, /invite-code\.spec\.ts/, /graceful-shutdown\.spec\.ts/, /\.helper\.spec\.ts$/, /fixtures\//],
+      testIgnore: [/auth\.spec\.ts/, /two-factor\.spec\.ts/, /stepup\.spec\.ts/, /passkey\.spec\.ts/, /admin\.spec\.ts/, /barcode\.spec\.ts/, /mobile-shell\.spec\.ts/, /register\.spec\.ts/, /email-verification\.spec\.ts/, /barcode-extended\.spec\.ts/, /legal\.spec\.ts/, /invite-code\.spec\.ts/, /graceful-shutdown\.spec\.ts/, /\.helper\.spec\.ts$/, /fixtures\//, /ios\//],
       use: {
         ...devices['Desktop Chrome'],
         storageState: 'e2e/.auth/user.json',

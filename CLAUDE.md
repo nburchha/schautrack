@@ -78,11 +78,12 @@ schautrack/
 
 ### Frontend
 - **Framework:** React 19 + TypeScript
-- **Build:** Vite 6
-- **Routing:** React Router v7
+- **Build:** Vite 8
+- **Routing:** React Router v8 (nested routes drive the pushed-page stack)
 - **Data Fetching:** TanStack Query v5
 - **State:** Zustand v5
-- **Styling:** Tailwind v4 (CSS-first) over CSS custom properties — tokens in `client/src/styles/global.css`
+- **Styling:** Tailwind v4 (CSS-first) over CSS custom properties — tokens in `client/src/styles/global.css`; no CSS Modules
+- **Motion:** `motion` (springs in `styles/motion.ts`); reduced motion swaps slides for cross-fades
 
 ### Backend
 - **Language:** Go 1.26
@@ -96,18 +97,12 @@ schautrack/
 
 ## Design Decisions
 
-### Color Scheme
-- **Background:** Dark blue-purple gradient with blue (#0ea5e9) and purple (#a855f7) accents
-- **Base colors:** Very dark blue (#070d1a, #0a1220)
-- **Cards:** Dark with subtle borders
-- Changed from orange/yellow to purple accents (user preference)
-
-### UI/UX
-- Removed eyebrow labels ("Today", "Log", "Recent") for cleaner look
-- Footer always sticks to bottom (flexbox layout)
-- Dot rows in share cards have 16px top/bottom margin, 36px row-gap for wrapping
-- Dots use `justify-content: space-between` with 8px left/right padding in share cards
-- 8px column gap between dots for tighter spacing
+### Design language (iOS-native PWA)
+- **Light and dark follow `prefers-color-scheme`.** The tint is Forest (`#25643D` light / `#5FC184` dark); the dark page is true black. Everything reads from the semantic tokens in `styles/global.css` (`bg-grouped`, `bg-cell`, `text-label`, `text-label-2`, `bg-tint`, …) — a component never names a color.
+- **Opaque content, glass chrome.** Cells, rows and sheets are solid. The Liquid-Glass material (`.material-chrome`: blur ≤ 20px) is only for chrome — the tab bar, the nav bar while scrolled, the toast and the basket bar — at most four blurred surfaces on screen. It has opaque fallbacks for `prefers-reduced-transparency`, `prefers-contrast: more`, no `backdrop-filter`, and the user's own switch (Settings › Display), which a frame probe (`lib/transparency.ts`) also sets once if scrolling measures slow.
+- **Lists are the layout.** Settings and forms are `InsetGroupedList` › `ListSection` › rows (`NavigationRow`, `ValueRow`, `ToggleRow`, `ButtonRow`, `DestructiveRow`, `TextFieldRow`, `CommitFieldRow`, `CheckRow`, `SelectRow`) from `components/ui/List.tsx`. Sheets are `Sheet`/`SheetStack`; destructive confirmations are `AlertDialog`/`ActionSheet`.
+- **Gestures never carry the only path.** Swipe-to-delete (touch only) and the entry `ContextMenu` (right-click, long-press) are shortcuts to a visible Delete on the entry page. Inputs are ≥16px so iOS does not zoom; `#entry-calories` keeps `inputmode="tel"`.
+- Footer quote "One day at a time" lives in the Settings footer and the guest footer.
 
 ### Client shell and navigation (iOS-native PWA)
 - **Three tabs: Today · Trends · Settings.** Defined once in `components/shell/tabs.ts`; the floating `TabBar` (below `lg`) and the `Sidebar` (≥1024px) both render from it. There is no Sharing tab and no person switcher — linked people live under Settings.
@@ -115,7 +110,10 @@ schautrack/
 - **SPA paths must never equal a server GET path.** `/settings/nutrition`, `/settings/linked` — not `/settings/macros`, `/settings/link`. The Vite dev proxy uses anchored regex keys for that reason; a plain prefix would swallow the SPA route.
 - **Retired paths keep working** via `LEGACY_REDIRECTS` (`components/shell/legacyRoutes.ts`): `/dashboard`, `/entries/:id`, `/plan`, `/account`, `/admin`, `/delete`.
 - **Theme:** light and dark follow `prefers-color-scheme`; tint is Forest (`#25643D` / `#5FC184`). Colors come from tokens only — `client/tests/noHardcodedColors.test.ts` fails the build on a hex/rgb literal in a `.tsx`. Glass (`.material-chrome`) is for chrome only (tab bar, nav bar while scrolled, toast); content sits on opaque cells.
-- **Destructive confirmations use `AlertDialog`/`ActionSheet`** (`components/ui`), not `window.confirm`.
+- **Destructive confirmations use `AlertDialog`/`ActionSheet`** (`components/ui`), not `window.confirm`. An alert dismisses *before* its action runs (as iOS does) so an action that opens its own layer — step-up asks for a password — never stacks under the scrim.
+- **Welcome sheet** (`components/Onboarding/WelcomeSheet.tsx`): five steps, opens on first login, replayable from Settings; keeps the `welcome-tour*` test ids.
+- **German catalogs follow the glossary** (Eintrag, Favoriten, erfassen, Direkteintrag); `i18n/catalogs.test.ts` fails on the retired words. See `docs/i18n.md`.
+- **Pinned by tests:** `client/tests/noHardcodedColors.test.ts` (no hex/rgb in TSX), `e2e/routes.spec.ts` (SPA paths vs server paths), `e2e/ios/smoke.spec.ts` (WebKit on an iPhone viewport: blur, dark black, scroll across a push).
 
 ### Timezone Handling
 - Each user has their own timezone stored in the database
@@ -424,19 +422,20 @@ displayTz := targetUser.Timezone // or "UTC" if nil
 - **CI runs tests too** — the `test` job in GitHub Actions gates the build pipeline
 
 ### Styling Guidelines
-- Use existing CSS variables for colors
-- Mobile-first responsive design with `@media (max-width: 768px)`
-- Consistent spacing scale: `--space-xs` (4px), `--space-sm` (8px), `--space-md` (12px), `--space-lg` (16px), `--space-xl` (24px)
-- Dark theme with subtle gradients and glows
+- Use the design tokens (`bg-cell`, `text-label-2`, `text-tint`, …); **no hex or rgb literal in a `.tsx`** (`noHardcodedColors.test.ts`).
+- Type uses the named scale (`text-large-title`, `text-title2`, `text-headline`, `text-body`, `text-subheadline`, `text-footnote`); touch targets are ≥44px.
+- Mobile first. The shell switches at `lg` (1024px): below it a floating tab bar, above it a sidebar and a readable column with centered form sheets.
 - **Never use a native `<select>`.** Use the Radix `Select` in `components/ui/select.tsx`
-  — a native `<select>` renders an OS popup that ignores the dark theme entirely (light
-  list, no chevron, no checkmark), so it looks broken next to everything else. Pair it
+  — a native `<select>` renders an OS popup that ignores the app's tokens entirely (system
+  list, no chevron, no tinted checkmark, the wrong scheme whenever the app and the OS
+  disagree), so it looks broken next to everything else. Pair it
   with a sibling `<label>`, never a wrapping one: Radix renders a button, and a `<label>`
   around a button associates with nothing and can double-fire the click. Copy the pattern
   in `pages/Settings/AISettings.tsx`, and give the trigger a `data-testid` so
   `e2e/fixtures/select.ts` can drive it. Enforced by `TestClientUsesTheSharedSelect`
   in `internal/ui/client_controls_test.go`, which fails the build on a raw
-  `<select>` outside `components/ui/`.
+  `<select>` outside `components/ui/`. The shared `Select` also keeps the sheet, the
+  tint and the checkmark consistent in light and dark.
 - Prefer the `components/ui` primitives (`Input`, `Button`, `Card`, `SegmentedControl`)
   over hand-writing their class strings. Copies drift — the ~15 existing copies of the
   `Input` class string have already diverged on padding and focus rings.
@@ -467,10 +466,10 @@ displayTz := targetUser.Timezone // or "UTC" if nil
 3. **Always** test Docker builds after structural changes
 4. **Use** Kaniko for CI builds (not Docker-in-Docker)
 5. **Keep** backend code in `cmd/` and `internal/` directories
-6. **Maintain** the blue-purple color scheme
+6. **Use** the design tokens; no hex in components (`noHardcodedColors.test.ts`)
 7. **Never** auto-push to staging or main - user handles deployments
 8. **Never** commit directly to main - always commit to staging first, then merge to main
-9. **Footer quote:** "One day at a time"
+9. **Footer quote:** "One day at a time" (Settings footer and guest footer)
 10. **Always** write tests for new or changed logic
 11. **Never** change the calorie input `inputmode` — it must stay `inputmode="tel"` to show the numeric keypad on mobile
 12. **Never** use `eval()` or `Function()` in client-side code — CSP blocks `unsafe-eval`. Use safe parsers instead
