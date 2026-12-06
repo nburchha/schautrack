@@ -10,7 +10,9 @@ import EntrySections from './EntrySections';
 import TodosSection from './TodosSection';
 import NoteRow from './NoteRow';
 import BodySection from './BodySection';
-import AdjustmentSheet from './AdjustmentSheet';
+import { onDemand } from '@/lib/onDemand';
+
+const AdjustmentSheet = onDemand(() => import('./AdjustmentSheet'), /^\/today$/);
 
 const ALL_SHARED: LinkShares = { nutrition: true, weight: true, todos: true, notes: true, savedfoods: true };
 

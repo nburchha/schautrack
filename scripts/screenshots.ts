@@ -52,6 +52,9 @@ async function login(page: Page) {
   await settle(page);
 }
 
+/** Locator.isVisible() does not wait; this does, up to `ms`. */
+const appears = (l: ReturnType<Page['locator']>, ms = 5000) => l.waitFor({ timeout: ms }).then(() => true, () => false);
+
 async function shot(page: Page, name: string, device: Device, scheme: Scheme, fullPage = false) {
   await settle(page);
   const file = `${OUT}/${name}-${device}-${scheme}.png`;
@@ -70,7 +73,7 @@ async function captureSet(context: BrowserContext, device: Device, scheme: Schem
 
   // Entry detail: the first row of the day.
   const row = page.getByTestId('entry-row').first();
-  if (await row.isVisible({ timeout: 3000 }).catch(() => false)) {
+  if (await appears(row)) {
     await row.click();
     await page.getByTestId('meal-title').waitFor({ timeout: 10000 });
     await shoot('entry');
@@ -97,7 +100,7 @@ async function captureSet(context: BrowserContext, device: Device, scheme: Schem
   // A linked account's read-only day.
   await page.goto(`${BASE}/settings/linked`);
   const person = page.locator('[data-testid^="link-open-"]').first();
-  if (await person.isVisible({ timeout: 3000 }).catch(() => false)) {
+  if (await appears(person)) {
     await person.click();
     await page.getByTestId('person-day').waitFor({ timeout: 10000 });
     await shoot('person');

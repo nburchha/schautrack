@@ -42,10 +42,14 @@ function psql(sql: string): string {
     .trim();
 }
 
-/** Local date N days back, formatted YYYY-MM-DD. */
+/**
+ * Date N days back in the demo account's own time zone (Europe/Berlin), as
+ * YYYY-MM-DD. The app decides what "today" is from the user's zone, so seeding
+ * by UTC would leave today empty for a few hours every evening.
+ */
 function day(offset: number): string {
-  const d = new Date();
-  d.setUTCHours(12, 0, 0, 0);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
+  const d = new Date(`${today}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() - offset);
   return d.toISOString().slice(0, 10);
 }

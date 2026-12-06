@@ -5,7 +5,8 @@ import type { PlanMetrics } from '@/types';
 import { updateMetrics, clearMetrics } from '@/api/plan';
 import { useToastStore } from '@/stores/toastStore';
 import { useAutosave } from '@/hooks/useAutosave';
-import { ButtonRow, ListSection, SelectRow, TextFieldRow } from '@/components/ui/List';
+import { ButtonRow, ListSection, TextFieldRow } from '@/components/ui/List';
+import { SelectRow } from '@/components/ui/SelectRow';
 
 /** Radix Select disallows an item with value="" — map this sentinel back to ''. */
 const NONE = '__none__';

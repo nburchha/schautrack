@@ -10,9 +10,11 @@ import { useRequireAuth } from '@/hooks/useAuth';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { useDashboardStore } from '@/stores/dashboardStore';
 import { addDays } from '@/lib/week';
+import { onDemand } from '@/lib/onDemand';
 import DayView from './DayView';
-import AddSheet from './add/AddSheet';
-import MonthCalendarSheet from './MonthCalendarSheet';
+
+const AddSheet = onDemand(() => import('./add/AddSheet'), /^\/today$/);
+const MonthCalendarSheet = onDemand(() => import('./MonthCalendarSheet'), /^\/today$/);
 
 /** "Today", "Yesterday", or the weekday and date. */
 function useDayTitle(date: string, todayStr: string) {

@@ -5,7 +5,9 @@ import { ListSection } from '@/components/ui/List';
 import { cn } from '@/lib/utils';
 import type { WeightEntry } from '@/types';
 import { diffDays } from '@/lib/week';
-import WeightSheet from './WeightSheet';
+import { onDemand } from '@/lib/onDemand';
+
+const WeightSheet = onDemand(() => import('./WeightSheet'), /^\/today$/);
 
 /**
  * The day's weigh-in as one row. Your own opens the weight sheet; a linked

@@ -2,7 +2,6 @@ import * as React from 'react';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Switch } from './Switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 import PushLink from '@/components/shell/PushLink';
 
 /**
@@ -80,7 +79,7 @@ interface RowBase {
   'data-testid'?: string;
 }
 
-function rowClass(hasIcon: boolean, subtitle: boolean, extra?: string) {
+export function rowClass(hasIcon: boolean, subtitle: boolean, extra?: string) {
   return cn('flex w-full items-center gap-3 px-4 text-left', hasIcon || subtitle ? 'min-h-[52px] py-2' : 'min-h-11 py-2.5', extra);
 }
 
@@ -272,37 +271,5 @@ export function CheckRow({ title, subtitle, selected, onSelect, ...rest }: RowBa
       <RowText title={title} subtitle={subtitle} />
       {selected && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-tint" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>}
     </button>
-  );
-}
-
-/**
- * A row that picks one of a few options: the label on the left, the current
- * choice and a Radix Select on the right. Never a native <select> — see the
- * rule in CLAUDE.md. `testId` lands on the trigger (`data-value` carries the
- * current value for tests).
- */
-export function SelectRow({ label, value, onValueChange, options, testId, disabled }: {
-  label: string;
-  value: string;
-  onValueChange: (value: string) => void;
-  options: { value: string; label: string }[];
-  testId?: string;
-  disabled?: boolean;
-}) {
-  const id = React.useId();
-  return (
-    <div className={rowClass(false, false)}>
-      <span id={`${id}-l`} className="w-28 shrink-0 text-body text-label">{label}</span>
-      <div className="min-w-0 flex-1">
-        <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-          <SelectTrigger aria-labelledby={`${id}-l`} data-testid={testId} className="h-9 justify-end gap-1 bg-transparent px-0 text-label-2 [&>span]:text-right">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-    </div>
   );
 }

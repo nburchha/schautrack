@@ -33,6 +33,13 @@ describe('SummaryCard', () => {
     expect(screen.getByTestId('today-eaten')).toHaveTextContent('1,500');
   });
 
+  it('steps the ring number down when it would touch the stroke', () => {
+    renderCard({ eatenCalories: 950 });
+    expect(screen.getByTestId('today-eaten')).toHaveClass('text-title1');
+    renderCard({ eatenCalories: 1720 });
+    expect(screen.getAllByTestId('today-eaten')[1]).toHaveClass('text-title2');
+  });
+
   it('says how far over the goal the day is', () => {
     renderCard({ eatenCalories: 2300 });
     expect(screen.getByTestId('today-remaining')).toHaveTextContent('300');

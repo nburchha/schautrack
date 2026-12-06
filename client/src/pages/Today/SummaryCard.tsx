@@ -76,7 +76,10 @@ export default function SummaryCard({ goal, eatenCalories, macroTotals, overThre
       {goal.caloriesEnabled && (
         <div className="flex items-center gap-5">
           <ActivityRing value={eatenCalories} goal={calorieGoal} color={overThreshold ? 'var(--red)' : 'var(--tint)'} size={112} strokeWidth={13}>
-            <span data-testid="today-eaten" className="text-title1 font-bold tabular-nums text-label">
+            <span
+              data-testid="today-eaten"
+              className={cn('font-bold tabular-nums text-label', formatNumber(eatenCalories).length >= 5 ? 'text-title2' : 'text-title1')}
+            >
               {formatNumber(eatenCalories)}
             </span>
             <span className="mt-1 text-caption1 text-label-2">kcal</span>
@@ -126,7 +129,7 @@ export default function SummaryCard({ goal, eatenCalories, macroTotals, overThre
               <div key={key} data-testid={testId} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
                 <ActivityRing value={eaten(key)} goal={g ?? null} color={RING_VAR[key] ?? 'var(--tint)'} size={44} strokeWidth={6} />
                 <div className={cn('text-caption2 font-bold uppercase tracking-wider', TEXT_COLOR[key])}>{label(key)}</div>
-                <div className="text-footnote font-semibold tabular-nums text-label-2">
+                <div className="whitespace-nowrap text-caption1 font-semibold tabular-nums text-label-2">
                   {g ? t('todayPanel.gramsOfGoal', { eaten: eaten(key), goal: g }) : t('todayPanel.grams', { eaten: eaten(key) })}
                 </div>
               </div>
