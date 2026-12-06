@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { useRequireAuth } from '@/hooks/useAuth';
 import { getDashboard, getDayEntries } from '@/api/entries';
 import { getWeightDay } from '@/api/weight';
@@ -20,6 +21,7 @@ import WeightRow from './WeightRow';
 import PlanCard from './PlanCard';
 import TodoList from './TodoList';
 import NoteEditor from './NoteEditor';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 export default function Dashboard() {
   const { t } = useTranslation('dashboard');
@@ -28,6 +30,17 @@ export default function Dashboard() {
   const dateInputRef = useRef<HTMLInputElement>(null);
   const { selectedDate, currentUserId, currentLabel, canEdit, rangePreset, rangeStart, rangeEnd, selectUser, selectDay } = useDashboardStore();
   const [addOpen, setAddOpen] = useState(false);
+
+  // The installed app's "Add food" shortcut opens /dashboard?add=1: open the add
+  // sheet once and drop the flag so a reload or back-navigation doesn't reopen it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get('add') !== '1') return;
+    setAddOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('add');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [goalOpen, setGoalOpen] = useState(false);
 
   // Fetch dashboard data
@@ -106,7 +119,7 @@ export default function Dashboard() {
   }
 
   if (authLoading || isLoading || !dashboard) {
-    return <div className="flex items-center justify-center py-12"><div className="size-6 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>;
+    return <PageSkeleton />;
   }
 
   // Mobile browsers open the native calendar when a date input is tapped, but

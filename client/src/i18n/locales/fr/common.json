@@ -60,6 +60,17 @@
     "offline": "Vous semblez être hors ligne. Vérifiez votre connexion et réessayez.",
     "retry": "Réessayer"
   },
+  "pwa": {
+    "updateAvailable": "Une nouvelle version est disponible.",
+    "reload": "Recharger",
+    "offlineBanner": "Vous êtes hors ligne. Affichage des données enregistrées.",
+    "offlineWrite": "Vous êtes hors ligne. Une connexion est nécessaire.",
+    "installTitle": "Installer Schautrack",
+    "installDescription": "Ajoutez-la à l'écran d'accueil pour une app plein écran qui s'ouvre instantanément.",
+    "installButton": "Installer",
+    "installIos": "Touchez le bouton Partager, puis « Sur l'écran d'accueil ».",
+    "dismiss": "Plus tard"
+  },
   "toaster": {
     "dismiss": "Ignorer"
   },

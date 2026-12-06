@@ -1,20 +1,7 @@
-import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from './Alert';
 import { Button } from './Button';
-
-function subscribe(callback: () => void) {
-  window.addEventListener('online', callback);
-  window.addEventListener('offline', callback);
-  return () => {
-    window.removeEventListener('online', callback);
-    window.removeEventListener('offline', callback);
-  };
-}
-
-function getOnline() {
-  return navigator.onLine;
-}
+import { useOnline } from '@/hooks/useOnline';
 
 interface QueryErrorProps {
   /** The error thrown by the failed query (used for its message when online). */
@@ -33,7 +20,7 @@ interface QueryErrorProps {
 export function QueryError({ error, onRetry, retrying }: QueryErrorProps) {
   const { t } = useTranslation('common');
   // Re-render when connectivity changes so the hint stays accurate.
-  const online = useSyncExternalStore(subscribe, getOnline, () => true);
+  const online = useOnline();
   const message = online
     ? error instanceof Error && error.message
       ? error.message

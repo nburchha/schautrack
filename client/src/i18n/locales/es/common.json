@@ -60,6 +60,17 @@
     "offline": "Parece que estás sin conexión. Comprueba tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar"
   },
+  "pwa": {
+    "updateAvailable": "Hay una nueva versión disponible.",
+    "reload": "Recargar",
+    "offlineBanner": "Sin conexión. Se muestran los datos guardados.",
+    "offlineWrite": "Sin conexión. Esto requiere conexión.",
+    "installTitle": "Instalar Schautrack",
+    "installDescription": "Añádela a la pantalla de inicio para usarla a pantalla completa y abrirla al instante.",
+    "installButton": "Instalar",
+    "installIos": "Toca el botón Compartir y luego «Añadir a pantalla de inicio».",
+    "dismiss": "Ahora no"
+  },
   "toaster": {
     "dismiss": "Descartar"
   },

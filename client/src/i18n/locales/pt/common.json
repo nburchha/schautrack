@@ -60,6 +60,17 @@
     "offline": "Parece estar offline. Verifique a sua ligação e tente novamente.",
     "retry": "Tentar novamente"
   },
+  "pwa": {
+    "updateAvailable": "Há uma nova versão disponível.",
+    "reload": "Recarregar",
+    "offlineBanner": "Você está offline. Mostrando dados salvos.",
+    "offlineWrite": "Você está offline. Isso exige conexão.",
+    "installTitle": "Instalar o Schautrack",
+    "installDescription": "Adicione à tela inicial para um app em tela cheia que abre na hora.",
+    "installButton": "Instalar",
+    "installIos": "Toque no botão Compartilhar e depois em \"Adicionar à Tela de Início\".",
+    "dismiss": "Agora não"
+  },
   "toaster": {
     "dismiss": "Dispensar"
   },

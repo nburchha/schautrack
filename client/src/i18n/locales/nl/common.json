@@ -60,6 +60,17 @@
     "offline": "Het lijkt erop dat je offline bent. Controleer je verbinding en probeer het opnieuw.",
     "retry": "Opnieuw proberen"
   },
+  "pwa": {
+    "updateAvailable": "Er is een nieuwe versie beschikbaar.",
+    "reload": "Herladen",
+    "offlineBanner": "Je bent offline. Opgeslagen gegevens worden getoond.",
+    "offlineWrite": "Je bent offline. Hiervoor heb je een verbinding nodig.",
+    "installTitle": "Schautrack installeren",
+    "installDescription": "Voeg de app toe aan je beginscherm voor een app op volledig scherm die direct opent.",
+    "installButton": "Installeren",
+    "installIos": "Tik op de knop Deel en kies 'Zet op beginscherm'.",
+    "dismiss": "Niet nu"
+  },
   "toaster": {
     "dismiss": "Sluiten"
   },

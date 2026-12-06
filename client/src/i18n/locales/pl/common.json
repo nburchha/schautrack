@@ -60,6 +60,17 @@
     "offline": "Wygląda na to, że jesteś offline. Sprawdź połączenie i spróbuj ponownie.",
     "retry": "Ponów"
   },
+  "pwa": {
+    "updateAvailable": "Dostępna jest nowa wersja.",
+    "reload": "Odśwież",
+    "offlineBanner": "Jesteś offline. Wyświetlane są zapisane dane.",
+    "offlineWrite": "Jesteś offline. Ta czynność wymaga połączenia.",
+    "installTitle": "Zainstaluj Schautrack",
+    "installDescription": "Dodaj aplikację do ekranu głównego, aby działała na pełnym ekranie i uruchamiała się od razu.",
+    "installButton": "Zainstaluj",
+    "installIos": "Stuknij przycisk Udostępnij, a potem „Dodaj do ekranu początkowego”.",
+    "dismiss": "Nie teraz"
+  },
   "toaster": {
     "dismiss": "Odrzuć"
   },

@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { InviteCode } from '@/types';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 /** Sentinel for "no value" — Radix Select disallows an item with value="". */
 const UNSET = '__unset__';
@@ -22,7 +23,7 @@ export default function Admin() {
   const { data, isLoading } = useQuery({ queryKey: ['admin'], queryFn: getAdminData });
 
   if (authLoading || isLoading || !data) {
-    return <div className="flex items-center justify-center p-12"><div className="size-6 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>;
+    return <PageSkeleton />;
   }
 
   const handleDeleteUser = async (userId: number) => {

@@ -20,6 +20,8 @@ import PasskeySettings from '../Settings/PasskeySettings';
 import OIDCSettings from '../Settings/OIDCSettings';
 import ApiTokenSettings from '../Settings/ApiTokenSettings';
 import ReportIssueCard from '../Settings/ReportIssueCard';
+import InstallCard from '@/components/InstallCard';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 /**
  * Identity, credentials and data ownership. Split out of Settings so that page
@@ -81,7 +83,7 @@ export default function Account() {
   }
 
   if (authLoading || isLoading || !data) {
-    return <div className="flex items-center justify-center p-12"><div className="size-6 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>;
+    return <PageSkeleton />;
   }
 
   const refresh = () => {
@@ -239,6 +241,10 @@ export default function Account() {
               <a href="/delete"><Button variant="destructive" className="w-full">{t('danger.deleteAccount')}</Button></a>
             </div>
           </Card>
+        </div>
+
+        <div className="break-inside-avoid empty:hidden">
+          <InstallCard />
         </div>
 
         <div className="break-inside-avoid">

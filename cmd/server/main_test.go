@@ -192,3 +192,54 @@ func TestMissingAssetReturns404NotIndexHTML(t *testing.T) {
 		}
 	})
 }
+
+// The installable app's control files live at fixed URLs. They must revalidate
+// on every check (an update is discovered through them) and, when absent, 404
+// instead of falling back to index.html.
+func TestPWAControlFiles(t *testing.T) {
+	clientDir := t.TempDir()
+	files := map[string]string{
+		"index.html":           "<!doctype html><title>app</title>",
+		"sw.js":                "self.addEventListener('install', () => {})",
+		"workbox-abc123.js":    "// workbox runtime",
+		"manifest.webmanifest": `{"name":"Schautrack"}`,
+	}
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(clientDir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	handler := spaFallback(clientDir, filepath.Join(clientDir, "no-such-public"))
+
+	for _, name := range []string{"sw.js", "workbox-abc123.js", "manifest.webmanifest"} {
+		t.Run(name+" is revalidated", func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/"+name, nil))
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", rec.Code)
+			}
+			if cc := rec.Header().Get("Cache-Control"); cc != "no-cache" {
+				t.Fatalf("Cache-Control = %q, want no-cache", cc)
+			}
+		})
+	}
+
+	t.Run("manifest content type", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/manifest.webmanifest", nil))
+		if ct := rec.Header().Get("Content-Type"); ct != "application/manifest+json" {
+			t.Fatalf("Content-Type = %q, want application/manifest+json", ct)
+		}
+	})
+
+	t.Run("missing worker 404s instead of serving HTML", func(t *testing.T) {
+		missing := spaFallback(t.TempDir(), filepath.Join(clientDir, "no-such-public"))
+		for _, name := range []string{"sw.js", "workbox-ffff.js", "manifest.webmanifest"} {
+			rec := httptest.NewRecorder()
+			missing.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/"+name, nil))
+			if rec.Code != http.StatusNotFound {
+				t.Fatalf("%s: status = %d, want 404", name, rec.Code)
+			}
+		}
+	})
+}

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
+import { haptic } from '@/lib/haptics';
 import { NavIcon, type NavIconName } from './navIcons';
 
 export default function BottomNav() {
@@ -22,22 +23,29 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 flex border-t border-white/[0.06] bg-[#0d1226]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-50 flex border-t border-white/[0.06] bg-[#0d1226]/92 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-xl lg:hidden">
       {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
+          onClick={() => haptic('tap')}
           className={({ isActive }) => cn(
-            'relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 font-display text-[10px] no-underline transition-colors',
+            'group relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 font-display text-[10px] no-underline transition-colors',
             isActive ? 'font-bold text-primary' : 'text-muted-foreground',
           )}
         >
-          <NavIcon name={item.icon} size={22} />
-          {item.label}
-          {item.badge > 0 && (
+          {({ isActive }) => (
             <>
-              <span className="absolute right-[calc(50%-16px)] top-1 size-2 rounded-full bg-[#0ea5e9]" aria-hidden="true" />
-              <span className="sr-only">{t('nav.pendingLinkRequests', { n: item.badge })}</span>
+              <span className="transition-transform duration-100 ease-out group-active:scale-90">
+                <NavIcon name={item.icon} size={22} filled={isActive} />
+              </span>
+              {item.label}
+              {item.badge > 0 && (
+                <>
+                  <span className="absolute right-[calc(50%-16px)] top-1 size-2 rounded-full bg-[#0ea5e9]" aria-hidden="true" />
+                  <span className="sr-only">{t('nav.pendingLinkRequests', { n: item.badge })}</span>
+                </>
+              )}
             </>
           )}
         </NavLink>

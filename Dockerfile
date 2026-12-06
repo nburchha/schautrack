@@ -8,13 +8,15 @@ RUN npm ci && \
     npm cache clean --force
 
 COPY client/ ./
+ARG BUILD_VERSION=dev
+ENV BUILD_VERSION=$BUILD_VERSION
 
 RUN npm run build
 
 # Pinned to the exact patch `go.mod` requires. With a floating `1.26-alpine`
 # tag, an image lagging that patch makes `go build` download a second toolchain
 # mid-build; a pinned tag keeps the builder hermetic. Renovate bumps this.
-FROM golang:1.27.3-alpine AS server
+FROM golang:1.27.4-alpine AS server
 
 WORKDIR /app
 

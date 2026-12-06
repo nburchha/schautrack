@@ -93,6 +93,17 @@
       }
     }
   },
+  "pwa": {
+    "dismiss": "Not now",
+    "installButton": "Install",
+    "installDescription": "Add it to your home screen for a full-screen app that opens instantly.",
+    "installIos": "Tap the Share button, then \"Add to Home Screen\".",
+    "installTitle": "Install Schautrack",
+    "offlineBanner": "You're offline. Showing saved data.",
+    "offlineWrite": "You're offline. This needs a connection.",
+    "reload": "Reload",
+    "updateAvailable": "A new version is available."
+  },
   "quantityStepper": {
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
