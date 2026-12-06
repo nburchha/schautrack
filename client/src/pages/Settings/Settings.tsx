@@ -13,6 +13,7 @@ import NoteSettings from './NoteSettings';
 import BodyFatSettings from './BodyFatSettings';
 import SavedFoodsSettings from './SavedFoodsSettings';
 import OnboardingSettings from './OnboardingSettings';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 /**
  * Tracking preferences — the things tuned while using the app.
@@ -39,7 +40,7 @@ export default function Settings() {
   }
 
   if (authLoading || isLoading || !data) {
-    return <div className="flex items-center justify-center p-12"><div className="size-6 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>;
+    return <PageSkeleton />;
   }
 
   const refresh = () => {

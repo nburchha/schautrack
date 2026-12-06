@@ -20,16 +20,17 @@ const paths: Record<NavIconName, ReactNode> = {
   account: (<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>),
 };
 
-export function NavIcon({ name, size = 22 }: { name: NavIconName; size?: number }) {
+export function NavIcon({ name, size = 22, filled = false }: { name: NavIconName; size?: number; filled?: boolean }) {
   return (
     <svg
       aria-hidden="true"
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? 'currentColor' : 'none'}
+      fillOpacity={filled ? 0.22 : undefined}
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth={filled ? 2.1 : 1.8}
       strokeLinecap="round"
       strokeLinejoin="round"
       className="shrink-0"

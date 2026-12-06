@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useDashboardStore } from '@/stores/dashboardStore';
@@ -60,14 +59,12 @@ function SSEProvider() {
   return null;
 }
 
+// Same picture as the static splash in index.html, so the handover from the
+// first paint to React is invisible.
 function LoadingScreen() {
-  const { t } = useTranslation('common');
   return (
-    <div className="flex h-screen items-center justify-center bg-background text-foreground">
-      <div className="text-center">
-        <div className="text-2xl font-semibold">{t('app.name')}</div>
-        <div className="mt-2 text-muted-foreground">{t('app.loading')}</div>
-      </div>
+    <div role="status" aria-busy="true" className="boot-splash">
+      <img src="/icon-192.png" width="96" height="96" alt="" />
     </div>
   );
 }

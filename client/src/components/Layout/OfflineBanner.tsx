@@ -9,7 +9,7 @@ export default function OfflineBanner() {
   return (
     <div
       role="status"
-      className="sticky top-0 z-40 bg-amber-500/15 px-4 py-1.5 text-center text-xs font-medium text-amber-300 backdrop-blur"
+      className="sticky top-[env(safe-area-inset-top)] z-40 bg-amber-500/15 px-4 py-1.5 text-center text-xs font-medium text-amber-300 backdrop-blur"
     >
       {t('pwa.offlineBanner')}
     </div>

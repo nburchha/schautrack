@@ -20,6 +20,7 @@ import WeightRow from './WeightRow';
 import PlanCard from './PlanCard';
 import TodoList from './TodoList';
 import NoteEditor from './NoteEditor';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 export default function Dashboard() {
   const { t } = useTranslation('dashboard');
@@ -106,7 +107,7 @@ export default function Dashboard() {
   }
 
   if (authLoading || isLoading || !dashboard) {
-    return <div className="flex items-center justify-center py-12"><div className="size-6 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>;
+    return <PageSkeleton />;
   }
 
   // Mobile browsers open the native calendar when a date input is tapped, but

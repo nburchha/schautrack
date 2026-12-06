@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { ApiError } from '@/api/client';
 import MealSummary from './MealSummary';
 import ComponentCard from './ComponentCard';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 export default function Meal() {
   const { t } = useTranslation('dashboard');
@@ -102,7 +103,7 @@ export default function Meal() {
     return <QueryError error={error} onRetry={() => refetch()} retrying={isFetching} />;
   }
   if (authLoading || isLoading || !data) {
-    return <div className="flex items-center justify-center py-12"><div className="size-6 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>;
+    return <PageSkeleton />;
   }
 
   const { entry, caloriesEnabled } = data;

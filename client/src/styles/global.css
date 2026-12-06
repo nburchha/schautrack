@@ -84,6 +84,7 @@
 
   #root {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
   }
@@ -216,4 +217,59 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---- Native-app feel -------------------------------------------------------
+   Kept unlayered (like the reduced-motion block) so these win over Tailwind's
+   utility layer, e.g. the `text-sm` on inputs. */
+
+html {
+  /* Stop iOS from re-inflating text after a rotation. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* No grey flash on tap; the components draw their own pressed state. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* No double-tap-to-zoom delay on controls; pinch-zoom stays available. */
+a, button, [role='button'], [role='tab'], label, summary, input, select, textarea {
+  touch-action: manipulation;
+}
+
+/* Chrome of the app is not prose: no text selection / callout on a long-press of
+   navigation or buttons. Entry names, notes and inputs stay selectable. */
+nav, button, [role='button'], [role='tab'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px and never zooms
+   back. Touch devices only, so desktop density is unchanged. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select,
+  [role='combobox'] {
+    font-size: 16px;
+  }
+}
+
+/* Installed app: it is not a page in a browser any more. Kill the rubber-band
+   that exposes the background past the content and the browser's own
+   pull-to-refresh (the app provides its own). */
+@media (display-mode: standalone) {
+  html, body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* Route changes: the page fades in. Opacity only on purpose — a transform (even
+   translateY(0)) on the wrapper would become the containing block for the
+   position:fixed FAB and sheets inside it. */
+.page-enter {
+  animation: page-in 180ms ease-out;
+}
+@keyframes page-in {
+  from { opacity: 0; }
 }
