@@ -129,16 +129,16 @@ test.describe('Barcode Extended', () => {
     await expect(modal.getByTestId('barcode-kcal')).toHaveText('120 cal');
     await modal.getByTestId('barcode-pick').click();
 
-    // Modal closes; the product is now a draft component, not a pre-filled entry.
+    // Modal closes; the product is now a basket line, not a pre-filled entry.
     await expect(modal).not.toBeVisible();
-    await expect(page.getByTestId('draft-component')).toHaveCount(1);
-    await expect(page.locator('#entry-calories')).toHaveValue('120');
+    const sheet = page.getByRole('dialog', { name: 'Add food' });
+    await expect(sheet.getByTestId('basket-summary')).toContainText('120');
 
-    await page.locator('form button[type="submit"]').click();
+    await sheet.getByTestId('basket-log').click();
     await expect(page.getByText('Entry tracked')).toBeVisible();
 
     const row = page.getByTestId('entry-row').filter({ hasText: 'Test Cereal Bar (Zyx)' });
-    await expect(row.getByTestId('entry-component-count')).toHaveText('1 component');
+    await expect(row.getByTestId('entry-component-count')).toContainText('1 component');
     const linked = psql(
       `SELECT count(*) FROM entry_components c JOIN calorie_entries e ON e.id = c.entry_id
        WHERE e.user_id = ${user.id} AND c.food_id = ${foodId} AND c.grams = 80`,

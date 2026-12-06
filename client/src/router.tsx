@@ -26,6 +26,8 @@ const PersonEntry = lazyRoute(() => import('@/pages/Settings/linked/PersonDay').
 const TodosManagePage = lazyRoute(() => import('@/pages/Today/TodosManagePage'), /^\/today\/todos$/);
 const NotePage = lazyRoute(() => import('@/pages/Today/NotePage'), /^\/today\/note$/);
 const Trends = lazyRoute(() => import('@/pages/Trends/Trends'), /^\/trends$/);
+const WeightGoalPage = lazyRoute(() => import('@/pages/Trends/goal/WeightGoalPage'), /^\/trends\/goal$/);
+const CalendarPage = lazyRoute(() => import('@/pages/Trends/CalendarPage'), /^\/trends\/calendar$/);
 const SettingsRoot = lazyRoute(() => import('@/pages/Settings/SettingsRoot'), /^\/settings$/);
 const Settings = lazyRoute(() => import('@/pages/Settings/Settings'), /^\/settings\/tracking/);
 const Account = lazyRoute(() => import('@/pages/Account/Account'), /^\/settings\/account/);
@@ -64,6 +66,15 @@ function NoteLayer() {
   const { t } = useTranslation('dashboard');
   const { user } = useAuthStore();
   return <Page title={t('notes.sectionTitle')} backTo="/today">{user && <NotePage userId={user.id} />}</Page>;
+}
+
+function WeightGoalLayer() {
+  const { t } = useTranslation('dashboard');
+  return <Page title={t('trends.rows.goal')} backTo="/trends"><WeightGoalPage /></Page>;
+}
+function CalendarLayer() {
+  const { t } = useTranslation('dashboard');
+  return <Page title={t('trends.rows.calendar')} backTo="/trends"><CalendarPage /></Page>;
 }
 
 function AccountLayer() {
@@ -110,7 +121,10 @@ export default function AppRouter() {
           <Route path="todos" element={<TodosLayer />} />
           <Route path="note" element={<NoteLayer />} />
         </Route>
-        <Route path="/trends" element={<Trends />} />
+        <Route path="/trends" element={<Trends />}>
+          <Route path="goal" element={<WeightGoalLayer />} />
+          <Route path="calendar" element={<CalendarLayer />} />
+        </Route>
         <Route path="/settings" element={<SettingsRoot />}>
           <Route path="linked/:linkId" element={<PersonDay />}>
             <Route path="entries/:id" element={<PersonEntry />} />

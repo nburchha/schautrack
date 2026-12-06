@@ -73,27 +73,17 @@ test.describe('Timezone Handling', () => {
       const page = await ctx.newPage();
       await loginAndGo(page);
 
-      // Navigate to the entry date via 30d range + dot click (range presets
-      // sit behind the "Nd ▾" toggle since the redesign)
-      await page.locator('button[aria-expanded="false"]').first().click();
-      await page.locator('button').filter({ hasText: '30d' }).click();
-      const dot = page.locator(`button[aria-label^="${entryDate}"]`).first();
-      await expect(dot).toBeVisible({ timeout: 5000 });
-      await dot.click();
-      await page.waitForTimeout(500);
-
-      await expect(page.getByText('NZ Timezone Test')).toBeVisible({ timeout: 5000 });
+      // Open the entry's day (five days back, which may be in last week's strip).
+      await page.goto(`/today?date=${entryDate}`);
+      await expect(page.getByText('NZ Timezone Test')).toBeVisible({ timeout: 10000 });
 
       // Verify it does NOT appear on the next day
       const next = new Date(entryDate);
       next.setUTCDate(next.getUTCDate() + 1);
       const nextDay = next.toISOString().slice(0, 10);
-      const nextDot = page.locator(`button[aria-label^="${nextDay}"]`).first();
-      if (await nextDot.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await nextDot.click();
-        await page.waitForTimeout(500);
-        await expect(page.getByText('NZ Timezone Test')).not.toBeVisible({ timeout: 3000 });
-      }
+      await page.goto(`/today?date=${nextDay}`);
+      await expect(page.getByTestId('week-strip')).toBeVisible({ timeout: 10000 });
+      await expect(page.getByText('NZ Timezone Test')).not.toBeVisible({ timeout: 3000 });
 
       await ctx.close();
     } finally {
@@ -119,29 +109,14 @@ test.describe('Timezone Handling', () => {
       const page = await ctx.newPage();
       await loginAndGo(page);
 
-      // Navigate to the entry date via 30d range + dot click (range presets
-      // sit behind the "Nd ▾" toggle in the Timeline header since the redesign)
-      await page.getByRole('button', { name: /^\d+d/, expanded: false }).click();
-      await page.getByRole('button', { name: '30d', exact: true }).click();
-      await page.waitForTimeout(500);
+      await page.goto(`/today?date=${entryDate}`);
+      const row = page.getByTestId('entry-row').filter({ hasText: 'LA Time Test' });
+      await expect(row).toBeVisible({ timeout: 10000 });
+      await row.click();
 
-      const dot = page.locator(`button[aria-label^="${entryDate}"]`).first();
-      await expect(dot).toBeVisible({ timeout: 5000 });
-      await dot.click();
-      await page.waitForTimeout(500);
-
-      // Verify the entry is visible
-      const nameBtn = page.getByRole('button', { name: 'LA Time Test', exact: true });
-      await expect(nameBtn).toBeVisible({ timeout: 8000 });
-
-      // Check the time display — should show afternoon time in LA timezone.
-      // The entry row (EntryList.tsx) renders the time as the span immediately
-      // after the span wrapping the name button; neither carries a testid, so
-      // anchor on the name button's accessible name and step to its sibling.
-      const timeCell = nameBtn.locator('xpath=../following-sibling::span[1]');
-
+      // The entry page shows the time of day in the viewer's zone.
       // UTC 20:00 → PDT 13:00. Accept 10:xx to 19:xx (accounts for DST variance)
-      await expect(timeCell).toHaveText(/^1[0-9]:\d{2}$/, { timeout: 5000 });
+      await expect(page.getByTestId('meal-time-input')).toHaveValue(/^1[0-9]:\d{2}$/, { timeout: 10000 });
 
       await ctx.close();
     } finally {

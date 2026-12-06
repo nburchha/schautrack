@@ -486,5 +486,36 @@
   "week": {
     "next": "Settimana successiva",
     "previous": "Settimana precedente"
+  },
+  "trends": {
+    "range": {
+      "label": "Periodo",
+      "month": "Mese",
+      "sixMonths": "6 mesi",
+      "week": "Settimana"
+    },
+    "rows": {
+      "calendar": "Calendario",
+      "goal": "Obiettivo di peso"
+    },
+    "calendar": {
+      "hint": "Tocca un giorno per aprirlo in Oggi."
+    },
+    "calories": {
+      "bar": "{{date}}: {{kcal}} kcal",
+      "barNone": "{{date}}: niente registrato",
+      "empty": "Nessun dato registrato in questo periodo.",
+      "goalLine": "Obiettivo {{kcal}} kcal",
+      "insight": "Media di {{avg}} kcal nei giorni registrati. Giorni registrati: {{logged}}, in obiettivo: {{onTarget}}.",
+      "title": "Calorie"
+    },
+    "weight": {
+      "down": "{{value}} {{unit}} in meno tra la prima e l’ultima pesata di questo periodo.",
+      "empty": "Nessuna pesata in questo periodo.",
+      "single": "Finora una sola pesata: {{value}} {{unit}}.",
+      "steady": "Stabile tra la prima e l’ultima pesata di questo periodo.",
+      "title": "Peso",
+      "up": "{{value}} {{unit}} in più tra la prima e l’ultima pesata di questo periodo."
+    }
   }
 }

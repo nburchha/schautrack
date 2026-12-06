@@ -45,7 +45,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: 'Add food', url: '/today?add=1', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Weight goal', url: '/trends', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Weight goal', url: '/trends/goal', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
       workbox: {

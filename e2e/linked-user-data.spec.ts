@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { psql, createIsolatedUser, addFoodTrigger } from './fixtures/helpers';
+import { openPerson } from './fixtures/today';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let viewer: { email: string; password: string; id: string };
@@ -49,7 +50,7 @@ test.describe('Linked User Data', () => {
     psql(`DELETE FROM account_links WHERE (requester_id = ${viewer.id} AND target_id = ${owner.id}) OR (requester_id = ${owner.id} AND target_id = ${viewer.id})`);
   });
 
-  /** Log in as the viewer and switch dashboard to the owner's data. */
+  /** Log in as the viewer and open the owner's day (Settings › linked person). */
   async function switchToOwner(page: import('@playwright/test').Page) {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
@@ -57,42 +58,23 @@ test.describe('Linked User Data', () => {
     await page.getByLabel('Password').fill(viewer.password);
     await page.getByRole('button', { name: 'Log In' }).click();
     await page.waitForURL(/\/today/, { timeout: 15000 });
-
-    const timeline = page.getByText('Timeline');
-    await timeline.scrollIntoViewIfNeeded({ timeout: 5000 });
-
-    // Find the label span for the owner's card, then find the card's today dot as a sibling
-    // The ShareCard structure: .rounded-xl > div.mb-2 > span[label], followed by a div with dots
-    const ownerLabel = page.locator('.text-sm.font-medium').filter({ hasText: new RegExp(owner.email.split('@')[0], 'i') }).first();
-    await expect(ownerLabel).toBeVisible({ timeout: 8000 });
-
-    // The dots grid is a sibling div of the label's parent div, inside the same .rounded-xl
-    // Navigate: span -> parent div.mb-2 -> parent .rounded-xl -> find the today dot
-    const ownerCard = ownerLabel.locator('../..'); // span -> div.mb-2 -> .rounded-xl
-    const todayDot = ownerCard.locator(`button[title="${TODAY}"]`);
-    await expect(todayDot).toBeVisible({ timeout: 5000 });
-    await todayDot.click();
-
-    await page.waitForTimeout(500);
+    await openPerson(page, viewer.id, owner.id);
   }
 
-  test('view linked user entries — read-only, no Track button', async ({ browser }) => {
+  test('view linked user entries — read-only, no Add control', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     await switchToOwner(page);
 
-    const entries = page.locator('section').filter({ hasText: /Entries/ }).last();
-    await entries.scrollIntoViewIfNeeded({ timeout: 5000 });
+    const entries = page.getByTestId('entry-sections');
     await expect(entries).toBeVisible({ timeout: 5000 });
     await expect(entries.getByText('E2E test meal')).toBeVisible({ timeout: 5000 });
-    await expect(entries.getByText(String(TEST_ENTRY_AMOUNT))).toBeVisible({ timeout: 5000 });
+    await expect(entries.getByTestId('entry-row').getByText(String(TEST_ENTRY_AMOUNT), { exact: true })).toBeVisible({ timeout: 5000 });
 
-    // A friend's day is read-only: no add-food FAB, so no way into the entry form.
-    await expect(addFoodTrigger(page)).not.toBeVisible({ timeout: 3000 });
-    await expect(page.getByRole('button', { name: 'Track' })).not.toBeVisible({ timeout: 3000 });
-
-    const deleteButton = entries.getByRole('button', { name: /delete/i });
-    await expect(deleteButton).not.toBeVisible({ timeout: 2000 });
+    // A friend's day is read-only: no add-food control, so no way into the Add sheet, and no delete.
+    await expect(page.getByTestId('person-day').locator('[data-testid="add-button"], [data-testid="sidebar-add"]')).toHaveCount(0);
+    await expect(page.getByTestId('today-edit')).toHaveCount(0);
+    await expect(entries.getByRole('button', { name: /delete/i })).toHaveCount(0);
     await ctx.close();
   });
 
@@ -101,15 +83,12 @@ test.describe('Linked User Data', () => {
     const page = await ctx.newPage();
     await switchToOwner(page);
 
-    const weightSection = page.locator('section').filter({ hasText: /Weight/ }).last();
-    await weightSection.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(weightSection).toBeVisible({ timeout: 5000 });
+    const body = page.getByTestId('body-section');
+    await expect(body).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('weight-value')).toContainText(Number(TEST_WEIGHT).toFixed(1), { timeout: 5000 });
 
-    const weightDisplay = weightSection.locator('span').filter({ hasText: new RegExp(Number(TEST_WEIGHT).toFixed(1)) });
-    await expect(weightDisplay.first()).toBeVisible({ timeout: 5000 });
-
-    const deleteButton = weightSection.getByRole('button', { name: /delete/i });
-    await expect(deleteButton).not.toBeVisible({ timeout: 2000 });
+    // Read-only: the row is not a button that opens the weight sheet.
+    await expect(body.getByRole('button')).toHaveCount(0);
     await ctx.close();
   });
 
@@ -118,11 +97,11 @@ test.describe('Linked User Data', () => {
     const page = await ctx.newPage();
     await switchToOwner(page);
 
-    const todosSection = page.locator('section').filter({ hasText: /Todos/ }).last();
-    await todosSection.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(todosSection).toBeVisible({ timeout: 5000 });
-
+    await expect(page.getByTestId('todos-section')).toBeVisible({ timeout: 8000 });
     await expect(page.getByText(TEST_TODO_NAME).first()).toBeVisible({ timeout: 8000 });
+    // Nobody else's todo can be ticked, and there is nothing to manage.
+    await expect(page.getByTestId('todos-manage')).toHaveCount(0);
+    await expect(page.getByTestId('todo-row').first().getByRole('checkbox')).toBeDisabled();
     await ctx.close();
   });
 
@@ -131,14 +110,12 @@ test.describe('Linked User Data', () => {
     const page = await ctx.newPage();
     await switchToOwner(page);
 
-    const notesSection = page.locator('section').filter({ hasText: /Notes/ }).last();
-    await notesSection.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(notesSection).toBeVisible({ timeout: 5000 });
-
-    const textarea = notesSection.locator('textarea');
-    await expect(textarea).toBeVisible({ timeout: 8000 });
-    await expect(textarea).toHaveValue(TEST_NOTE_CONTENT, { timeout: 8000 });
-    await expect(textarea).toBeDisabled();
+    const note = page.getByTestId('note-row');
+    await expect(note).toBeVisible({ timeout: 8000 });
+    await expect(note).toContainText(TEST_NOTE_CONTENT, { timeout: 8000 });
+    // Not a link into the editor, and no textarea.
+    await expect(page.getByTestId('note-input')).toHaveCount(0);
+    await expect(note.locator('a')).toHaveCount(0);
     await ctx.close();
   });
 });

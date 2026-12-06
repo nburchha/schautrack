@@ -1,6 +1,7 @@
 import { test, expect } from './fixtures/auth';
 import { login } from './fixtures/auth';
 import { psql, createIsolatedUser, loginUser } from './fixtures/helpers';
+import { selectDay } from './fixtures/today';
 
 test.describe('Dashboard State', () => {
   test('calorie panel shows current total', async ({ page }) => {
@@ -12,27 +13,26 @@ test.describe('Dashboard State', () => {
     await expect(eaten).toHaveText(/\d/);
   });
 
-  test('entry list header shows date and user', async ({ page }) => {
+  test('the title names the day and the week strip marks today', async ({ page }) => {
     await login(page);
 
-    // The entries header span should show today's date and "You"
-    const header = page.locator('span').filter({ hasText: /\d{4}-\d{2}-\d{2}.*You/ });
-    await expect(header).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('today-title')).toHaveText('Today', { timeout: 5000 });
+    const today = page.locator('[data-testid^="week-day-"][aria-current="date"]');
+    await expect(today).toBeVisible({ timeout: 5000 });
+    await expect(today).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('share card shows "You" label', async ({ page }) => {
+  test('the week strip steps back a week and returns', async ({ page }) => {
     await login(page);
 
-    // The user's share card should show "You"
-    await expect(page.getByText('You', { exact: true })).toBeVisible({ timeout: 5000 });
-  });
-
-  test('today dot has ring indicator', async ({ page }) => {
-    await login(page);
-
-    // Today's dot should have a ring (ring-2 class)
-    const todayDot = page.locator('button.ring-2');
-    await expect(todayDot).toBeVisible({ timeout: 5000 });
+    const today = page.locator('[data-testid^="week-day-"][aria-current="date"]');
+    await expect(today).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('week-next')).toBeDisabled();
+    await page.getByTestId('week-prev').click();
+    await expect(today).toHaveCount(0);
+    await expect(page.getByTestId('week-next')).toBeEnabled();
+    await page.getByTestId('week-next').click();
+    await expect(today).toBeVisible();
   });
 
   test('Today panel shows the Tagesziel of an adjusted day with its reason and the Basisziel', async ({ browser }) => {
@@ -61,11 +61,10 @@ test.describe('Dashboard State', () => {
     await expect(page.getByTestId('today-macro-carbs')).toContainText('148 / 480 g');
     await expect(page.getByTestId('today-macro-fat')).toContainText('41 / 67 g');
     await expect(page.getByTestId('today-fiber')).toContainText('14 / 35 g');
-    await expect(page.getByRole('progressbar', { name: 'Fiber' })).toHaveAttribute('aria-valuenow', '14');
 
     // Another day has no adjustment: the Basisziel applies and there is no chip.
     const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'UTC' });
-    await page.getByLabel('Entry date').fill(yesterday);
+    await selectDay(page, yesterday);
     await expect(page.getByTestId('today-goal')).toHaveText('/ 2,400 kcal');
     await expect(page.getByTestId('today-adjusted')).toHaveCount(0);
 

@@ -7,7 +7,7 @@
 export const LEGACY_REDIRECTS: readonly (readonly [from: string, to: string])[] = [
   ['/dashboard', '/today'],
   ['/entries/:id/*', '/today/entries/:id/*'],
-  ['/plan', '/trends'],
+  ['/plan', '/trends/goal'],
   ['/account', '/settings/account'],
   ['/admin', '/settings/admin'],
   ['/delete', '/settings/delete-account'],

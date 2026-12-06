@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { psql, createIsolatedUser, loginUser, openAddFood } from './fixtures/helpers';
+import { psql, createIsolatedUser, loginUser } from './fixtures/helpers';
+import { addDirectEntry } from './fixtures/today';
 import { expectNoWarningColors } from './fixtures/panel';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
@@ -22,7 +23,7 @@ test.describe.serial('Macro Threshold', () => {
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
   });
 
-  test('over threshold turns dot red (over_threshold status)', async ({ browser }) => {
+  test('over threshold turns the week-strip ring red (data-over)', async ({ browser }) => {
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
@@ -30,39 +31,26 @@ test.describe.serial('Macro Threshold', () => {
     await page.waitForLoadState('domcontentloaded');
 
     const today = new Date().toISOString().split('T')[0];
-    const todayDot = page.locator(`button[aria-label^="${today}"]`);
-    await expect(todayDot).toBeVisible({ timeout: 15000 });
+    const todayCell = page.getByTestId(`week-day-${today}`);
+    await expect(todayCell).toBeVisible({ timeout: 15000 });
+    await expect(todayCell).not.toHaveAttribute('data-over', 'true');
 
     // Track 1150 kcal: over_threshold because 150*100 > 1000*10 (15000 > 10000)
-    await openAddFood(page);
-    await page.locator('input[placeholder="Breakfast, snack..."]').fill('Big meal');
-    await page.locator('input[inputmode="tel"]').first().fill('1150');
-    await page.getByRole('button', { name: 'Track' }).click();
+    await addDirectEntry(page, { name: 'Big meal', kcal: 1150 });
     await expect(page.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
 
-    // Wait for SSE to update the dot, with fallback reload
-    let label = await todayDot.getAttribute('aria-label');
-    if (!label?.includes('well over goal')) {
-      await page.waitForTimeout(3000);
-      label = await todayDot.getAttribute('aria-label');
-    }
-    if (!label?.includes('well over goal')) {
-      // Reload to get fresh data if SSE update was missed
+    // The SSE echo (or the local refetch) flips the cell; reload once if it was missed.
+    const flipped = await expect(todayCell).toHaveAttribute('data-over', 'true', { timeout: 8000 }).then(() => true, () => false);
+    if (!flipped) {
       await page.reload();
       await page.waitForLoadState('domcontentloaded');
-      await expect(page.locator(`button[aria-label^="${today}"]`)).toBeVisible({ timeout: 10000 });
     }
-
-    await expect(page.locator(`button[aria-label^="${today}"]`)).toHaveAttribute(
-      'aria-label',
-      new RegExp(`${today}:.*well over goal`),
-      { timeout: 10000 }
-    );
+    await expect(page.getByTestId(`week-day-${today}`)).toHaveAttribute('data-over', 'true', { timeout: 10000 });
 
     await ctx.close();
   });
 
-  test('over goal but within threshold shows "over" not "over_threshold"', async ({ browser }) => {
+  test('over goal but within threshold is not marked over', async ({ browser }) => {
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
@@ -70,36 +58,15 @@ test.describe.serial('Macro Threshold', () => {
     await page.waitForLoadState('domcontentloaded');
 
     const today = new Date().toISOString().split('T')[0];
-    const todayDot = page.locator(`button[aria-label^="${today}"]`);
-    await expect(todayDot).toBeVisible({ timeout: 15000 });
+    const todayCell = page.getByTestId(`week-day-${today}`);
+    await expect(todayCell).toBeVisible({ timeout: 15000 });
 
-    // Track 1050 kcal: over=50, 50*100=5000, 1000*10=10000 → 5000 < 10000 → "over" (warning), not "over_threshold"
-    await openAddFood(page);
-    await page.locator('input[placeholder="Breakfast, snack..."]').fill('Moderate meal');
-    await page.locator('input[inputmode="tel"]').first().fill('1050');
-    await page.getByRole('button', { name: 'Track' }).click();
+    // Track 1050 kcal: over=50, 50*100=5000, 1000*10=10000 → 5000 < 10000 → over the goal, not the threshold
+    await addDirectEntry(page, { name: 'Moderate meal', kcal: 1050 });
     await expect(page.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('today-eaten')).toContainText('1,050', { timeout: 10000 });
 
-    // Wait for SSE update, with fallback reload
-    let label = await todayDot.getAttribute('aria-label');
-    if (!label?.includes('over goal') || label?.includes('well over goal')) {
-      await page.waitForTimeout(3000);
-      label = await todayDot.getAttribute('aria-label');
-    }
-    if (!label?.includes('over goal') || label?.includes('well over goal')) {
-      await page.reload();
-      await page.waitForLoadState('domcontentloaded');
-      await expect(page.locator(`button[aria-label^="${today}"]`)).toBeVisible({ timeout: 10000 });
-    }
-
-    const finalDot = page.locator(`button[aria-label^="${today}"]`);
-    await expect(finalDot).toHaveAttribute(
-      'aria-label',
-      new RegExp(`${today}:.*over goal`),
-      { timeout: 10000 }
-    );
-    const finalLabel = await finalDot.getAttribute('aria-label');
-    expect(finalLabel).not.toMatch(/well over goal/);
+    await expect(todayCell).not.toHaveAttribute('data-over', 'true');
 
     await ctx.close();
   });
@@ -116,18 +83,8 @@ test.describe.serial('Macro Threshold', () => {
     await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
-    await openAddFood(page);
-    await expect(page.locator('input[placeholder="Breakfast, snack..."]')).toBeVisible({ timeout: 10000 });
-
-    await page.locator('input[placeholder="Breakfast, snack..."]').fill('High protein');
-    await page.locator('input[inputmode="tel"]').first().fill('500');
-
     // Protein is enabled above, so the macro input must be there
-    const proteinInput = page.locator('#entry-macro-protein');
-    await expect(proteinInput).toBeVisible({ timeout: 8000 });
-    await proteinInput.fill('200');
-
-    await page.getByRole('button', { name: 'Track' }).click();
+    await addDirectEntry(page, { name: 'High protein', kcal: 500, macros: { protein: 200 } });
     await expect(page.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
 
     // The Today panel shows "eaten / goal g" per macro and no status colour:

@@ -17,47 +17,12 @@ import { useToastStore } from '@/stores/toastStore';
 import { Page } from '@/components/shell/Page';
 import { useStackBack } from '@/components/shell/useStackBack';
 import { ActionSheet } from '@/components/ui/ActionSheet';
-import { ButtonRow, DestructiveRow, ListSection, NavigationRow, TextFieldRow, ValueRow } from '@/components/ui/List';
+import { ButtonRow, CommitFieldRow, DestructiveRow, ListSection, NavigationRow, ValueRow } from '@/components/ui/List';
 import { QueryError } from '@/components/ui/QueryError';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import ComponentRow from './ComponentRow';
 import EntrySummary from './EntrySummary';
 import type { Entry } from '@/types';
-
-/** A text row that saves when it loses focus, and only when its value changed. */
-function FieldRow({ label, value, onSave, disabled, inputMode, type, testId, placeholder, trailing }: {
-  label: string;
-  value: string;
-  onSave: (next: string) => void | Promise<void>;
-  disabled?: boolean;
-  inputMode?: 'tel' | 'numeric' | 'decimal' | 'text';
-  type?: string;
-  testId?: string;
-  placeholder?: string;
-  trailing?: React.ReactNode;
-}) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    const next = draft;
-    setDraft(null);
-    if (next != null && next !== value) void onSave(next);
-  };
-  return (
-    <TextFieldRow
-      label={label}
-      type={type}
-      inputMode={inputMode}
-      placeholder={placeholder}
-      value={draft ?? value}
-      disabled={disabled}
-      data-testid={testId}
-      trailing={trailing}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-    />
-  );
-}
 
 /**
  * One entry: its totals, name and time, its components (or, for a direct entry,
@@ -154,7 +119,7 @@ export default function EntryDetail({ viewUserId: viewUserIdProp, backTo = '/tod
           <span className="tabular-nums">{formatDate(`${entry.date}T00:00:00`, undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
           {!canEdit && (
             <>
-              {' · '}<span className="tabular-nums">{entry.local_time}</span>
+              {' · '}<span className="tabular-nums" data-testid="meal-time">{entry.local_time}</span>
               {sharedBy && <>{' · '}{t('meal.sharedBy', { label: sharedBy })}</>}
             </>
           )}
@@ -164,20 +129,20 @@ export default function EntryDetail({ viewUserId: viewUserIdProp, backTo = '/tod
 
         {canEdit && (
           <ListSection data-testid="entry-fields">
-            <FieldRow
+            <CommitFieldRow
               label={t('meal.nameLabel')}
               value={entry.name ?? ''}
               placeholder={t('entries.foodNamePlaceholder')}
               disabled={busy}
-              testId="meal-name-input"
+              data-testid="meal-name-input"
               onSave={(name) => patch({ name }, t('entries.toastUpdateFailed'))}
             />
-            <FieldRow
+            <CommitFieldRow
               label={t('meal.timeLabel')}
               type="time"
               value={localTimeOf(entry.eaten_at, tz)}
               disabled={busy}
-              testId="meal-time-input"
+              data-testid="meal-time-input"
               onSave={(time) => time
                 ? (async () => {
                     setBusy(true);
@@ -193,24 +158,24 @@ export default function EntryDetail({ viewUserId: viewUserIdProp, backTo = '/tod
                 : undefined}
             />
             {direct && caloriesEnabled && (
-              <FieldRow
+              <CommitFieldRow
                 label={t('entries.caloriesLabel')}
                 inputMode="tel"
                 value={entry.calories ? String(entry.calories) : ''}
                 disabled={busy || autoCalc}
-                testId="entry-amount-input"
+                data-testid="entry-amount-input"
                 trailing={<span className="text-body text-label-2">kcal</span>}
                 onSave={(v) => patch({ amount: !v || v === '0' ? null : v }, t('entries.toastUpdateFailed'))}
               />
             )}
             {direct && enabledMacros.map((key) => (
-              <FieldRow
+              <CommitFieldRow
                 key={key}
                 label={MACRO_LABELS[key as MacroKey]?.label || key}
                 inputMode="numeric"
                 value={field(key as MacroKey) != null ? String(field(key as MacroKey)) : ''}
                 disabled={busy}
-                testId={`entry-${key}-input`}
+                data-testid={`entry-${key}-input`}
                 trailing={<span className="text-body text-label-2">g</span>}
                 onSave={(v) => patch({ [`${key}_g`]: !v || v === '0' ? null : v }, t('entries.toastUpdateFailed'))}
               />

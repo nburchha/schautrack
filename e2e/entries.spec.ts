@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { psql, createIsolatedUser, loginUser, openAddFood } from './fixtures/helpers';
+import { psql, createIsolatedUser, loginUser } from './fixtures/helpers';
+import { addDirectEntry, deleteEntry, entryRow } from './fixtures/today';
 
 let user: { email: string; password: string; id: string };
 
@@ -13,17 +14,11 @@ test.describe('Entry Tracking', () => {
     await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
-    await openAddFood(page);
-    const nameInput = page.locator('input[placeholder="Breakfast, snack..."]');
-    await expect(nameInput).toBeVisible({ timeout: 10000 });
-    await nameInput.fill('Test meal');
-    await page.locator('input[inputmode="tel"]').first().fill('500');
-    await page.getByRole('button', { name: 'Track' }).click();
+    await addDirectEntry(page, { name: 'Test meal', kcal: 500 });
+    await expect(entryRow(page, 'Test meal')).toBeVisible({ timeout: 5000 });
 
-    await expect(page.getByRole('button', { name: 'Test meal' })).toBeVisible({ timeout: 5000 });
-
-    await page.locator('button[title="Delete"]').first().click();
-    await expect(page.getByRole('button', { name: 'Test meal' })).not.toBeVisible({ timeout: 5000 });
+    await deleteEntry(page, 'Test meal');
+    await expect(entryRow(page, 'Test meal')).toHaveCount(0, { timeout: 5000 });
     await ctx.close();
   });
 
@@ -32,18 +27,13 @@ test.describe('Entry Tracking', () => {
     await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
-    // Wait for the entry form to render
-    await openAddFood(page);
-    const nameInput = page.locator('input[placeholder="Breakfast, snack..."]');
-    await expect(nameInput).toBeVisible({ timeout: 10000 });
-    await nameInput.fill('Math test meal');
-    await page.locator('input[inputmode="tel"]').first().fill('200+150');
-    await page.getByRole('button', { name: 'Track' }).click();
-
+    await addDirectEntry(page, { name: 'Math test meal', kcal: '200+150' });
     await expect(page.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
-    await expect(page.getByRole('button', { name: 'Math test meal' })).toBeVisible({ timeout: 5000 });
+    const row = entryRow(page, 'Math test meal');
+    await expect(row).toBeVisible({ timeout: 5000 });
+    await expect(row).toContainText('350');
 
-    await page.locator('button[title="Delete"]').first().click();
+    await deleteEntry(page, 'Math test meal');
     await ctx.close();
   });
 
@@ -52,62 +42,48 @@ test.describe('Entry Tracking', () => {
     await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
 
-    await openAddFood(page);
-    const nameInput = page.locator('input[placeholder="Breakfast, snack..."]');
-    await expect(nameInput).toBeVisible({ timeout: 10000 });
-    await nameInput.fill('Total test');
-    await page.locator('input[inputmode="tel"]').first().fill('500');
-    await page.getByRole('button', { name: 'Track' }).click();
+    await addDirectEntry(page, { name: 'Total test', kcal: 500 });
     await expect(page.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
-    await expect(page.getByText('500').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('today-eaten')).toContainText('500', { timeout: 5000 });
 
-    await page.locator('button[title="Delete"]').first().click();
+    await deleteEntry(page, 'Total test');
     await ctx.close();
   });
 
-  test('dot colors reflect goal progress', async ({ browser }) => {
+  test('week-strip dot reflects goal progress', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
     await page.goto('/today');
     await page.waitForLoadState('domcontentloaded');
     const today = new Date().toISOString().split('T')[0];
 
-    // Wait for the timeline dots to render (ensures SSE is connected)
-    const todayDot = page.locator(`button[aria-label^="${today}"]`);
-    await expect(todayDot).toBeVisible({ timeout: 10000 });
+    // Wait for the strip to render (ensures SSE is connected)
+    const todayCell = page.getByTestId(`week-day-${today}`);
+    await expect(todayCell).toBeVisible({ timeout: 10000 });
 
-    await openAddFood(page);
-    await page.locator('input[placeholder="Breakfast, snack..."]').fill('Over Goal');
-    await page.locator('input[inputmode="tel"]').first().fill('2500');
-    await page.getByRole('button', { name: 'Track' }).click();
+    await addDirectEntry(page, { name: 'Over Goal', kcal: 2500 });
     await expect(page.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
 
-    // Wait for the dot's status to update via SSE (may take a moment after the toast)
-    await expect(todayDot).toHaveAttribute('aria-label', new RegExp(`${today}:.*over`), { timeout: 15000 });
+    // The cell's ring turns red (data-over) once the day passes the goal threshold.
+    await expect(todayCell).toHaveAttribute('data-over', 'true', { timeout: 15000 });
 
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
     await ctx.close();
   });
 
-  test('entry date can be changed via date picker', async ({ browser }) => {
+  test('an entry can be logged for another day', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/today');
-
     const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    await page.goto(`/today?date=${yesterday}`);
+    await expect(page.getByTestId(`week-day-${yesterday}`)).toBeVisible({ timeout: 10000 });
 
-    await openAddFood(page);
-    const nameInput = page.locator('input[placeholder="Breakfast, snack..."]');
-    await expect(nameInput).toBeVisible({ timeout: 10000 });
-    await page.locator('form input[type="date"]').first().fill(yesterday);
-    await nameInput.fill('Yesterday entry');
-    await page.locator('input[inputmode="tel"]').first().fill('111');
-    await page.getByRole('button', { name: 'Track' }).click();
+    // The Add sheet logs onto the day you are looking at.
+    await addDirectEntry(page, { name: 'Yesterday entry', kcal: 111 });
     await expect(page.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
+    await expect(entryRow(page, 'Yesterday entry')).toBeVisible({ timeout: 5000 });
 
-    const yesterdayDot = page.locator(`button[aria-label^="${yesterday}"]`).first();
-    if (await yesterdayDot.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await yesterdayDot.click();
-      await expect(page.getByRole('button', { name: 'Yesterday entry' })).toBeVisible({ timeout: 5000 });
-    }
+    await expect.poll(() => psql(
+      `SELECT entry_date::text FROM calorie_entries WHERE user_id = ${user.id} AND entry_name = 'Yesterday entry'`,
+    ), { timeout: 10000 }).toBe(yesterday);
 
     psql(`DELETE FROM calorie_entries WHERE user_id = ${user.id}`);
     await ctx.close();

@@ -124,6 +124,20 @@ describe("StackOutlet", () => {
 		expect(screen.getByText("pw")).toBeInTheDocument();
 	});
 
+	it("stacks layers by depth, whatever order their nodes were appended in", () => {
+		renderStack("/settings/account/password");
+		const z = [...document.querySelectorAll<HTMLElement>("[data-stack-layer]")].map(
+			(el) => Number(el.style.zIndex),
+		);
+		expect(z).toHaveLength(2);
+		// A deep link mounts both layers in one commit; the deeper one must still win.
+		expect(new Set(z).size).toBe(2);
+		const layers = [...document.querySelectorAll<HTMLElement>("[data-stack-layer]")];
+		const child = layers.find((el) => el.textContent?.includes("pw"));
+		const parent = layers.find((el) => el !== child);
+		expect(Number(child?.style.zIndex)).toBeGreaterThan(Number(parent?.style.zIndex));
+	});
+
 	it("keeps one layer while it navigates deeper, and replaces it for a sibling", async () => {
 		renderStack("/settings/account");
 		const layer = document.querySelector("[data-stack-layer]") as HTMLElement;

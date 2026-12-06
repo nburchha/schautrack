@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { psql, createIsolatedUser, loginUser } from './fixtures/helpers';
+import { selectDay } from './fixtures/today';
 
 // Fresh browser contexts logged in through the API: the specs below change the
 // account's goals and must not share the suite's saved session.
@@ -51,7 +52,7 @@ test.describe('Goal adjustment sheet', () => {
     // On another day the earlier adjustment is a quick pick (picks come from
     // adjustments that still exist). Picking only pre-fills the sheet.
     const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'UTC' });
-    await page.getByLabel('Entry date').fill(yesterday);
+    await selectDay(page, yesterday);
     await expect(page.getByTestId('today-goal')).toHaveText('/ 2,000 kcal');
     await page.getByTestId('today-edit').click();
     await expect(sheet.getByTestId('goal-adjust-calories')).toHaveValue('2000');
@@ -75,7 +76,7 @@ test.describe('Goal adjustment sheet', () => {
     await expect(sheet).toBeHidden();
     await expect(page.getByTestId('today-goal')).toHaveText('/ 2,000 kcal');
     await expect(page.getByTestId('today-adjusted')).toHaveCount(0);
-    await page.getByLabel('Entry date').fill(new Date().toLocaleDateString('en-CA', { timeZone: 'UTC' }));
+    await selectDay(page, new Date().toLocaleDateString('en-CA', { timeZone: 'UTC' }));
     await expect(page.getByTestId('today-goal')).toHaveText('/ 3,100 kcal');
 
     await ctx.close();

@@ -329,3 +329,14 @@ interface MailpitMessage {
   Subject: string;
   Snippet: string;
 }
+
+/**
+ * Open the Add sheet on its "Enter manually" page: the name, calorie and macro
+ * fields for a Direkteintrag, with a "Log" button. Returns the dialog.
+ */
+export async function openManualEntry(page: import('@playwright/test').Page) {
+  const dialog = await openAddFood(page);
+  await dialog.getByTestId('add-manual').click();
+  await dialog.getByTestId('manual-entry').waitFor({ state: 'visible', timeout: 10000 });
+  return dialog;
+}

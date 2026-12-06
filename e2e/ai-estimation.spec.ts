@@ -37,7 +37,7 @@ test.describe('AI Photo Estimation', () => {
     await loginAndGo(page);
 
     await openAddFood(page);
-    const aiButton = page.locator('button[title="Estimate with AI"]');
+    const aiButton = page.getByTestId('add-photo');
     await expect(aiButton).toBeVisible({ timeout: 10000 });
     await ctx.close();
   });
@@ -48,7 +48,7 @@ test.describe('AI Photo Estimation', () => {
     await loginAndGo(page);
 
     await openAddFood(page);
-    const aiButton = page.locator('button[title="Estimate with AI"]');
+    const aiButton = page.getByTestId('add-photo');
     await expect(aiButton).toBeVisible({ timeout: 10000 });
     await aiButton.click();
 
@@ -81,7 +81,7 @@ test.describe('AI Photo Estimation', () => {
     await loginAndGo(page);
 
     await openAddFood(page);
-    const aiButton = page.locator('button[title="Estimate with AI"]');
+    const aiButton = page.getByTestId('add-photo');
     await expect(aiButton).toBeVisible({ timeout: 10000 });
     await aiButton.click();
 
@@ -104,10 +104,12 @@ test.describe('AI Photo Estimation', () => {
 
     await expect(modal).not.toBeVisible({ timeout: 10000 });
 
+    // The estimate lands on the manual-entry page, pre-filled.
+    await expect(page.getByTestId('manual-entry')).toBeVisible({ timeout: 5000 });
     const nameInput = page.locator('input[placeholder="Breakfast, snack..."]');
     await expect(nameInput).toHaveValue('Grilled Chicken Breast');
 
-    const caloriesInput = page.locator('input[inputmode="tel"]');
+    const caloriesInput = page.locator('#entry-calories');
     await expect(caloriesInput).toHaveValue('280');
     await ctx.close();
   });
@@ -136,10 +138,10 @@ test.describe('AI Photo Estimation', () => {
     await loginAndGo(page);
 
     await openAddFood(page);
-    const aiButton = page.locator('button[title="Estimate with AI"]');
+    const aiButton = page.getByTestId('add-photo');
     await expect(aiButton).toBeVisible({ timeout: 10000 });
 
-    const counterBadge = aiButton.locator('span');
+    const counterBadge = page.getByTestId('ai-usage');
     const initialText = await counterBadge.textContent({ timeout: 5000 }).catch(() => null);
 
     await aiButton.click();
@@ -164,7 +166,9 @@ test.describe('AI Photo Estimation', () => {
     if (initialText !== null) {
       const initialRemaining = parseInt(initialText, 10);
       if (!isNaN(initialRemaining)) {
-        await expect(counterBadge).toHaveText(String(initialRemaining - 1), { timeout: 5000 });
+        // The estimate lands on the manual page; the root page's counter is behind it, so go back to read it.
+        await page.getByTestId('sheet-back').click();
+        await expect(counterBadge).toHaveText(new RegExp(`^${initialRemaining - 1}\\b`), { timeout: 5000 });
       }
     }
 

@@ -16,7 +16,7 @@ const CASES: [from: string, to: string][] = [
   ['/entries/7', '/today/entries/7'],
   ['/entries/7/add', '/today/entries/7/add'],
   ['/entries/7?user=42', '/today/entries/7?user=42'],
-  ['/plan', '/trends'],
+  ['/plan', '/trends/goal'],
   ['/account', '/settings/account'],
   ['/admin', '/settings/admin'],
   ['/delete', '/settings/delete-account'],

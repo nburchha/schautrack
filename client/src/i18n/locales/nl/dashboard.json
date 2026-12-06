@@ -486,5 +486,36 @@
   "week": {
     "next": "Volgende week",
     "previous": "Vorige week"
+  },
+  "trends": {
+    "range": {
+      "label": "Periode",
+      "month": "Maand",
+      "sixMonths": "6 maanden",
+      "week": "Week"
+    },
+    "rows": {
+      "calendar": "Kalender",
+      "goal": "Gewichtsdoel"
+    },
+    "calendar": {
+      "hint": "Tik op een dag om hem bij Vandaag te openen."
+    },
+    "calories": {
+      "bar": "{{date}}: {{kcal}} kcal",
+      "barNone": "{{date}}: niets vastgelegd",
+      "empty": "In deze periode is nog niets vastgelegd.",
+      "goalLine": "Doel {{kcal}} kcal",
+      "insight": "Gemiddeld {{avg}} kcal op dagen met invoer. Dagen met invoer: {{logged}}, binnen doel: {{onTarget}}.",
+      "title": "Calorieën"
+    },
+    "weight": {
+      "down": "{{value}} {{unit}} lager tussen je eerste en laatste weging in deze periode.",
+      "empty": "Nog geen wegingen in deze periode.",
+      "single": "Tot nu toe één weging: {{value}} {{unit}}.",
+      "steady": "Stabiel tussen je eerste en laatste weging in deze periode.",
+      "title": "Gewicht",
+      "up": "{{value}} {{unit}} hoger tussen je eerste en laatste weging in deze periode."
+    }
   }
 }

@@ -510,5 +510,36 @@
   "week": {
     "next": "Następny tydzień",
     "previous": "Poprzedni tydzień"
+  },
+  "trends": {
+    "range": {
+      "label": "Zakres czasu",
+      "month": "Miesiąc",
+      "sixMonths": "6 miesięcy",
+      "week": "Tydzień"
+    },
+    "rows": {
+      "calendar": "Kalendarz",
+      "goal": "Cel wagi"
+    },
+    "calendar": {
+      "hint": "Dotknij dnia, aby otworzyć go w Dzisiaj."
+    },
+    "calories": {
+      "bar": "{{date}}: {{kcal}} kcal",
+      "barNone": "{{date}}: nic nie zapisano",
+      "empty": "W tym zakresie nic jeszcze nie zapisano.",
+      "goalLine": "Cel {{kcal}} kcal",
+      "insight": "Średnio {{avg}} kcal w dniach z wpisami. Dni z wpisami: {{logged}}, w celu: {{onTarget}}.",
+      "title": "Kalorie"
+    },
+    "weight": {
+      "down": "{{value}} {{unit}} mniej między pierwszym a ostatnim pomiarem w tym zakresie.",
+      "empty": "W tym zakresie nie ma jeszcze pomiarów wagi.",
+      "single": "Na razie jeden pomiar: {{value}} {{unit}}.",
+      "steady": "Bez zmian między pierwszym a ostatnim pomiarem w tym zakresie.",
+      "title": "Waga",
+      "up": "{{value}} {{unit}} więcej między pierwszym a ostatnim pomiarem w tym zakresie."
+    }
   }
 }

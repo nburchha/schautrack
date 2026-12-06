@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { openTab } from './fixtures/nav';
-import { createIsolatedUser, addFoodTrigger } from './fixtures/helpers';
+import { createIsolatedUser, addFoodTrigger, openManualEntry } from './fixtures/helpers';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 const MOBILE_VIEWPORT = { width: 390, height: 844 };
@@ -62,8 +62,8 @@ test.describe('Mobile Viewport', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    await addFoodTrigger(page).click();
-    const calorieInput = page.locator('input[inputmode="tel"]');
+    const dialog = await openManualEntry(page);
+    const calorieInput = dialog.locator('#entry-calories');
     await expect(calorieInput).toBeVisible({ timeout: 10000 });
     await expect(calorieInput).toHaveAttribute('inputmode', 'tel');
     await ctx.close();
@@ -109,11 +109,11 @@ test.describe('Mobile Viewport', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    await addFoodTrigger(page).click();
-    const nameInput = page.locator('input[placeholder="Breakfast, snack..."]');
+    const dialog = await openManualEntry(page);
+    const nameInput = dialog.locator('input[placeholder="Breakfast, snack..."]');
     await expect(nameInput).toBeVisible({ timeout: 10000 });
 
-    const calorieInput = page.locator('input[inputmode="tel"]');
+    const calorieInput = dialog.locator('#entry-calories');
     await expect(calorieInput).toBeVisible({ timeout: 5000 });
 
     await nameInput.fill('Mobile test meal');
@@ -143,10 +143,10 @@ test.describe('Mobile Viewport', () => {
       });
     }, baseURL);
 
-    await page.goto(`${baseURL}/today`);
-    await page.waitForURL(/\/today/, { timeout: 10000 });
+    await page.goto(`${baseURL}/today/note`);
+    await page.waitForURL(/\/today\/note/, { timeout: 10000 });
 
-    const noteTextarea = page.locator('textarea[placeholder="Write a note for this day..."]');
+    const noteTextarea = page.getByTestId('note-input');
     await expect(noteTextarea).toBeVisible({ timeout: 10000 });
 
     await noteTextarea.fill('Mobile note test');

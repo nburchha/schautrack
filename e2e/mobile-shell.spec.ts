@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createIsolatedUser, psql, addFoodTrigger } from './fixtures/helpers';
 import { openTab } from './fixtures/nav';
+import { addDirectEntry, entryRow } from './fixtures/today';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 const MOBILE_VIEWPORT = { width: 390, height: 844 };
@@ -39,22 +40,20 @@ test.describe('Mobile shell (redesign)', () => {
     await login(page);
 
     await addFoodTrigger(page).click();
-    const dialog = page.getByRole('dialog', { name: 'Add food' });
-    await expect(dialog).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add food' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Add food' })).toBeHidden();
 
-    await dialog.locator('input[placeholder="Breakfast, snack..."]').fill('Sheet test food');
-    await dialog.locator('input[inputmode="tel"]').first().fill('123');
-    await dialog.getByRole('button', { name: 'Track' }).click();
-
-    await expect(dialog).not.toBeVisible({ timeout: 10000 });
-    await expect(page.getByText('Sheet test food')).toBeVisible({ timeout: 10000 });
+    // Logging closes the sheet and the entry lands on Today.
+    await addDirectEntry(page, { name: 'Sheet test food', kcal: 123 });
+    await expect(entryRow(page, 'Sheet test food')).toBeVisible({ timeout: 10000 });
     await ctx.close();
   });
 
-  test('tracking a quick-add chip closes the sheet', async ({ browser }) => {
-    // Quick add only exists inside the sheet, and tracking a chip
+  test('logging a favorite from the basket closes the sheet', async ({ browser }) => {
+    // Favorites live inside the sheet; the + puts one in the basket and Log
     // completes the task — so the sheet must go down, exactly as it does when
-    // the form is submitted.
+    // the manual form is submitted.
     psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Chip Food'`);
     psql(`INSERT INTO saved_foods (user_id, name, amount) VALUES (${user.id}, 'Chip Food', 210)`);
 
@@ -66,9 +65,10 @@ test.describe('Mobile shell (redesign)', () => {
     const dialog = page.getByRole('dialog', { name: 'Add food' });
     await expect(dialog).toBeVisible();
 
-    const chip = dialog.getByRole('button', { name: /Chip Food/ }).first();
-    await expect(chip).toBeVisible({ timeout: 10000 });
-    await chip.click();
+    const add = dialog.getByRole('button', { name: /Chip Food/ }).first();
+    await expect(add).toBeVisible({ timeout: 10000 });
+    await add.click();
+    await dialog.getByTestId('basket-log').click();
 
     await expect(dialog).not.toBeVisible({ timeout: 10000 });
     // and it actually tracked
@@ -87,7 +87,7 @@ test.describe('Mobile shell (redesign)', () => {
     const sheet = page.getByRole('dialog', { name: 'Add food' });
     await expect(sheet).toBeVisible();
 
-    await sheet.locator('button[title="Scan barcode"]').click();
+    await sheet.getByTestId('food-search-scan').click();
     const scanner = page.locator('[data-modal-layer="scanner"]');
     await expect(scanner).toBeVisible({ timeout: 10000 });
 
@@ -212,14 +212,14 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await addFoodTrigger(page).click();
-    const dialog = page.getByRole('dialog', { name: 'Add food' });
-    await dialog.locator('input[placeholder="Breakfast, snack..."]').fill('Undo overlap');
-    await dialog.locator('input[inputmode="tel"]').first().fill('123');
-    await dialog.getByRole('button', { name: 'Track' }).click();
-    await expect(page.getByText('Undo overlap')).toBeVisible({ timeout: 10000 });
+    await addDirectEntry(page, { name: 'Undo overlap', kcal: 123 });
+    await expect(entryRow(page, 'Undo overlap')).toBeVisible({ timeout: 10000 });
 
-    await page.getByRole('button', { name: 'Delete entry' }).first().click();
+    // Rows are read-only; deleting goes through the entry's page and returns to Today with the toast.
+    await entryRow(page, 'Undo overlap').first().click();
+    await page.getByTestId('meal-delete').click();
+    await page.getByTestId('meal-delete-confirm').click();
+    await expect(page.getByTestId('tab-bar')).toBeVisible({ timeout: 10000 });
     // Scope Undo to the toast and match its label exactly. Accessible-name
     // matching is substring-based and case-insensitive, so a bare
     // `{ name: 'Undo' }` on the page also matches the entry button named

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { psql, createIsolatedUser, loginUser } from './fixtures/helpers';
 import { expectNoWarningColors } from './fixtures/panel';
 
-// The Today panel (Dashboard/TodayPanel.tsx) shows calories as a header line and
+// The Today summary card (Today/SummaryCard.tsx) shows calories as a header line and
 // protein/carbs/fat as "eaten / goal g", with fiber as its own thin bar. Macro
 // segments carry their own fixed colour; status colour is deliberately absent:
 //   - a min-goal (target mode) not yet reached is not a warning,
@@ -79,7 +79,7 @@ test.describe('Today panel status semantics', () => {
     await ctx.close();
   });
 
-  test('calories over the limit are shown as "N kcal over", not as a red panel', async ({ browser }) => {
+  test('calories over the limit read "N kcal over" and only the ring and that line turn red', async ({ browser }) => {
     psql(`INSERT INTO calorie_entries (user_id, entry_date, amount, entry_name)
           VALUES (${limitUser.id}, '${TODAY}', 1200, 'Over limit meal')`);
 
@@ -90,7 +90,8 @@ test.describe('Today panel status semantics', () => {
     await expect(page.getByTestId('today-eaten')).toHaveText('1,200', { timeout: 10000 });
     await expect(page.getByTestId('today-goal')).toHaveText('/ 1,000 kcal');
     await expect(page.getByTestId('today-remaining')).toHaveText('200 kcal over');
-    await expectNoWarningColors(page.getByRole('region', { name: 'Daily nutrition' }));
+    // Only calories past the threshold may turn red: the ring and the "over" line, nothing else.
+    await expectNoWarningColors(page.getByRole('region', { name: 'Daily nutrition' }), { except: '[data-testid="today-remaining"], svg' });
 
     await ctx.close();
   });

@@ -35,11 +35,13 @@ export default function Today() {
   const [params, setParams] = useSearchParams();
 
   // The server's idea of today (the account's time zone) wins over the browser's, once.
+  // A ?date= already chosen by the link is not overwritten (the second effect consumes the param, possibly before the config arrives).
   const synced = useRef(false);
+  const dateFromUrl = useRef(false);
   useEffect(() => {
     if (synced.current || !config.data) return;
     synced.current = true;
-    if (!params.get('date')) selectDay(config.data.todayStr);
+    if (!params.get('date') && !dateFromUrl.current) selectDay(config.data.todayStr);
   }, [config.data, params, selectDay]);
 
   // /today?add=1 (the + button, the installed app's shortcut) opens the sheet;
@@ -49,7 +51,10 @@ export default function Today() {
     const date = params.get('date');
     if (!add && !date) return;
     if (add) setAddOpen(true);
-    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) selectDay(date);
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      dateFromUrl.current = true;
+      selectDay(date);
+    }
     const next = new URLSearchParams(params);
     next.delete('add');
     next.delete('date');

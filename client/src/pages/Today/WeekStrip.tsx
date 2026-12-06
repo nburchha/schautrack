@@ -81,6 +81,8 @@ export default function WeekStrip({ userId, date, todayStr, onSelect, 'data-test
               type="button"
               data-testid={`week-day-${day}`}
               data-selected={selected || undefined}
+              data-over={over || undefined}
+              data-total={stat?.total ?? 0}
               aria-pressed={selected}
               aria-label={longFmt.format(new Date(`${day}T00:00:00Z`))}
               aria-current={day === todayStr ? 'date' : undefined}

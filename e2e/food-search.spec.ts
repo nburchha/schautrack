@@ -96,7 +96,7 @@ test.describe('Food search', () => {
     await expect(page).toHaveURL(new RegExp(`/today/entries/${mealId}$`));
     await expect(page.getByTestId('meal-component')).toHaveCount(2);
     // 50 g oats (186) + 120 g banana (108)
-    await expect(page.getByRole('img', { name: /: 294 kcal/ })).toBeVisible();
+    await expect(page.getByTestId('entry-kcal')).toHaveText('294');
 
     // Stored: the day list agrees after a reload.
     await page.goto('/today');
@@ -114,7 +114,7 @@ test.describe('Food search', () => {
     await page.getByTestId('food-search-add').click();
 
     await expect(page.getByTestId('meal-component')).toHaveCount(1);
-    await expect(page.getByRole('img', { name: /: 90 kcal/ })).toBeVisible();
+    await expect(page.getByTestId('entry-kcal')).toHaveText('90');
     await context.close();
   });
 

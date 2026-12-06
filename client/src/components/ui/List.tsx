@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Switch } from './Switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 import PushLink from '@/components/shell/PushLink';
 
 /**
@@ -17,8 +18,8 @@ import PushLink from '@/components/shell/PushLink';
  * between rows is inset 16px, or 60px after an icon square (--sep-inset).
  */
 
-export function InsetGroupedList({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('flex flex-col gap-8', className)}>{children}</div>;
+export function InsetGroupedList({ children, className, ...rest }: { children: React.ReactNode; className?: string; 'data-testid'?: string }) {
+  return <div className={cn('flex flex-col gap-8', className)} {...rest}>{children}</div>;
 }
 
 export function ListSection({ header, footer, children, className, ...rest }: {
@@ -217,6 +218,43 @@ export const TextFieldRow = React.forwardRef<HTMLInputElement, Omit<React.InputH
 ));
 TextFieldRow.displayName = 'TextFieldRow';
 
+/** A text row that saves when it loses focus (or on Enter), and only when its value changed. */
+export function CommitFieldRow({ label, value, onSave, disabled, inputMode, type, placeholder, trailing, maxLength, ...rest }: {
+  label: string;
+  value: string;
+  onSave: (next: string) => void | Promise<void>;
+  disabled?: boolean;
+  inputMode?: 'tel' | 'numeric' | 'decimal' | 'text';
+  type?: string;
+  placeholder?: string;
+  trailing?: React.ReactNode;
+  maxLength?: number;
+  'data-testid'?: string;
+}) {
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const commit = () => {
+    const next = draft;
+    setDraft(null);
+    if (next != null && next !== value) void onSave(next);
+  };
+  return (
+    <TextFieldRow
+      label={label}
+      type={type}
+      inputMode={inputMode}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      value={draft ?? value}
+      disabled={disabled}
+      trailing={trailing}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+      {...rest}
+    />
+  );
+}
+
 /** A selectable row with a trailing checkmark (language, units, time zone lists). */
 export function CheckRow({ title, subtitle, selected, onSelect, ...rest }: RowBase & {
   selected: boolean;
@@ -234,5 +272,37 @@ export function CheckRow({ title, subtitle, selected, onSelect, ...rest }: RowBa
       <RowText title={title} subtitle={subtitle} />
       {selected && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-tint" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>}
     </button>
+  );
+}
+
+/**
+ * A row that picks one of a few options: the label on the left, the current
+ * choice and a Radix Select on the right. Never a native <select> — see the
+ * rule in CLAUDE.md. `testId` lands on the trigger (`data-value` carries the
+ * current value for tests).
+ */
+export function SelectRow({ label, value, onValueChange, options, testId, disabled }: {
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  testId?: string;
+  disabled?: boolean;
+}) {
+  const id = React.useId();
+  return (
+    <div className={rowClass(false, false)}>
+      <span id={`${id}-l`} className="w-28 shrink-0 text-body text-label">{label}</span>
+      <div className="min-w-0 flex-1">
+        <Select value={value} onValueChange={onValueChange} disabled={disabled}>
+          <SelectTrigger aria-labelledby={`${id}-l`} data-testid={testId} className="h-9 justify-end gap-1 bg-transparent px-0 text-label-2 [&>span]:text-right">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
   );
 }

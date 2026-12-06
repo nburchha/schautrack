@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { psql, createIsolatedUser, openAddFood } from './fixtures/helpers';
+import { psql, createIsolatedUser } from './fixtures/helpers';
+import { addDirectEntry, deleteEntry, entryRow, logWeight } from './fixtures/today';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let user: { email: string; password: string; id: string };
@@ -56,32 +57,15 @@ test.describe('SSE Real-time Updates', () => {
     await loginAndGo(pageB);
 
     // Add an entry on page A
-    await openAddFood(pageA);
-    await pageA.locator('input[placeholder="Breakfast, snack..."]').fill('SSE Test Entry');
-
-    const calInput = pageA.locator('input[inputmode="tel"][placeholder="0"]').first();
-    const isReadonly = await calInput.getAttribute('readonly');
-    if (isReadonly !== null) {
-      await pageA.locator('input[inputmode="numeric"][placeholder="0"]').first().fill('25');
-    } else {
-      await calInput.fill('123');
-    }
-
-    await pageA.locator('form button[type="submit"]').click();
+    await addDirectEntry(pageA, { name: 'SSE Test Entry', kcal: 123 });
     await expect(pageA.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
 
     // Page B should receive the update via SSE without reloading
-    await expect(pageB.getByText('SSE Test Entry')).toBeVisible({ timeout: 10000 });
+    await expect(entryRow(pageB, 'SSE Test Entry')).toBeVisible({ timeout: 10000 });
 
     // Clean up: delete the entry on page A
-    const entryText = pageA.getByText('SSE Test Entry');
-    await entryText.scrollIntoViewIfNeeded({ timeout: 5000 });
-    const entryRow = pageA.locator('div').filter({ hasText: 'SSE Test Entry' }).last();
-    const deleteBtn = entryRow.locator('button[title="Delete"]');
-    if (await deleteBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await deleteBtn.click();
-    }
-    await expect(pageA.getByText('SSE Test Entry')).not.toBeVisible({ timeout: 5000 });
+    await deleteEntry(pageA, 'SSE Test Entry');
+    await expect(entryRow(pageA, 'SSE Test Entry')).toHaveCount(0, { timeout: 5000 });
 
     await contextA.close();
     await contextB.close();
@@ -105,18 +89,18 @@ test.describe('SSE Real-time Updates', () => {
     // each tab's /events/entries response, which is what that guessed at.
 
     // Complete the todo on page A
-    const todoRowA = pageA.locator('li').filter({ hasText: 'SSE Todo Test' });
+    const todoRowA = pageA.getByTestId('todo-row').filter({ hasText: 'SSE Todo Test' });
     await todoRowA.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
     await expect(todoRowA).toBeVisible({ timeout: 10000 });
 
-    const checkboxA = todoRowA.locator('button').last();
+    const checkboxA = todoRowA.getByRole('checkbox');
     await checkboxA.click();
 
     // The todo should appear completed (line-through) on page A
     await expect(todoRowA.locator('.line-through')).toBeVisible({ timeout: 5000 });
 
     // Page B should receive todo-change via SSE and show the same todo as completed
-    const todoRowB = pageB.locator('li').filter({ hasText: 'SSE Todo Test' });
+    const todoRowB = pageB.getByTestId('todo-row').filter({ hasText: 'SSE Todo Test' });
     await todoRowB.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
     await expect(todoRowB.locator('.line-through')).toBeVisible({ timeout: 20000 });
 
@@ -138,27 +122,18 @@ test.describe('SSE Real-time Updates', () => {
     await loginAndGo(pageA);
     await loginAndGo(pageB);
 
-    // Write a note on page A
-    const textareaA = pageA.locator('textarea[placeholder*="Write a note"]');
-    await textareaA.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
-    const hasNotes = await textareaA.isVisible({ timeout: 15000 }).catch(() => false);
-    if (!hasNotes) {
-      await contextA.close();
-      await contextB.close();
-      test.skip(true, 'Notes not visible on dashboard — notes may not be enabled');
-      return;
-    }
+    // Write a note on page A (the note lives on its own pushed page)
+    await pageA.getByTestId('note-row').click();
+    const textareaA = pageA.getByTestId('note-input');
+    await expect(textareaA).toBeVisible({ timeout: 10000 });
 
     const noteContent = `SSE Note Test ${Date.now()}`;
     await textareaA.fill(noteContent);
-    // Trigger save by blurring
+    // Blur saves immediately (otherwise a 1s debounce does)
     await textareaA.blur();
-    await expect(pageA.getByText('Saved')).toBeVisible({ timeout: 8000 });
 
-    // Page B should receive the note-change SSE event and refetch — the textarea should update
-    const textareaB = pageB.locator('textarea[placeholder*="Write a note"]');
-    await textareaB.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
-    await expect(textareaB).toHaveValue(noteContent, { timeout: 10000 });
+    // Page B receives the note-change event and refetches: its row shows the first line.
+    await expect(pageB.getByTestId('note-row')).toContainText(noteContent, { timeout: 15000 });
 
     // Cleanup: clear the note
     await textareaA.fill('');
@@ -186,25 +161,17 @@ test.describe('SSE Real-time Updates', () => {
     await loginAndGo(pageB);
 
     // Enter weight on page A
-    const weightInputA = pageA.getByLabel(/Weight in/);
-    await weightInputA.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(weightInputA).toBeVisible();
-
-    await weightInputA.fill('75');
-    await weightInputA.blur();
+    await expect(pageA.getByTestId('weight-row')).toBeVisible({ timeout: 10000 });
+    await logWeight(pageA, 75);
     await expect(pageA.getByText('Weight tracked')).toBeVisible({ timeout: 5000 });
 
-    // Page B should show the weight input updated via SSE
-    // Note: the weight input may be re-rendered by SSE update; avoid scrollIntoViewIfNeeded
-    // (stale element risk) and go directly to the value assertion which auto-retries.
-    await expect(pageB.getByLabel(/Weight in/)).toHaveValue('75', { timeout: 10000 });
+    // Page B shows the new weight via SSE without reloading
+    await expect(pageB.getByTestId('weight-value')).toContainText('75', { timeout: 10000 });
 
     // Clean up: delete the weight entry on page A
-    const deleteBtn = pageA.getByTitle('Delete weight entry');
-    if (await deleteBtn.isEnabled({ timeout: 3000 }).catch(() => false)) {
-      await deleteBtn.click();
-      await expect(weightInputA).toHaveValue('', { timeout: 5000 });
-    }
+    await pageA.getByTestId('weight-row').click();
+    await pageA.getByRole('button', { name: 'Delete weight entry' }).click();
+    await expect(pageA.getByTestId('weight-sheet')).toBeHidden({ timeout: 5000 });
 
     await contextA.close();
     await contextB.close();

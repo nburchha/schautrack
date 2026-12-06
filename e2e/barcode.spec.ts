@@ -3,7 +3,7 @@ import { login } from './fixtures/auth';
 import { openAddFood } from './fixtures/helpers';
 
 test.describe('Barcode Lookup', () => {
-  test('a scanned product becomes a component of the meal being built', async ({ page }) => {
+  test('a scanned product becomes a line in the basket', async ({ page }) => {
     await login(page);
     await openAddFood(page);
 
@@ -29,9 +29,11 @@ test.describe('Barcode Lookup', () => {
     await modal.getByTestId('barcode-grams').fill('40');
     await modal.getByTestId('barcode-pick').click();
 
-    // Modal closes; the product is a draft component with those grams.
+    // Modal closes; the product is a line in the basket with those grams.
     await expect(modal).not.toBeVisible();
-    await expect(page.getByTestId('draft-component')).toHaveCount(1);
-    await expect(page.getByTestId('draft-component-grams')).toHaveValue('40');
+    const sheet = page.getByRole('dialog', { name: 'Add food' });
+    await sheet.getByTestId('basket-summary').click();
+    await expect(sheet.getByTestId('basket-line')).toHaveCount(1);
+    await expect(sheet.getByTestId('basket-grams')).toHaveValue('40');
   });
 });

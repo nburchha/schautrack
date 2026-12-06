@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { psql, bcryptHash, createIsolatedUser, addFoodTrigger } from './fixtures/helpers';
+import { openPerson } from './fixtures/today';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let user: { email: string; password: string; id: string };
@@ -92,13 +93,14 @@ test.describe('Account Linking', () => {
     await ctx.close();
   });
 
-  test('view linked user data on dashboard', async ({ browser }) => {
+  test('a linked person has a read-only day under Settings', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     await loginAndGo(page, '/today');
 
-    const linkUserCard = page.getByText(linkUser.email).or(page.getByText(linkUser.email.split('@')[0]));
-    await expect(linkUserCard.first()).toBeVisible({ timeout: 5000 });
+    // The person is not on Today any more; Settings lists them and opens their day.
+    await openPerson(page, user.id, linkUser.id);
+    await expect(page.getByText(linkUser.email.split('@')[0]).first()).toBeVisible({ timeout: 5000 });
     await ctx.close();
   });
 
@@ -130,19 +132,12 @@ test.describe('Account Linking', () => {
     const page = await ctx.newPage();
     await loginAndGo(page, '/today');
 
-    const partnerLabel = page.getByText('My Test Partner');
-    await partnerLabel.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(partnerLabel).toBeVisible({ timeout: 5000 });
-
-    const partnerCard = page.getByTestId('share-card').filter({ hasText: 'My Test Partner' });
-    const partnerDot = partnerCard.locator('button[title*="-"]').first();
-    await partnerDot.click();
-    await page.waitForTimeout(500);
-
-    await page.evaluate(() => window.scrollTo(0, 0));
-    // A friend's day is read-only: no add-food FAB, so no way into the entry form.
-    await expect(addFoodTrigger(page)).not.toBeVisible({ timeout: 3000 });
-    await expect(page.getByRole('button', { name: 'Track' })).not.toBeVisible({ timeout: 3000 });
+    await openPerson(page, user.id, linkUser.id);
+    await expect(page.getByText('My Test Partner').first()).toBeVisible({ timeout: 5000 });
+    // A friend's day is read-only: no add-food control, so no way into the Add sheet.
+    await expect(page.getByTestId('person-day')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('person-day').locator('[data-testid="add-button"], [data-testid="sidebar-add"]')).toHaveCount(0);
+    await expect(page.getByTestId('today-edit')).toHaveCount(0);
     await ctx.close();
   });
 

@@ -461,6 +461,37 @@
     "toastUpdateFailed": "Failed to update todo",
     "uncheckAriaLabel": "Uncheck {{name}}"
   },
+  "trends": {
+    "calendar": {
+      "hint": "Tap a day to open it on Today."
+    },
+    "calories": {
+      "bar": "{{date}}: {{kcal}} kcal",
+      "barNone": "{{date}}: nothing logged",
+      "empty": "Nothing logged in this range yet.",
+      "goalLine": "Goal {{kcal}} kcal",
+      "insight": "Average {{avg}} kcal on logged days. Days logged: {{logged}}, on target: {{onTarget}}.",
+      "title": "Calories"
+    },
+    "range": {
+      "label": "Time range",
+      "month": "Month",
+      "sixMonths": "6 months",
+      "week": "Week"
+    },
+    "rows": {
+      "calendar": "Calendar",
+      "goal": "Weight goal"
+    },
+    "weight": {
+      "down": "Down {{value}} {{unit}} between your first and last weigh-in in this range.",
+      "empty": "No weigh-ins in this range yet.",
+      "single": "One weigh-in so far: {{value}} {{unit}}.",
+      "steady": "Steady between your first and last weigh-in in this range.",
+      "title": "Weight",
+      "up": "Up {{value}} {{unit}} between your first and last weigh-in in this range."
+    }
+  },
   "week": {
     "next": "Next week",
     "previous": "Previous week"

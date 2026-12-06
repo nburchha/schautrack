@@ -204,7 +204,7 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
         </>
       )}
       {aiUsage && aiUsage.limit > 0 && !searching && config.data?.hasAiEnabled && (
-        <p className="-mt-3 px-1 text-footnote text-label-2"><Badge tone="gray">{aiUsage.remaining}</Badge> {t('add.aiUses')}</p>
+        <p className="-mt-3 px-1 text-footnote text-label-2" data-testid="ai-usage"><Badge tone="gray">{aiUsage.remaining}</Badge> {t('add.aiUses')}</p>
       )}
     </div>
   );

@@ -6,7 +6,7 @@ import { isStandalone } from '@/hooks/useInstallPrompt';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { fade, push } from '@/styles/motion';
 import { ScrollContainerContext } from './ScrollContainerContext';
-import { StackLayerContext } from './StackLayerContext';
+import { StackLayerContext, useStackLayer } from './StackLayerContext';
 import { StackRootContext } from './StackRootContext';
 
 // Letting go past this share of the width, or faster than this (px/s), goes back.
@@ -34,6 +34,10 @@ export default function StackLayer({ children }: { children: ReactNode }) {
   const present = useIsPresent();
   const swipeBack = useCoarsePointer() && isStandalone();
   const [entered, setEntered] = useState(false);
+  // Deeper layers sit above shallower ones whatever order their DOM nodes were
+  // appended in (a deep link mounts parent and child in one commit, and React
+  // appends a nested portal before its parent's).
+  const depth = (useStackLayer()?.depth ?? 0) + 1;
 
   const handleDragEnd = (_: PointerEvent, info: PanInfo) => {
     const width = window.innerWidth;
@@ -62,16 +66,16 @@ export default function StackLayer({ children }: { children: ReactNode }) {
       data-state={present && entered ? 'open' : present ? 'opening' : 'closed'}
       {...motionProps}
       onAnimationComplete={() => present && setEntered(true)}
-      style={{ x }}
+      style={{ x, zIndex: 30 + Math.min(depth, 9) }}
       drag={swipeBack ? 'x' : false}
       dragControls={dragControls}
       dragListener={false}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={{ left: 0, right: 0.02 }}
       onDragEnd={handleDragEnd}
-      className="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-grouped pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[-6px_0_24px_-8px_var(--scrim)] lg:left-[260px]"
+      className="fixed inset-0 overflow-y-auto overscroll-contain bg-grouped pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[-6px_0_24px_-8px_var(--scrim)] lg:left-[260px]"
     >
-      <StackLayerContext.Provider value={{ backRef }}>
+      <StackLayerContext.Provider value={{ backRef, depth }}>
         <ScrollContainerContext.Provider value={scrollRef}>
           {/* A layer's page is a lazy chunk: the frame (and its slide) is already
               on screen while it loads, so show the skeleton inside it. */}
