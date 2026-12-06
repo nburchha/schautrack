@@ -8,7 +8,8 @@ test.describe('Routes', () => {
   const REDIRECTS: [from: string, to: RegExp][] = [
     ['/dashboard', /\/today$/],
     ['/dashboard?add=1', /\/today(\?|$)/],
-    ['/plan', /\/trends$/],
+    ['/plan', /\/trends\/goal$/],
+    ['/settings/tracking', /\/settings$/],
     ['/account', /\/settings\/account$/],
     ['/admin', /\/settings\/admin$|\/settings$/],
     ['/delete', /\/settings\/delete-account$/],
@@ -26,7 +27,14 @@ test.describe('Routes', () => {
     await expect(page).toHaveURL(/\/today\/entries\/999999\?user=1$/, { timeout: 15000 });
   });
 
-  for (const path of ['/today', '/trends', '/settings', '/settings/tracking', '/settings/account']) {
+  const SPA_PATHS = [
+    '/today', '/trends', '/trends/goal', '/trends/calendar', '/settings', '/settings/account', '/settings/account/email',
+    '/settings/account/password', '/settings/account/two-factor', '/settings/account/passkeys', '/settings/nutrition',
+    '/settings/body', '/settings/favorites', '/settings/favorites/new', '/settings/todos', '/settings/linked', '/settings/language',
+    '/settings/units', '/settings/timezone', '/settings/display', '/settings/ai', '/settings/data', '/settings/api-tokens',
+    '/settings/report', '/settings/delete-account',
+  ];
+  for (const path of SPA_PATHS) {
     test(`${path} is served by the SPA, not a server handler`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { PageSkeleton } from '@/components/ui/Skeleton';
-import WelcomeTour from '@/components/Onboarding/WelcomeTour';
+import WelcomeSheet from '@/components/Onboarding/WelcomeSheet';
 import { useNavStore } from '@/stores/navStore';
 import { preloadWhenIdle } from '@/lib/routePreload';
 import OfflineBanner from './OfflineBanner';
@@ -50,7 +50,7 @@ export default function AppShell() {
       {/* Mounted once for the whole authenticated shell: the tour opens on the
           first login wherever the user lands, and Settings replays it without
           having to navigate anywhere. */}
-      <WelcomeTour />
+      <WelcomeSheet />
     </div>
   );
 }

@@ -29,8 +29,8 @@ test.describe('Password Change', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     await login(page);
-    await page.goto('/settings/account');
-    await page.waitForURL('/settings/account');
+    await page.goto('/settings/account/password');
+    await page.waitForURL('/settings/account/password');
 
     const passwordHeading = page.getByText('Change Password');
     await passwordHeading.scrollIntoViewIfNeeded();
@@ -52,8 +52,8 @@ test.describe('Password Change', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     await login(page);
-    await page.goto('/settings/account');
-    await page.waitForURL('/settings/account');
+    await page.goto('/settings/account/password');
+    await page.waitForURL('/settings/account/password');
 
     // A fresh login grants the step-up grace window (login doubles as step-up).
     // Expire it server-side (deterministic) instead of sleeping out STEP_UP_TTL,

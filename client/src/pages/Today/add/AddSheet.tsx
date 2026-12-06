@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router';
 import { Suspense, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Barcode, CalendarClock, ChevronLeft, PencilLine, Sparkles } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -50,6 +51,7 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
   const { t } = useTranslation('dashboard');
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
+  const navigate = useNavigate();
   const { user } = useAuth();
   const config = useDashboardConfig();
   const barcodeEnabled = useAuthStore((s) => s.barcodeEnabled);
@@ -200,7 +202,7 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
             )}
             <ButtonRow icon={CalendarClock} iconColor="gray" tone="label" title={t('add.when')} subtitle={whenLabel} data-testid="add-when" onClick={() => push({ kind: 'when', key: pageKey('when') })} />
           </ListSection>
-          <FavoritesSection dispatch={dispatch} />
+          <FavoritesSection dispatch={dispatch} onManage={() => { onClose(); navigate('/settings/favorites'); }} />
         </>
       )}
       {aiUsage && aiUsage.limit > 0 && !searching && config.data?.hasAiEnabled && (

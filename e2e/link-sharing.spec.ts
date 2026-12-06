@@ -47,19 +47,25 @@ test.describe('Granular link sharing', () => {
     await page.waitForURL(/\/today/, { timeout: 15000 });
   }
 
-  // Returns the owner's ShareCard label locator (absent when nothing is shared).
-  function ownerCard(page: import('@playwright/test').Page) {
-    return page.locator('.text-sm.font-medium')
-      .filter({ hasText: new RegExp(owner.email.split('@')[0], 'i') }).first();
+  function linkId(): string {
+    return psql(`SELECT id FROM account_links WHERE requester_id = ${viewer.id} AND target_id = ${owner.id}`).trim();
   }
 
-  test('default off: owner card is absent (nothing shared)', async ({ browser }) => {
+  // Linked people live under Settings; a person's day is a read-only pushed page.
+  async function openOwner(page: import('@playwright/test').Page) {
+    await page.goto(`${baseURL}/settings/linked/${linkId()}`);
+    await expect(page.getByTestId('person-day').or(page.getByTestId('person-nothing-shared')).first())
+      .toBeVisible({ timeout: 15000 });
+  }
+
+  test('default off: nothing is shown for the owner', async ({ browser }) => {
     setOwnerShares({ nutrition: false, weight: false, todos: false, notes: false });
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     await loginViewer(page);
-    await page.getByText('Timeline').scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(ownerCard(page)).toHaveCount(0, { timeout: 5000 });
+    await openOwner(page);
+    await expect(page.getByTestId('person-nothing-shared')).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText(TODO_NAME)).toHaveCount(0);
     await ctx.close();
   });
 
@@ -68,14 +74,7 @@ test.describe('Granular link sharing', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     await loginViewer(page);
-    await page.getByText('Timeline').scrollIntoViewIfNeeded({ timeout: 5000 });
-    const card = ownerCard(page);
-    await expect(card).toBeVisible({ timeout: 8000 });
-    // Switch to the owner: click the card (its today dot, or the card itself).
-    const cardRoot = page.getByTestId('share-card').filter({ hasText: new RegExp(owner.email.split('@')[0], 'i') });
-    const dot = cardRoot.locator(`button[title="${TODAY}"]`);
-    if (await dot.count()) { await dot.click(); } else { await cardRoot.click(); }
-    await page.waitForTimeout(500);
+    await openOwner(page);
     await expect(page.getByText(TODO_NAME).first()).toBeVisible({ timeout: 8000 });
     await expect(page.getByText(NOTE)).toHaveCount(0, { timeout: 3000 });
     await ctx.close();
@@ -92,10 +91,10 @@ test.describe('Granular link sharing', () => {
     await page.getByLabel('Password').fill(owner.password);
     await page.getByRole('button', { name: 'Log In' }).click();
     await page.waitForURL(/\/today/, { timeout: 15000 });
-    await page.goto(`${baseURL}/settings/tracking`);
+    await page.goto(`${baseURL}/settings/linked/${linkId()}/sharing`);
     // The label wraps the checkbox — clicking the label toggles it. Addressed
     // by testid, not by text: the visible copy is translated and has changed.
-    const notesLabel = page.getByTestId('share-toggle-notes').first();
+    const notesLabel = page.getByTestId('share-toggle-notes');
     // Wait on the element, not the document (#460). The client is a CSR SPA —
     // #root is still empty at DOMContentLoaded — so the toggle only exists once
     // the bundle, the React mount and the /settings query have all landed. The

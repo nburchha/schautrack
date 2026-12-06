@@ -244,12 +244,10 @@ test.describe('Admin Panel', () => {
     await page.waitForTimeout(500); // debounce
     await expect(page.getByText(deleteEmail).first()).toBeVisible({ timeout: 5000 });
 
-    // Handle the confirm dialog BEFORE clicking
-    page.once('dialog', (dialog) => dialog.accept());
-
-    // Click the Delete button — find it near the email text
+    // Click the Delete button — find it near the email text, then confirm in the alert.
     const deleteBtn = page.locator('button').filter({ hasText: 'Delete' }).last();
     await deleteBtn.click();
+    await page.getByTestId('admin-delete-user-confirm').click();
 
     // Wait for removal — clear search to see full list
     await searchInput.clear();

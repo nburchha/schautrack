@@ -38,10 +38,10 @@ test.describe('Mobile Viewport', () => {
   test('settings page renders on mobile', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: MOBILE_VIEWPORT });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/nutrition');
 
     await expect(page.getByText('Something went wrong')).not.toBeVisible({ timeout: 3000 });
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 15000 });
     await ctx.close();
   });
 

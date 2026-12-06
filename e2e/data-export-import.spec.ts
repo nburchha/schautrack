@@ -42,14 +42,14 @@ test.describe('Data Export / Import', () => {
     psql(`INSERT INTO goal_adjustments (user_id, goal_date, calories, protein, carbs, fat, fiber, reason) VALUES (${user.id}, '2026-01-15', 3100, 150, 480, 67, 35, 'E2E Lauf 25 km')`);
     psql(`INSERT INTO goal_adjustments (user_id, goal_date, calories) VALUES (${user.id}, '2026-01-16', 2400)`);
 
-    await loginAndGo(page, '/settings/account');
+    await loginAndGo(page, '/settings/data');
 
     // Expire the step-up grace server-side (deterministic) so the modal triggers.
     expireStepUpGrace(user.id);
 
     // Click Export — step-up modal gates the request.
-    const exportBtn = page.getByRole('button', { name: 'Export JSON', exact: true });
-    await exportBtn.scrollIntoViewIfNeeded({ timeout: 10000 });
+    const exportBtn = page.getByTestId('data-export');
+    await expect(exportBtn).toBeVisible({ timeout: 10000 });
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -172,25 +172,23 @@ test.describe('Data Export / Import', () => {
     const tmpFile = path.join(tmpDir, `schautrack-import-test-${Date.now()}.json`);
     fs.writeFileSync(tmpFile, JSON.stringify(importFixture));
 
-    await loginAndGo(page, '/settings/account');
+    await loginAndGo(page, '/settings/data');
 
-    // Scroll to and click the file chooser button (hidden input via button proxy)
-    const fileChooserButton = page.locator('button', { hasText: 'Choose a file' });
-    await fileChooserButton.scrollIntoViewIfNeeded({ timeout: 10000 });
+    await expect(page.getByTestId('data-choose-file')).toBeVisible({ timeout: 10000 });
 
     // Use setInputFiles on the hidden file input
     const fileInput = page.locator('input[type="file"][accept=".json,application/json"]');
     await fileInput.setInputFiles(tmpFile);
 
     // Import button should now be enabled
-    const importBtn = page.getByRole('button', { name: 'Import', exact: true });
+    const importBtn = page.getByTestId('data-import');
     await expect(importBtn).toBeEnabled({ timeout: 5000 });
 
     // Expire the step-up grace server-side, then import — the modal gates the request.
     expireStepUpGrace(user.id);
     await importBtn.click();
     // A confirmation dialog gates the destructive import; confirm it first.
-    await page.getByRole('button', { name: 'Replace all entries', exact: true }).click();
+    await page.getByTestId('data-import-confirm').click();
     await completeStepUp(page, user.password);
     await expect(page.getByText(/Imported/i)).toBeVisible({ timeout: 15000 });
 
@@ -249,14 +247,13 @@ test.describe('Data Export / Import', () => {
     expect(fs.existsSync(exportCopy)).toBe(true);
     psql(`DELETE FROM goal_adjustments WHERE user_id = ${user.id}`);
 
-    await loginAndGo(page, '/settings/account');
-    const fileChooserButton = page.locator('button', { hasText: 'Choose a file' });
-    await fileChooserButton.scrollIntoViewIfNeeded({ timeout: 10000 });
+    await loginAndGo(page, '/settings/data');
+    await expect(page.getByTestId('data-choose-file')).toBeVisible({ timeout: 10000 });
     await page.locator('input[type="file"][accept=".json,application/json"]').setInputFiles(exportCopy);
 
     expireStepUpGrace(user.id);
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
-    await page.getByRole('button', { name: 'Replace all entries', exact: true }).click();
+    await page.getByTestId('data-import').click();
+    await page.getByTestId('data-import-confirm').click();
     await completeStepUp(page, user.password);
     await expect(page.getByText(/Imported/i)).toBeVisible({ timeout: 15000 });
     fs.unlinkSync(exportCopy);
@@ -280,10 +277,10 @@ test.describe('Data Export / Import', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
 
-    await loginAndGo(page, '/settings/account');
+    await loginAndGo(page, '/settings/data');
 
-    const importBtn = page.getByRole('button', { name: 'Import', exact: true });
-    await importBtn.scrollIntoViewIfNeeded({ timeout: 10000 });
+    const importBtn = page.getByTestId('data-import');
+    await expect(importBtn).toBeVisible({ timeout: 10000 });
 
     // Button should be disabled before any file is chosen
     await expect(importBtn).toBeDisabled({ timeout: 5000 });

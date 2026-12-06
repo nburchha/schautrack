@@ -47,7 +47,7 @@ test.describe('Welcome tour', () => {
 
     const tour = page.getByTestId('welcome-tour');
     await expect(tour).toBeVisible({ timeout: 10000 });
-    await expect(tour.getByText('One day at a time')).toBeVisible();
+    await expect(tour.getByRole('heading', { name: 'One day at a time' })).toBeAttached();
     await expect(tour.getByText('1 of 5')).toBeVisible();
 
     await page.getByTestId('welcome-tour-close').click();

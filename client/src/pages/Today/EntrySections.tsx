@@ -9,6 +9,7 @@ import { useDeleteEntry } from '@/hooks/useDeleteEntry';
 import { ListSection } from '@/components/ui/List';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SwipeToDelete } from '@/components/ui/SwipeToDelete';
+import { ContextMenu } from '@/components/ui/ContextMenu';
 import PushLink from '@/components/shell/PushLink';
 
 interface Props {
@@ -101,7 +102,7 @@ export function EntryRow({ entry, href, enabledMacros, caloriesEnabled, canEdit 
   const name = entry.name || t('entries.unnamedEntryFallback');
   const componentCount = entry.componentCount ?? 0;
 
-  return (
+  const row = (
     <SwipeToDelete enabled={canEdit} onDelete={() => void deleteWithUndo(entry)} label={t('entries.deleteEntryAriaLabel')}>
       <PushLink
         to={href}
@@ -122,5 +123,16 @@ export function EntryRow({ entry, href, enabledMacros, caloriesEnabled, canEdit 
         <ChevronRight aria-hidden="true" className="size-[18px] shrink-0 text-label-3" strokeWidth={2.5} />
       </PushLink>
     </SwipeToDelete>
+  );
+  // Your own entries also answer to right-click and long-press; a linked person's day is read-only.
+  if (!canEdit) return row;
+  return (
+    <ContextMenu
+      title={name}
+      data-testid="entry-context-menu"
+      actions={[{ label: t('entries.deleteEntryAriaLabel'), style: 'destructive', testId: 'entry-context-delete', onClick: () => void deleteWithUndo(entry) }]}
+    >
+      {row}
+    </ContextMenu>
   );
 }

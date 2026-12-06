@@ -19,7 +19,7 @@ test.describe('Account Linking', () => {
     linkUser = createIsolatedUser('linking-target');
     cleanupLinks();
     // Clean up dummy links from max-links test (from previous runs)
-    for (const email of ['dummy1@test.local', 'dummy2@test.local', 'dummy3@test.local']) {
+    for (const email of Array.from({ length: 10 }, (_, i) => `dummy${i + 1}@test.local`)) {
       const dummyId = psql(`SELECT id FROM users WHERE email = '${email}'`);
       if (dummyId && user.id) {
         psql(`DELETE FROM account_links WHERE (requester_id = ${user.id} AND target_id = ${dummyId}) OR (requester_id = ${dummyId} AND target_id = ${user.id})`);
@@ -55,31 +55,28 @@ test.describe('Account Linking', () => {
   test('send link request', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/linked');
 
     const emailInput = page.getByLabel('Link by email');
-    await emailInput.scrollIntoViewIfNeeded();
     await emailInput.fill(linkUser.email);
-    await page.getByRole('button', { name: 'Send Request' }).click();
+    await page.getByTestId('link-send').click();
 
-    await expect(page.getByText('Pending')).toBeVisible({ timeout: 5000 });
-    await expect(page.getByText(linkUser.email)).toBeVisible();
+    await expect(page.getByText('Pending', { exact: true })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('link-request').filter({ hasText: linkUser.email })).toBeVisible();
     await ctx.close();
   });
 
   test('accept link request from other user', async ({ browser }) => {
     const { ctx, page } = await loginAsLinkUser(browser);
 
-    await page.goto(`${baseURL}/settings/tracking`);
-    await page.waitForURL(/\/settings/, { timeout: 10000 });
+    await page.goto(`${baseURL}/settings/linked`);
+    await page.waitForURL(/\/settings\/linked/, { timeout: 10000 });
 
-    const incomingHeading = page.getByText('Incoming');
-    await incomingHeading.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(incomingHeading).toBeVisible({ timeout: 5000 });
-    await expect(page.getByText(user.email, { exact: true })).toBeVisible();
+    await expect(page.getByText('Incoming', { exact: true })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('link-request').filter({ hasText: user.email })).toBeVisible();
 
     await page.getByRole('button', { name: 'Accept' }).click();
-    await expect(page.getByText('Linked')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('[data-testid^="link-open-"]').filter({ hasText: user.email })).toBeVisible({ timeout: 5000 });
 
     // Sharing is opt-in and defaults off; grant full sharing in both directions
     // so the subsequent "view linked user data on dashboard" assertion (which
@@ -107,22 +104,22 @@ test.describe('Account Linking', () => {
   test('set custom label on linked user', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/linked');
 
-    const linkedHeading = page.getByText('Linked');
-    await linkedHeading.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(linkedHeading).toBeVisible({ timeout: 5000 });
+    // Label lives on the person's sharing page (their day › ⋯).
+    const open = page.locator('[data-testid^="link-open-"]').filter({ hasText: linkUser.email });
+    await expect(open).toBeVisible({ timeout: 10000 });
+    await open.click();
+    await page.getByTestId('person-sharing-link').click();
 
-    const userButton = page.locator('button').filter({ hasText: linkUser.email });
-    await userButton.first().click();
+    const labelInput = page.getByTestId('link-label-input');
+    await expect(labelInput).toBeVisible({ timeout: 5000 });
+    await labelInput.fill('My Test Partner');
+    await labelInput.press('Enter');
 
-    const labelInput = page.locator('input[autoFocus]').or(page.locator('input:focus'));
-    await labelInput.first().fill('My Test Partner');
-    await labelInput.first().press('Enter');
-
-    await page.waitForTimeout(500);
-    await page.reload();
-    await page.waitForURL(/\/settings/, { timeout: 10000 });
+    await page.waitForTimeout(800);
+    await page.goto(`${baseURL}/settings/linked`);
+    await page.waitForURL(/\/settings\/linked/, { timeout: 10000 });
     await expect(page.getByText('My Test Partner')).toBeVisible({ timeout: 5000 });
     await ctx.close();
   });
@@ -144,14 +141,16 @@ test.describe('Account Linking', () => {
   test('remove link', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/linked');
 
-    const removeButton = page.getByRole('button', { name: 'Remove' });
-    await removeButton.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await removeButton.click();
-    await page.waitForTimeout(500);
+    await page.locator('[data-testid^="link-open-"]').filter({ hasText: 'My Test Partner' }).click();
+    await page.getByTestId('person-sharing-link').click();
+    await page.getByTestId('link-remove').click();
+    await page.getByTestId('link-remove-confirm').click();
+    await page.waitForURL(/\/settings\/linked$/, { timeout: 10000 });
 
-    await expect(page.getByText('My Test Partner')).not.toBeVisible({ timeout: 5000 });
+    // Count, not visibility: while the pushed layers slide out several elements carry the name.
+    await expect(page.getByText('My Test Partner')).toHaveCount(0, { timeout: 10000 });
     await ctx.close();
   });
 
@@ -161,43 +160,40 @@ test.describe('Account Linking', () => {
     // Send a fresh link request from main user to link user
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/linked');
 
     const emailInput = page.getByLabel('Link by email');
-    await emailInput.scrollIntoViewIfNeeded();
     await emailInput.fill(linkUser.email);
-    await page.getByRole('button', { name: 'Send Request' }).click();
-    await expect(page.getByText('Pending')).toBeVisible({ timeout: 5000 });
+    await page.getByTestId('link-send').click();
+    await expect(page.getByText('Pending', { exact: true })).toBeVisible({ timeout: 5000 });
 
     // Log in as link user and decline
     const { ctx: linkCtx, page: linkPage } = await loginAsLinkUser(browser);
 
-    await linkPage.goto(`${baseURL}/settings/tracking`);
-    await linkPage.waitForURL(/\/settings/, { timeout: 10000 });
+    await linkPage.goto(`${baseURL}/settings/linked`);
+    await linkPage.waitForURL(/\/settings\/linked/, { timeout: 10000 });
 
-    const incomingHeading = linkPage.getByText('Incoming');
-    await incomingHeading.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(incomingHeading).toBeVisible({ timeout: 5000 });
-    await expect(linkPage.getByText(user.email, { exact: true })).toBeVisible();
+    await expect(linkPage.getByText('Incoming', { exact: true })).toBeVisible({ timeout: 5000 });
+    await expect(linkPage.getByTestId('link-request').filter({ hasText: user.email })).toBeVisible();
 
     await linkPage.getByRole('button', { name: 'Decline' }).click();
-    await expect(linkPage.getByText(user.email, { exact: true })).not.toBeVisible({ timeout: 5000 });
+    await expect(linkPage.getByTestId('link-request').filter({ hasText: user.email })).toHaveCount(0, { timeout: 5000 });
 
     await linkCtx.close();
 
     // Verify from main user's side that it's no longer pending
     await page.reload();
-    await page.waitForURL(/\/settings/, { timeout: 10000 });
+    await page.waitForURL(/\/settings\/linked/, { timeout: 10000 });
     await page.waitForTimeout(500);
-    const pendingEntry = page.locator('div').filter({ hasText: linkUser.email }).filter({ has: page.getByText('Pending') });
-    await expect(pendingEntry).not.toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('link-send')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('link-request')).toHaveCount(0);
 
     await ctx.close();
   });
 
-  test('max 3 links enforced', async ({ browser }) => {
-    // Create 3 dummy accepted links directly in DB
-    const dummyEmails = ['dummy1@test.local', 'dummy2@test.local', 'dummy3@test.local'];
+  test('link cap enforced', async ({ browser }) => {
+    // Fill every slot (handler.MaxLinks = 10) directly in the DB
+    const dummyEmails = Array.from({ length: 10 }, (_, i) => `dummy${i + 1}@test.local`);
     const hash = bcryptHash('dummy1234');
 
     for (const email of dummyEmails) {
@@ -214,10 +210,10 @@ test.describe('Account Linking', () => {
 
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/linked');
 
-    const emailInput = page.getByLabel('Link by email');
-    await expect(emailInput).not.toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('linked-accounts')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('link-email')).toHaveCount(0);
 
     // Cleanup: remove the dummy links
     for (const email of dummyEmails) {

@@ -26,7 +26,7 @@ test.describe('Stale chunk recovery', () => {
     });
 
     let blocked = 0;
-    await page.route(/\/assets\/Settings-.*\.js$/, async (route) => {
+    await page.route(/\/assets\/NutritionPage-.*\.js$/, async (route) => {
       if (navigations <= 1) {
         blocked++;
         await route.fulfill({ status: 404, contentType: 'text/plain', body: 'gone' });
@@ -42,10 +42,10 @@ test.describe('Stale chunk recovery', () => {
     await page.getByRole('button', { name: 'Log In', exact: true }).click();
     await page.waitForURL(/\/today/, { timeout: 15000 });
 
-    await page.goto(`${baseURL}/settings/tracking`);
+    await page.goto(`${baseURL}/settings/nutrition`);
 
     // The chunk was missing, the page reloaded itself, and Settings rendered.
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 20000 });
     expect(blocked).toBeGreaterThan(0);
     expect(navigations).toBeGreaterThan(1);
 

@@ -4,6 +4,7 @@ import { api } from '@/api/client';
 import { getAuthInfo, type AuthInfo } from '@/api/passkeys';
 import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toastStore';
+import { AlertDialog } from '@/components/ui/AlertDialog';
 
 interface Props {
   linked: boolean;
@@ -11,8 +12,9 @@ interface Props {
 }
 
 export default function OIDCSettings({ linked, onUpdate }: Props) {
-  const { t } = useTranslation('settings');
+  const { t } = useTranslation(['settings', 'common']);
   const [authInfo, setAuthInfo] = useState<AuthInfo | null>(null);
+  const [confirmUnlink, setConfirmUnlink] = useState(false);
   const addToast = useToastStore((s) => s.addToast);
   const fetchUser = useAuthStore((s) => s.fetchUser);
 
@@ -24,15 +26,14 @@ export default function OIDCSettings({ linked, onUpdate }: Props) {
   const oidc = authInfo.oidc;
 
   const handleLink = () => {
-    // Return to /account, where this card now lives. Without an explicit next
-    // the server falls back to "/settings" (internal/handler/oidc.go), which
-    // would land the ?error=/?success= toast on a page that no longer shows
-    // this card. safeNextPath accepts relative in-app paths.
-    window.location.href = '/auth/oidc/login?next=%2Faccount';
+    // Return to Account & security. Without an explicit next the server falls
+    // back to "/settings" (internal/handler/oidc.go); either way the
+    // ?error=/?success= toast is raised by the Settings root. safeNextPath
+    // accepts relative in-app paths.
+    window.location.href = '/auth/oidc/login?next=%2Fsettings%2Faccount';
   };
 
   const handleUnlink = async () => {
-    if (!confirm(t('oidc.unlinkConfirm', { label: oidc.label }))) return;
     try {
       const settingsData = await api<{ oidcAccounts?: { id: number; provider: string }[] }>('/api/settings');
       const account = settingsData.oidcAccounts?.[0];
@@ -69,7 +70,7 @@ export default function OIDCSettings({ linked, onUpdate }: Props) {
           {linked ? (
             <button
               className="text-xs text-destructive hover:text-destructive/80 cursor-pointer bg-transparent border-0 p-1 transition-colors"
-              onClick={handleUnlink}
+              onClick={() => setConfirmUnlink(true)}
             >
               {t('oidc.unlink')}
             </button>
@@ -83,6 +84,15 @@ export default function OIDCSettings({ linked, onUpdate }: Props) {
           )}
         </div>
       </div>
+      <AlertDialog
+        open={confirmUnlink}
+        onOpenChange={setConfirmUnlink}
+        title={t('oidc.unlinkConfirm', { label: oidc.label })}
+        actions={[
+          { label: t('common:actions.cancel', { defaultValue: 'Cancel' }), style: 'cancel' },
+          { label: t('oidc.unlink'), style: 'destructive', testId: 'oidc-unlink-confirm', onClick: handleUnlink },
+        ]}
+      />
     </div>
   );
 }

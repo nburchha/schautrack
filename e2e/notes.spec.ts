@@ -5,15 +5,10 @@ import { selectDay } from './fixtures/today';
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let user: { email: string; password: string; id: string };
 
-/** Find the Daily Notes settings card and its toggle button. */
+/** The Daily Notes switch on the Settings root. */
 async function getNotesToggle(page: import('@playwright/test').Page) {
-  // The h3 "Daily Notes" is inside a Card. Go up to the card, then find the toggle sibling.
-  const heading = page.getByRole('heading', { name: 'Daily Notes' });
-  // The Daily Notes settings card carries data-testid="note-settings-card";
-  // its only button is the enable/disable toggle.
-  const card = page.getByTestId('note-settings-card');
-  const toggle = card.locator('button').first();
-  return { heading, toggle };
+  const toggle = page.getByTestId('settings-toggle-notes');
+  return { heading: toggle, toggle };
 }
 
 test.describe.serial('Daily Notes', () => {
@@ -37,18 +32,16 @@ test.describe.serial('Daily Notes', () => {
   test('enable notes and write a note', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings');
 
     const { heading, toggle } = await getNotesToggle(page);
     await heading.scrollIntoViewIfNeeded();
 
     // Ensure notes are enabled
-    const description = page.getByText('Write a daily note');
-    const isEnabled = await description.isVisible({ timeout: 2000 }).catch(() => false);
+    const isEnabled = (await toggle.getAttribute('aria-checked')) === 'true';
     if (!isEnabled) {
       await toggle.click();
-      await page.waitForTimeout(500);
-      await expect(description).toBeVisible();
+      await expect(toggle).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
     }
 
     // Go to Today
@@ -120,17 +113,16 @@ test.describe.serial('Daily Notes', () => {
   test('disable notes hides editor', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings');
 
     const { heading, toggle } = await getNotesToggle(page);
     await heading.scrollIntoViewIfNeeded();
 
     // Ensure notes are enabled first
-    const description = page.getByText('Write a daily note');
-    const isEnabled = await description.isVisible({ timeout: 2000 }).catch(() => false);
+    const isEnabled = (await toggle.getAttribute('aria-checked')) === 'true';
     if (!isEnabled) {
       await toggle.click();
-      await page.waitForTimeout(500);
+      await expect(toggle).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
     }
 
     // Disable notes
@@ -144,7 +136,7 @@ test.describe.serial('Daily Notes', () => {
     await expect(page.getByTestId('note-row')).toHaveCount(0);
 
     // Re-enable notes for other tests
-    await page.goto(`${baseURL}/settings/tracking`);
+    await page.goto(`${baseURL}/settings`);
     await page.waitForURL(/\/settings/);
     const { heading: h2, toggle: t2 } = await getNotesToggle(page);
     await h2.scrollIntoViewIfNeeded();

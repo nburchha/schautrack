@@ -9,7 +9,10 @@ import App from './App';
 import { i18nReady } from '@/i18n';
 import { persistOptions } from '@/lib/queryPersistence';
 import { initPwa } from '@/lib/pwa';
+import { initTransparency } from '@/lib/transparency';
 import '@/styles/global.css';
+
+initTransparency();
 
 export const queryClient = new QueryClient({
   defaultOptions: {

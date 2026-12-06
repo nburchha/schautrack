@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +7,6 @@ import { Button } from '@/components/ui/Button';
 import { haptic } from '@/lib/haptics';
 import type { BasketAction } from '@/lib/basket';
 import type { SavedFood } from '@/types';
-import SavedFoodsModal from '@/pages/Dashboard/SavedFoodsModal';
 
 function detail(food: SavedFood): string {
   const parts: string[] = [];
@@ -22,9 +20,8 @@ function detail(food: SavedFood): string {
  * basket. Foods linked friends share with you sit in their own group, labelled
  * with the owner — tapping one logs what its owner currently has it set to.
  */
-export default function FavoritesSection({ dispatch }: { dispatch: (action: BasketAction) => void }) {
+export default function FavoritesSection({ dispatch, onManage }: { dispatch: (action: BasketAction) => void; onManage: () => void }) {
   const { t } = useTranslation('dashboard');
-  const [manageOpen, setManageOpen] = useState(false);
   const { data } = useQuery({ queryKey: ['savedFoods', 'all'], queryFn: listSavedFoodsWithShared });
   const all = data?.savedFoods ?? [];
   if (all.length === 0) return null;
@@ -62,7 +59,7 @@ export default function FavoritesSection({ dispatch }: { dispatch: (action: Bask
           header={
             <span className="flex items-center justify-between">
               <span>{t('savedFoods.sectionTitle')}</span>
-              <Button size="sm" variant="plain" className="-my-1.5 normal-case" onClick={() => setManageOpen(true)}>{t('savedFoods.manageButton')}</Button>
+              <Button size="sm" variant="plain" className="-my-1.5 normal-case" onClick={onManage}>{t('savedFoods.manageButton')}</Button>
             </span>
           }
         >
@@ -74,7 +71,6 @@ export default function FavoritesSection({ dispatch }: { dispatch: (action: Bask
           </ListSection>
         )}
       </div>
-      <SavedFoodsModal isOpen={manageOpen} onClose={() => setManageOpen(false)} />
     </>
   );
 }

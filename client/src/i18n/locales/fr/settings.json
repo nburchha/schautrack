@@ -1,6 +1,14 @@
 {
   "account": {
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "off": "Désactivé",
+    "on": "Activé",
+    "rows": {
+      "email": "E-mail",
+      "passkeys": "Clés d’accès",
+      "password": "Mot de passe",
+      "twoFactor": "Authentification à deux facteurs"
+    }
   },
   "i18n": {
     "language": "Langue",
@@ -342,13 +350,48 @@
   },
   "root": {
     "accountSecurity": "Compte et sécurité",
+    "deleteAccount": "Supprimer le compte",
+    "display": "Affichage",
+    "favorites": "Favoris",
     "legal": "Mentions légales",
+    "nutrition": "Objectifs nutritionnels",
     "signOut": "Se déconnecter",
-    "tracking": "Suivi"
+    "tracking": "Suivi",
+    "units": "Unités"
   },
   "linked": {
+    "empty": "Personne n’est encore lié. Liez un compte pour voir les journées de l’autre.",
+    "invite": "Lier quelqu’un",
     "notFound": "Ce compte lié n'est plus disponible.",
     "nothingShared": "{{label}} ne partage encore rien avec vous.",
-    "title": "Compte lié"
+    "people": "Personnes",
+    "requests": "Demandes",
+    "slots": "Liens disponibles : {{n}}",
+    "title": "Compte lié",
+    "sharing": {
+      "intro": "Ce que vous partagez avec {{label}} (en lecture seule) :",
+      "label": "Libellé",
+      "remove": "Supprimer le lien",
+      "removeBody": "Vous ne verrez plus la journée de l’autre.",
+      "removeTitle": "Supprimer le lien avec {{label}} ?",
+      "title": "Partage"
+    }
+  },
+  "display": {
+    "reduceTransparency": "Réduire la transparence",
+    "reduceTransparencyHint": "Remplace le verre dépoli de la barre d’onglets et des notifications par des fonds unis."
+  },
+  "timezone": {
+    "empty": "Aucun fuseau horaire correspondant.",
+    "search": "Rechercher un fuseau horaire"
+  },
+  "favorites": {
+    "add": "Nouveau favori",
+    "delete": "Supprimer le favori",
+    "emoji": "Émoji",
+    "empty": "Pas encore de favoris. Enregistrez une entrée comme favori depuis sa page ou touchez + pour en ajouter un.",
+    "name": "Nom",
+    "notFound": "Ce favori n’existe plus.",
+    "save": "Ajouter"
   }
 }

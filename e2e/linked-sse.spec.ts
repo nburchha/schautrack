@@ -89,12 +89,12 @@ test.describe('Linked User SSE Propagation', () => {
       await openPerson(pageB, userB.id, userA.id);
       await expect(pageB.getByTestId('person-day')).toBeVisible({ timeout: 20000 });
 
-      await pageA.goto('/settings/tracking');
-      const linkButton = pageA.getByRole('button', { name: userB.email });
-      await expect(linkButton).toBeVisible({ timeout: 10000 });
-      const linkRow = linkButton.locator('../..');
-      const nutrition = linkRow.getByTestId('share-toggle-nutrition');
-      await expect(nutrition.locator('input')).toBeChecked();
+      // A (the owner) toggles sharing on the person's sharing page.
+      const linkId = psql(`SELECT id FROM account_links WHERE requester_id = ${userB.id} AND target_id = ${userA.id}`).trim();
+      await pageA.goto(`/settings/linked/${linkId}/sharing`);
+      const nutrition = pageA.getByTestId('share-toggle-nutrition');
+      await expect(nutrition).toBeVisible({ timeout: 10000 });
+      await expect(nutrition).toBeChecked();
       await nutrition.click();
 
       await expect(pageB.getByTestId('person-nothing-shared')).toBeVisible({ timeout: 15000 });

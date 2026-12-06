@@ -14,11 +14,11 @@ test.describe.serial('Settings Extra', () => {
 
   test('no spurious Saved indicator on initial load', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/settings/tracking');
+    await page.goto('/settings/nutrition');
     await page.waitForLoadState('domcontentloaded');
 
     // Wait for the settings page to fully render
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 15000 });
 
     // Wait 3 seconds without any interaction
     await page.waitForTimeout(3000);
@@ -31,11 +31,11 @@ test.describe.serial('Settings Extra', () => {
 
   test('set personal AI provider and model then verify persistence', async ({ browser }) => {
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/settings/tracking');
+    await page.goto('/settings/ai');
     await page.waitForLoadState('domcontentloaded');
 
     // Scroll to AI Settings card
-    const aiHeading = page.getByText('AI Settings');
+    const aiHeading = page.getByTestId('ai-settings-card');
     await expect(aiHeading).toBeVisible({ timeout: 10000 });
     await aiHeading.scrollIntoViewIfNeeded();
 
@@ -65,7 +65,7 @@ test.describe.serial('Settings Extra', () => {
     // Reload and verify model persisted
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByText('AI Settings')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('ai-settings-card')).toBeVisible({ timeout: 10000 });
 
     if (modelVisible) {
       const reloadedModel = page.locator('input[placeholder*="gpt-4o"]').or(
@@ -92,10 +92,10 @@ test.describe.serial('Settings Extra', () => {
     psql(`UPDATE users SET ai_key = NULL, ai_key_last4 = NULL, preferred_ai_provider = 'openai', ai_model = NULL WHERE id = ${user.id}`);
 
     const { context: ctx, page } = await loginUser(browser, user.email, user.password);
-    await page.goto('/settings/tracking');
+    await page.goto('/settings/ai');
     await page.waitForLoadState('domcontentloaded');
 
-    const aiHeading = page.getByText('AI Settings');
+    const aiHeading = page.getByTestId('ai-settings-card');
     await expect(aiHeading).toBeVisible({ timeout: 10000 });
     await aiHeading.scrollIntoViewIfNeeded();
 
@@ -128,7 +128,7 @@ test.describe.serial('Settings Extra', () => {
     // Reload — if key was saved, the placeholder should show masked dots
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByText('AI Settings')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('ai-settings-card')).toBeVisible({ timeout: 10000 });
 
     const reloadedAiCard = page.getByTestId('ai-settings-card');
     const reloadedKey = reloadedAiCard.locator('input[type="password"]').first();

@@ -1,6 +1,14 @@
 {
   "account": {
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "off": "Aus",
+    "on": "An",
+    "rows": {
+      "email": "E-Mail",
+      "passkeys": "Passkeys",
+      "password": "Passwort",
+      "twoFactor": "Zwei-Faktor-Authentifizierung"
+    }
   },
   "i18n": {
     "language": "Sprache",
@@ -342,13 +350,48 @@
   },
   "root": {
     "accountSecurity": "Konto & Sicherheit",
+    "deleteAccount": "Konto löschen",
+    "display": "Darstellung",
+    "favorites": "Favoriten",
     "legal": "Rechtliches",
+    "nutrition": "Ernährungsziele",
     "signOut": "Abmelden",
-    "tracking": "Erfassung"
+    "tracking": "Erfassung",
+    "units": "Einheiten"
   },
   "linked": {
+    "empty": "Noch niemand verknüpft. Verknüpfe ein Konto, um gegenseitig die Tage zu sehen.",
+    "invite": "Jemanden verknüpfen",
     "notFound": "Dieses verknüpfte Konto ist nicht mehr verfügbar.",
     "nothingShared": "{{label}} teilt noch nichts mit dir.",
-    "title": "Verknüpftes Konto"
+    "people": "Personen",
+    "requests": "Anfragen",
+    "slots": "Verfügbare Verknüpfungen: {{n}}",
+    "title": "Verknüpftes Konto",
+    "sharing": {
+      "intro": "Was du mit {{label}} teilst (nur lesbar):",
+      "label": "Bezeichnung",
+      "remove": "Verknüpfung entfernen",
+      "removeBody": "Ihr seht die Tage des anderen dann nicht mehr.",
+      "removeTitle": "Verknüpfung mit {{label}} entfernen?",
+      "title": "Freigaben"
+    }
+  },
+  "display": {
+    "reduceTransparency": "Transparenz reduzieren",
+    "reduceTransparencyHint": "Ersetzt das Milchglas von Tab-Leiste und Hinweisen durch einfarbige Flächen."
+  },
+  "timezone": {
+    "empty": "Keine passende Zeitzone.",
+    "search": "Zeitzonen suchen"
+  },
+  "favorites": {
+    "add": "Neuer Favorit",
+    "delete": "Favorit löschen",
+    "emoji": "Emoji",
+    "empty": "Noch keine Favoriten. Speichere einen Eintrag auf seiner Seite als Favorit oder tippe auf +.",
+    "name": "Name",
+    "notFound": "Dieser Favorit existiert nicht mehr.",
+    "save": "Hinzufügen"
   }
 }

@@ -1,6 +1,14 @@
 {
   "account": {
-    "logout": "Terminar sessão"
+    "logout": "Terminar sessão",
+    "off": "Desativado",
+    "on": "Ativado",
+    "rows": {
+      "email": "E-mail",
+      "passkeys": "Chaves de acesso",
+      "password": "Palavra-passe",
+      "twoFactor": "Autenticação de dois fatores"
+    }
   },
   "i18n": {
     "language": "Idioma",
@@ -342,13 +350,48 @@
   },
   "root": {
     "accountSecurity": "Conta e segurança",
+    "deleteAccount": "Eliminar conta",
+    "display": "Ecrã",
+    "favorites": "Favoritos",
     "legal": "Legal",
+    "nutrition": "Metas nutricionais",
     "signOut": "Sair",
-    "tracking": "Acompanhamento"
+    "tracking": "Acompanhamento",
+    "units": "Unidades"
   },
   "linked": {
+    "empty": "Ainda ninguém está ligado. Liga uma conta para ver os dias um do outro.",
+    "invite": "Ligar alguém",
     "notFound": "Esta conta associada já não está disponível.",
     "nothingShared": "{{label}} ainda não partilha nada consigo.",
-    "title": "Conta associada"
+    "people": "Pessoas",
+    "requests": "Pedidos",
+    "slots": "Ligações disponíveis: {{n}}",
+    "title": "Conta associada",
+    "sharing": {
+      "intro": "O que partilhas com {{label}} (só leitura):",
+      "label": "Etiqueta",
+      "remove": "Remover ligação",
+      "removeBody": "Deixarão de ver os dias um do outro.",
+      "removeTitle": "Remover a ligação com {{label}}?",
+      "title": "Partilha"
+    }
+  },
+  "display": {
+    "reduceTransparency": "Reduzir transparência",
+    "reduceTransparencyHint": "Substitui o vidro fosco da barra de separadores e dos avisos por fundos sólidos."
+  },
+  "timezone": {
+    "empty": "Nenhum fuso horário correspondente.",
+    "search": "Pesquisar fusos horários"
+  },
+  "favorites": {
+    "add": "Novo favorito",
+    "delete": "Eliminar favorito",
+    "emoji": "Emoji",
+    "empty": "Ainda não há favoritos. Guarda uma entrada como favorita na sua página ou toca em + para adicionar.",
+    "name": "Nome",
+    "notFound": "Este favorito já não existe.",
+    "save": "Adicionar"
   }
 }

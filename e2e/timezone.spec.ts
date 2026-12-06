@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { psql, createIsolatedUser } from './fixtures/helpers';
-import { chooseOption, selectedValue, expectSelectValue } from './fixtures/select';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let user: { email: string; password: string; id: string };
@@ -28,29 +27,25 @@ test.describe('Timezone Handling', () => {
   test('change timezone in settings persists after reload', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/timezone');
 
-    await expect(page.getByText('Internationalization')).toBeVisible({ timeout: 10000 });
-
-    const tzSelect = page.locator('#pref-timezone');
-    await expect(tzSelect).toBeVisible({ timeout: 5000 });
-
-    const originalTz = await selectedValue(tzSelect);
+    await expect(page.getByTestId('timezone-search')).toBeVisible({ timeout: 10000 });
+    const originalTz = psql(`SELECT timezone FROM users WHERE id = ${user.id}`);
     const newTz = originalTz === 'America/New_York' ? 'Europe/Berlin' : 'America/New_York';
 
-    await chooseOption(page, tzSelect, newTz);
-    await page.waitForTimeout(1500); // autosave
+    // Search narrows the list; tapping a zone saves it.
+    await page.getByTestId('timezone-search').fill(newTz.split('/')[1].replace('_', ' '));
+    await page.getByTestId(`timezone-${newTz}`).click();
+    await expect(page.getByTestId(`timezone-${newTz}`)).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
+    await expect.poll(() => psql(`SELECT timezone FROM users WHERE id = ${user.id}`), { timeout: 10000 }).toBe(newTz);
 
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByText('Internationalization')).toBeVisible({ timeout: 10000 });
-
-    const reloaded = page.locator('#pref-timezone');
-    await expectSelectValue(reloaded, newTz);
+    await expect(page.getByTestId(`timezone-${newTz}`)).toHaveAttribute('aria-checked', 'true', { timeout: 10000 });
 
     // Restore
-    await chooseOption(page, reloaded, originalTz);
-    await page.waitForTimeout(1500);
+    await page.getByTestId(`timezone-${originalTz}`).click();
+    await expect.poll(() => psql(`SELECT timezone FROM users WHERE id = ${user.id}`), { timeout: 10000 }).toBe(originalTz);
     await ctx.close();
   });
 

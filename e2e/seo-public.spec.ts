@@ -79,7 +79,7 @@ test.describe('Public Pages & SEO', () => {
     const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await context.newPage();
 
-    await page.goto('/settings/tracking');
+    await page.goto('/settings');
     // useRequireAuth redirects to /login when no session
     await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
 

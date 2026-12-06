@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { createIsolatedUser, psql } from './fixtures/helpers';
+import { logWeight } from './fixtures/today';
 import { chooseOption } from './fixtures/select';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
@@ -26,11 +27,11 @@ test.describe.serial('Weight Planner', () => {
   }
 
   async function gotoPlan(page: Page) {
-    await page.goto(`${baseURL}/trends`);
-    await page.waitForURL(/\/trends/, { timeout: 10000 });
+    await page.goto(`${baseURL}/trends/goal`);
+    await page.waitForURL(/\/trends\/goal/, { timeout: 10000 });
     // Wait for the ['plan'] query to resolve and the page to render (not the
     // loading spinner) before interacting.
-    await expect(page.getByRole('heading', { name: 'Goal Setup' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('weight-goal-page')).toBeVisible({ timeout: 15000 });
   }
 
   test('happy path: log weight, complete metrics, set a by-rate goal, apply budget', async ({ browser }) => {
@@ -39,27 +40,24 @@ test.describe.serial('Weight Planner', () => {
     await login(page);
 
     // 1. Log today's weight — a goal needs a latest weight entry as its start.
-    const weightInput = page.locator('input[aria-label="Weight in kg"], input[aria-label="Weight in lb"]');
-    await weightInput.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await weightInput.fill('130');
-    await weightInput.blur();
+    await logWeight(page, '130');
     await expect(page.getByText('Weight tracked')).toBeVisible({ timeout: 10000 });
 
     // 2. Complete body metrics on the planner. Fresh user => "Your Details" is
     //    expanded; wait for the height field before filling.
     await gotoPlan(page);
-    const heightInput = page.locator('label:text-is("Height (cm)") + input');
+    const heightInput = page.getByLabel('Height (cm)');
     await expect(heightInput).toBeVisible({ timeout: 10000 });
     await heightInput.fill('180');
-    await page.locator('label:text-is("Birth Year") + input').fill('1986');
+    await page.getByLabel('Birth Year').fill('1986');
     await chooseOption(page, page.getByTestId('metrics-sex'), 'male');
     await chooseOption(page, page.getByTestId('metrics-activity'), 'moderate');
     // Metrics autosave; the shared confirmation is the "Saved" toast.
     await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 10000 });
 
     // 3. Set a by-rate goal: 130kg -> 80kg at 0.75 kg/week.
-    await page.locator('label:text-is("Target Weight") + span input').fill('80');
-    await page.getByRole('button', { name: 'By rate' }).click();
+    await page.getByLabel('Target Weight').fill('80');
+    await page.getByRole('radio', { name: 'By rate' }).click();
     const rateInput = page.getByPlaceholder('e.g. 0.5');
     await expect(rateInput).toBeVisible({ timeout: 10000 });
     await rateInput.fill('0.75');
@@ -67,7 +65,7 @@ test.describe.serial('Weight Planner', () => {
     await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 10000 });
 
     // 4. A recommended daily budget should appear (~2600 kcal for this profile).
-    await expect(page.getByRole('heading', { name: 'Recommended Budget' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('plan-budget')).toBeVisible({ timeout: 15000 });
     const budgetLocator = page.getByText(/\d{3,4}\s*kcal\/day/).first();
     await expect(budgetLocator).toBeVisible({ timeout: 15000 });
     const budgetText = await budgetLocator.textContent();
@@ -79,11 +77,9 @@ test.describe.serial('Weight Planner', () => {
     await page.getByRole('button', { name: 'Apply as my calorie goal' }).click();
     await expect(page.getByText('Calorie goal updated')).toBeVisible({ timeout: 10000 });
 
-    // 6. The dashboard PlanCard should now show the weight-goal summary.
-    await page.goto(`${baseURL}/today`);
-    await page.waitForURL(/\/today/, { timeout: 10000 });
-    await expect(page.getByRole('heading', { name: 'Weight Goal' })).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(/130\.0\s*kg\s*→\s*80\.0\s*kg/)).toBeVisible({ timeout: 10000 });
+    // 6. The goal survives a reload: the target is still filled in.
+    await page.reload();
+    await expect(page.getByLabel('Target Weight')).toHaveValue('80', { timeout: 15000 });
 
     // Calorie goal should have moved off the isolated-user default of 2000.
     const calories = psql(`SELECT macro_goals->>'calories' FROM users WHERE id = ${user.id}`);
@@ -99,9 +95,9 @@ test.describe.serial('Weight Planner', () => {
     await gotoPlan(page); // metrics are already complete from the previous test
 
     // 130 -> 80kg by a date ~2 weeks out is a wildly unsafe pace.
-    await page.locator('label:text-is("Target Weight") + span input').fill('80');
-    await page.getByRole('button', { name: 'By date' }).click();
-    const dateInput = page.locator('label:text-is("Target Date") + input[type="date"]');
+    await page.getByLabel('Target Weight').fill('80');
+    await page.getByRole('radio', { name: 'By date' }).click();
+    const dateInput = page.getByLabel('Target Date');
     await expect(dateInput).toBeVisible({ timeout: 10000 });
     const nearFuture = new Date();
     nearFuture.setDate(nearFuture.getDate() + 14);
@@ -126,9 +122,7 @@ test.describe.serial('Weight Planner', () => {
     await login(page);
     await gotoPlan(page); // metrics are set by the earlier tests
 
-    // "Your Details" is collapsed once metrics are complete — expand it.
-    await page.getByRole('button', { name: /Your Details/ }).click();
-    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await page.getByTestId('metrics-clear').click();
     await expect(page.getByText('Details cleared')).toBeVisible({ timeout: 10000 });
 
     // The privacy policy promises actual erasure — verify at the DB level.

@@ -3,10 +3,10 @@ import { create } from 'zustand';
 /**
  * Open/closed state for the welcome tour.
  *
- * It lives in a store rather than in WelcomeTour itself because two unrelated
+ * It lives in a store rather than in WelcomeSheet itself because two unrelated
  * places open it: the tour auto-opens for an account that has never dismissed
- * it, and the Settings page replays it on demand. The tour is mounted once in
- * Layout, so Settings has no other way to reach it.
+ * it, and the Settings page replays it on demand. The sheet is mounted once in
+ * the shell, so Settings has no other way to reach it.
  */
 interface OnboardingState {
   open: boolean;

@@ -99,8 +99,8 @@ test.describe('Two-Factor Authentication', () => {
     await loginAs2faUser(page);
     await page.waitForURL('/today', { timeout: 15000 });
 
-    await page.goto('/settings/account');
-    await page.waitForURL('/settings/account');
+    await page.goto('/settings/account/two-factor');
+    await page.waitForURL('/settings/account/two-factor');
 
     // Intercept the setup API to capture the secret
     let setupData: any = null;
@@ -195,8 +195,8 @@ test.describe('Two-Factor Authentication', () => {
     await loginAs2faUser(page);
     await submit2faCode(page, generateTOTP(capturedSecret));
 
-    await page.goto('/settings/account');
-    await page.waitForURL('/settings/account');
+    await page.goto('/settings/account/two-factor');
+    await page.waitForURL('/settings/account/two-factor');
 
     // Expire the step-up grace server-side (deterministic) so the action is gated.
     expireStepUpGrace(twoFaUserId);
@@ -242,8 +242,8 @@ test.describe('Two-Factor Authentication', () => {
     await loginAs2faUser(page);
     await submit2faCode(page, generateTOTP(capturedSecret));
 
-    await page.goto('/settings/account');
-    await page.waitForURL('/settings/account');
+    await page.goto('/settings/account/two-factor');
+    await page.waitForURL('/settings/account/two-factor');
 
     // Expire the step-up grace server-side so the disable is gated.
     expireStepUpGrace(twoFaUserId);

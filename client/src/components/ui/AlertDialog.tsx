@@ -35,11 +35,13 @@ export function AlertDialog({ open, onOpenChange, title, message, actions, child
   const run = async (a: AlertAction) => {
     haptic(a.style === 'destructive' ? 'warning' : 'tap');
     setBusy(true);
+    // Dismiss first, as an iOS alert does: the action can raise its own layer
+    // (step-up asks for a password), and that must not stack under this scrim.
+    onOpenChange(false);
     try {
       await a.onClick?.();
     } finally {
       setBusy(false);
-      onOpenChange(false);
     }
   };
 

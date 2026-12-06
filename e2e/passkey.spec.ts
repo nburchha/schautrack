@@ -39,7 +39,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/settings/account');
+      await page.goto('/settings/account/passkeys');
 
       // Expire grace server-side so step-up gates the registration call.
       expireStepUpGrace(user.id);
@@ -80,7 +80,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/settings/account');
+      await page.goto('/settings/account/passkeys');
       expireStepUpGrace(user.id);
 
       await page.getByRole('heading', { name: /passkeys/i }).scrollIntoViewIfNeeded();
@@ -110,7 +110,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/settings/account');
+      await page.goto('/settings/account/passkeys');
       expireStepUpGrace(user.id);
 
       // Register one passkey (step-up).
@@ -145,7 +145,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/settings/account');
+      await page.goto('/settings/account/passkeys');
       expireStepUpGrace(user.id);
 
       // Register a passkey so the modal can offer the passkey path.
@@ -190,7 +190,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/settings/account');
+      await page.goto('/settings/account/passkeys');
       expireStepUpGrace(user.id);
 
       await page.getByRole('heading', { name: /passkeys/i }).scrollIntoViewIfNeeded();

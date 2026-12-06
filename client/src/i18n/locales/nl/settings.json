@@ -1,6 +1,14 @@
 {
   "account": {
-    "logout": "Uitloggen"
+    "logout": "Uitloggen",
+    "off": "Uit",
+    "on": "Aan",
+    "rows": {
+      "email": "E-mail",
+      "passkeys": "Passkeys",
+      "password": "Wachtwoord",
+      "twoFactor": "Tweestapsverificatie"
+    }
   },
   "i18n": {
     "language": "Taal",
@@ -342,13 +350,48 @@
   },
   "root": {
     "accountSecurity": "Account en beveiliging",
+    "deleteAccount": "Account verwijderen",
+    "display": "Weergave",
+    "favorites": "Favorieten",
     "legal": "Juridisch",
+    "nutrition": "Voedingsdoelen",
     "signOut": "Uitloggen",
-    "tracking": "Bijhouden"
+    "tracking": "Bijhouden",
+    "units": "Eenheden"
   },
   "linked": {
+    "empty": "Nog niemand gekoppeld. Koppel een account om elkaars dagen te zien.",
+    "invite": "Iemand koppelen",
     "notFound": "Dit gekoppelde account is niet meer beschikbaar.",
     "nothingShared": "{{label}} deelt nog niets met je.",
-    "title": "Gekoppeld account"
+    "people": "Personen",
+    "requests": "Verzoeken",
+    "slots": "Beschikbare koppelingen: {{n}}",
+    "title": "Gekoppeld account",
+    "sharing": {
+      "intro": "Wat je deelt met {{label}} (alleen lezen):",
+      "label": "Label",
+      "remove": "Koppeling verwijderen",
+      "removeBody": "Jullie zien elkaars dagen niet meer.",
+      "removeTitle": "Koppeling met {{label}} verwijderen?",
+      "title": "Delen"
+    }
+  },
+  "display": {
+    "reduceTransparency": "Transparantie verminderen",
+    "reduceTransparencyHint": "Vervangt het matglas van de tabbalk en meldingen door effen achtergronden."
+  },
+  "timezone": {
+    "empty": "Geen overeenkomende tijdzone.",
+    "search": "Tijdzones zoeken"
+  },
+  "favorites": {
+    "add": "Nieuwe favoriet",
+    "delete": "Favoriet verwijderen",
+    "emoji": "Emoji",
+    "empty": "Nog geen favorieten. Bewaar een invoer als favoriet vanaf de pagina of tik op + om er een toe te voegen.",
+    "name": "Naam",
+    "notFound": "Deze favoriet bestaat niet meer.",
+    "save": "Toevoegen"
   }
 }

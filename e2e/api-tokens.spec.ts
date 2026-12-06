@@ -5,7 +5,7 @@ import { completeStepUp } from './fixtures/stepup';
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3001';
 
 /**
- * The API-token card on /account, driven through the real UI.
+ * The API-token card on /settings/api-tokens, driven through the real UI.
  *
  * The point of this spec is the seam nothing else covers: a token minted by a
  * human clicking buttons has to actually authenticate a real /api/v1 request.
@@ -58,10 +58,10 @@ test.describe('API tokens', () => {
     psql(`UPDATE users SET onboarding_completed_at = NOW() WHERE id = ${user.id}`);
   });
 
-  /** Open /account and scroll the token card into view. */
+  /** Open /settings/api-tokens and scroll the token card into view. */
   async function openTokenCard(page: Page) {
-    await page.goto('/settings/account');
-    await page.waitForURL('/settings/account');
+    await page.goto('/settings/api-tokens');
+    await page.waitForURL('/settings/api-tokens');
     const heading = page.getByRole('heading', { name: 'API tokens' });
     await heading.scrollIntoViewIfNeeded();
     await expect(heading).toBeVisible();

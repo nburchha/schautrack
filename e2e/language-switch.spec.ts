@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { createIsolatedUser, psql } from './fixtures/helpers';
-import { chooseOption, expectSelectValue } from './fixtures/select';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let user: { email: string; password: string; id: string };
@@ -25,11 +24,11 @@ test.describe.serial('Language selector + autodetect', () => {
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
     await page.waitForURL(/\/today/, { timeout: 15000 });
-    await page.goto(`${baseURL}/settings/tracking`);
+    await page.goto(`${baseURL}/settings/language`);
     await page.waitForLoadState('domcontentloaded');
   }
 
-  const langSelect = (page: import('@playwright/test').Page) => page.getByTestId('pref-language');
+  const option = (page: import('@playwright/test').Page, code: string) => page.getByTestId(`language-${code}`);
 
   const htmlLang = (page: import('@playwright/test').Page) =>
     page.evaluate(() => document.documentElement.lang);
@@ -39,25 +38,25 @@ test.describe.serial('Language selector + autodetect', () => {
     const page = await ctx.newPage();
     await loginAndGoToSettings(page);
 
-    const sel = langSelect(page);
-    await expect(sel).toBeVisible({ timeout: 10000 });
+    await expect(option(page, 'auto')).toBeVisible({ timeout: 10000 });
     // Starts English (Automatic -> en browser).
-    await expect(page.getByText('Language', { exact: true })).toBeVisible();
+    await expect(option(page, 'auto')).toHaveAttribute('aria-checked', 'true');
+    await expect(option(page, 'auto')).toContainText('Automatic');
 
-    // Switch to German — label and <html lang> update live.
-    await chooseOption(page, sel, 'de');
-    await expect(page.getByText('Sprache', { exact: true })).toBeVisible();
+    // Switch to German — labels and <html lang> update live.
+    await option(page, 'de').click();
+    await expect(option(page, 'auto')).toContainText('Automatisch');
     await expect.poll(() => htmlLang(page)).toBe('de');
+    await expect(option(page, 'de')).toHaveAttribute('aria-checked', 'true', { timeout: 10000 });
 
-    // Let the debounced autosave persist the preference, then reload.
-    await page.waitForTimeout(1500);
+    // The choice is saved when tapped; reload to prove it.
+    await page.waitForTimeout(500);
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
 
     // Persisted: comes back in German after reload.
     await expect.poll(() => htmlLang(page), { timeout: 10000 }).toBe('de');
-    await expect(page.getByText('Sprache', { exact: true })).toBeVisible();
-    await expectSelectValue(langSelect(page), 'de');
+    await expect(option(page, 'de')).toHaveAttribute('aria-checked', 'true', { timeout: 10000 });
 
     await ctx.close();
   });
@@ -67,16 +66,14 @@ test.describe.serial('Language selector + autodetect', () => {
     const page = await ctx.newPage();
     await loginAndGoToSettings(page);
 
-    const sel = langSelect(page);
-    await expect(sel).toBeVisible({ timeout: 10000 });
+    await expect(option(page, 'auto')).toBeVisible({ timeout: 10000 });
     // Persisted German from the previous test.
     await expect.poll(() => htmlLang(page), { timeout: 10000 }).toBe('de');
 
-    // Choose Automatic — reverts to the (en) browser language. '' isn't a legal
-    // Radix item value; the component maps this sentinel back to ''.
-    await chooseOption(page, sel, '__auto__');
+    // Choose Automatic — reverts to the (en) browser language.
+    await option(page, 'auto').click();
     await expect.poll(() => htmlLang(page)).toBe('en');
-    await expect(page.getByText('Language', { exact: true })).toBeVisible();
+    await expect(option(page, 'auto')).toContainText('Automatic');
 
     await ctx.close();
   });

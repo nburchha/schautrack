@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { createIsolatedUser } from './fixtures/helpers';
-import { chooseOption, selectedValue } from './fixtures/select';
 import { logWeight } from './fixtures/today';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
@@ -75,14 +74,12 @@ test.describe.serial('Weight Tracking', () => {
     await loginAndGo(page);
 
     // Go to Settings and switch the weight unit
-    await page.goto(`${baseURL}/settings/tracking`);
-    await page.waitForURL(/\/settings/);
-    const weightUnitSelect = page.locator('#pref-weight-unit');
-    await expect(weightUnitSelect).toBeVisible({ timeout: 5000 });
-    const currentValue = await selectedValue(weightUnitSelect);
+    await page.goto(`${baseURL}/settings/units`);
+    await expect(page.getByTestId('unit-kg')).toBeVisible({ timeout: 5000 });
+    const currentValue = (await page.getByTestId('unit-kg').getAttribute('aria-checked')) === 'true' ? 'kg' : 'lb';
     const newValue = currentValue === 'kg' ? 'lb' : 'kg';
-    await chooseOption(page, weightUnitSelect, newValue);
-    await page.waitForTimeout(1500); // autosave debounce
+    await page.getByTestId(`unit-${newValue}`).click();
+    await expect(page.getByTestId(`unit-${newValue}`)).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
 
     // Navigate to dashboard
     await page.goto(`${baseURL}/today`);
@@ -95,11 +92,9 @@ test.describe.serial('Weight Tracking', () => {
     await page.keyboard.press('Escape');
 
     // Restore
-    await page.goto(`${baseURL}/settings/tracking`);
-    await page.waitForURL(/\/settings/);
-    const restoreSelect = page.locator('#pref-weight-unit');
-    await chooseOption(page, restoreSelect, currentValue);
-    await page.waitForTimeout(1500);
+    await page.goto(`${baseURL}/settings/units`);
+    await page.getByTestId(`unit-${currentValue}`).click();
+    await expect(page.getByTestId(`unit-${currentValue}`)).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
 
     await ctx.close();
   });

@@ -64,8 +64,8 @@ test.describe.serial('Bcrypt Migration', () => {
 
       // Change the password. The account-level rows live on /account since the
       // redesign split them out of /settings.
-      await page.goto(`${baseURL}/settings/account`);
-      await page.waitForURL(/\/settings\/account/);
+      await page.goto(`${baseURL}/settings/account/password`);
+      await page.waitForURL(/\/settings\/account\/password/);
 
       const passwordHeading = page.getByText('Change Password');
       await passwordHeading.scrollIntoViewIfNeeded();

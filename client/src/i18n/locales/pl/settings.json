@@ -1,6 +1,14 @@
 {
   "account": {
-    "logout": "Wyloguj"
+    "logout": "Wyloguj",
+    "off": "Wyłączone",
+    "on": "Włączone",
+    "rows": {
+      "email": "E-mail",
+      "passkeys": "Klucze dostępu",
+      "password": "Hasło",
+      "twoFactor": "Uwierzytelnianie dwuskładnikowe"
+    }
   },
   "i18n": {
     "language": "Język",
@@ -348,13 +356,48 @@
   },
   "root": {
     "accountSecurity": "Konto i bezpieczeństwo",
+    "deleteAccount": "Usuń konto",
+    "display": "Wyświetlanie",
+    "favorites": "Ulubione",
     "legal": "Informacje prawne",
+    "nutrition": "Cele żywieniowe",
     "signOut": "Wyloguj",
-    "tracking": "Śledzenie"
+    "tracking": "Śledzenie",
+    "units": "Jednostki"
   },
   "linked": {
+    "empty": "Nikt nie jest jeszcze połączony. Połącz konto, aby widzieć swoje dni.",
+    "invite": "Połącz z kimś",
     "notFound": "To połączone konto nie jest już dostępne.",
     "nothingShared": "{{label}} nic jeszcze z tobą nie udostępnia.",
-    "title": "Połączone konto"
+    "people": "Osoby",
+    "requests": "Prośby",
+    "slots": "Dostępne połączenia: {{n}}",
+    "title": "Połączone konto",
+    "sharing": {
+      "intro": "Co udostępniasz osobie {{label}} (tylko do odczytu):",
+      "label": "Etykieta",
+      "remove": "Usuń połączenie",
+      "removeBody": "Nie będziecie już widzieć swoich dni.",
+      "removeTitle": "Usunąć połączenie z {{label}}?",
+      "title": "Udostępnianie"
+    }
+  },
+  "display": {
+    "reduceTransparency": "Zmniejsz przezroczystość",
+    "reduceTransparencyHint": "Zastępuje matowe szkło paska kart i komunikatów jednolitym tłem."
+  },
+  "timezone": {
+    "empty": "Brak pasującej strefy czasowej.",
+    "search": "Szukaj stref czasowych"
+  },
+  "favorites": {
+    "add": "Nowy ulubiony",
+    "delete": "Usuń ulubiony",
+    "emoji": "Emoji",
+    "empty": "Brak ulubionych. Zapisz wpis jako ulubiony na jego stronie lub dotknij +, aby dodać.",
+    "name": "Nazwa",
+    "notFound": "Ten ulubiony już nie istnieje.",
+    "save": "Dodaj"
   }
 }

@@ -29,8 +29,26 @@ const Trends = lazyRoute(() => import('@/pages/Trends/Trends'), /^\/trends$/);
 const WeightGoalPage = lazyRoute(() => import('@/pages/Trends/goal/WeightGoalPage'), /^\/trends\/goal$/);
 const CalendarPage = lazyRoute(() => import('@/pages/Trends/CalendarPage'), /^\/trends\/calendar$/);
 const SettingsRoot = lazyRoute(() => import('@/pages/Settings/SettingsRoot'), /^\/settings$/);
-const Settings = lazyRoute(() => import('@/pages/Settings/Settings'), /^\/settings\/tracking/);
-const Account = lazyRoute(() => import('@/pages/Account/Account'), /^\/settings\/account/);
+const AccountPage = lazyRoute(() => import('@/pages/Settings/account/AccountPage'), /^\/settings\/account$/);
+const EmailPage = lazyRoute(() => import('@/pages/Settings/account/AccountSections').then((m) => ({ default: m.EmailPage })), /^\/settings\/account\/email$/);
+const PasswordPage = lazyRoute(() => import('@/pages/Settings/account/AccountSections').then((m) => ({ default: m.PasswordPage })), /^\/settings\/account\/password$/);
+const TwoFactorPage = lazyRoute(() => import('@/pages/Settings/account/AccountSections').then((m) => ({ default: m.TwoFactorPage })), /^\/settings\/account\/two-factor$/);
+const PasskeysPage = lazyRoute(() => import('@/pages/Settings/account/AccountSections').then((m) => ({ default: m.PasskeysPage })), /^\/settings\/account\/passkeys$/);
+const SsoPage = lazyRoute(() => import('@/pages/Settings/account/AccountSections').then((m) => ({ default: m.SsoPage })), /^\/settings\/account\/sso$/);
+const NutritionPage = lazyRoute(() => import('@/pages/Settings/NutritionPage'), /^\/settings\/nutrition$/);
+const FavoritesPage = lazyRoute(() => import('@/pages/Settings/favorites/FavoritesPage'), /^\/settings\/favorites$/);
+const FavoriteEditPage = lazyRoute(() => import('@/pages/Settings/favorites/FavoriteEditPage'), /^\/settings\/favorites\/(\d+|new)$/);
+const LinkedAccounts = lazyRoute(() => import('@/pages/Settings/linked/LinkedAccounts'), /^\/settings\/linked$/);
+const PersonSharing = lazyRoute(() => import('@/pages/Settings/linked/PersonSharing'), /^\/settings\/linked\/\d+\/sharing$/);
+const LanguagePage = lazyRoute(() => import('@/pages/Settings/prefs/LanguagePage'), /^\/settings\/language$/);
+const UnitsPage = lazyRoute(() => import('@/pages/Settings/prefs/UnitsPage'), /^\/settings\/units$/);
+const TimeZonePage = lazyRoute(() => import('@/pages/Settings/prefs/TimeZonePage'), /^\/settings\/timezone$/);
+const DisplayPage = lazyRoute(() => import('@/pages/Settings/prefs/DisplayPage'), /^\/settings\/display$/);
+const AIPage = lazyRoute(() => import('@/pages/Settings/AIPage'), /^\/settings\/ai$/);
+const DataPage = lazyRoute(() => import('@/pages/Settings/DataPage'), /^\/settings\/data$/);
+const ApiTokensPage = lazyRoute(() => import('@/pages/Settings/ApiTokensPage'), /^\/settings\/api-tokens$/);
+const LegalPage = lazyRoute(() => import('@/pages/Settings/LegalPage'), /^\/settings\/legal$/);
+const ReportPage = lazyRoute(() => import('@/pages/Settings/ReportPage'), /^\/settings\/report$/);
 const Admin = lazyRoute(() => import('@/pages/Admin/Admin'), /^\/settings\/admin/);
 const Privacy = lazyRoute(() => import('@/pages/Legal/Privacy'));
 const Terms = lazyRoute(() => import('@/pages/Legal/Terms'));
@@ -54,8 +72,8 @@ function GuestRoute({ children }: { children: ReactNode }) {
 }
 
 /** A page pushed from Settings: the frame, a back button, and the existing screen inside. */
-function SettingsPush({ title, children }: { title: string; children: ReactNode }) {
-  return <Page title={title} backTo="/settings">{children}</Page>;
+function SettingsPush({ title, backTo = '/settings', children }: { title: string; backTo?: string; children: ReactNode }) {
+  return <Page title={title} backTo={backTo}>{children}</Page>;
 }
 
 function TodosLayer() {
@@ -77,21 +95,31 @@ function CalendarLayer() {
   return <Page title={t('trends.rows.calendar')} backTo="/trends"><CalendarPage /></Page>;
 }
 
-function AccountLayer() {
-  const { t } = useTranslation('common');
-  return <SettingsPush title={t('nav.account')}><Account /></SettingsPush>;
+/** A page pushed from Settings or one of its pages, titled from the common/settings namespaces. */
+function SettingsLayer({ ns = 'settings', titleKey, backTo = '/settings', children }: { ns?: 'settings' | 'common' | 'dashboard'; titleKey: string; backTo?: string; children: ReactNode }) {
+  const { t } = useTranslation(ns);
+  return <SettingsPush title={t(titleKey)} backTo={backTo}>{children}</SettingsPush>;
 }
-function TrackingLayer() {
-  const { t } = useTranslation('settings');
-  return <SettingsPush title={t('root.tracking')}><Settings /></SettingsPush>;
+function AccountLayer() {
+  return <SettingsLayer ns="common" titleKey="nav.account"><AccountPage /></SettingsLayer>;
+}
+function AccountSub({ titleKey, children }: { titleKey: string; children: ReactNode }) {
+  return <SettingsLayer titleKey={titleKey} backTo="/settings/account">{children}</SettingsLayer>;
+}
+function LinkedLayer() {
+  return <SettingsLayer titleKey="link.heading"><LinkedAccounts /></SettingsLayer>;
+}
+function BodyLayer() {
+  return <SettingsLayer ns="dashboard" titleKey="trends.rows.goal"><WeightGoalPage /></SettingsLayer>;
+}
+function SettingsTodosLayer() {
+  return <SettingsLayer ns="dashboard" titleKey="todos.sectionTitle"><TodosManagePage /></SettingsLayer>;
 }
 function AdminLayer() {
-  const { t } = useTranslation('common');
-  return <SettingsPush title={t('nav.admin')}><Admin /></SettingsPush>;
+  return <SettingsLayer ns="common" titleKey="nav.admin"><Admin /></SettingsLayer>;
 }
 function DeleteLayer() {
-  const { t } = useTranslation('common');
-  return <SettingsPush title={t('nav.account')}><DeleteAccount /></SettingsPush>;
+  return <SettingsLayer titleKey="root.deleteAccount"><DeleteAccount /></SettingsLayer>;
 }
 function VerifyEmailChangeLayer() {
   const { t } = useTranslation('common');
@@ -126,11 +154,35 @@ export default function AppRouter() {
           <Route path="calendar" element={<CalendarLayer />} />
         </Route>
         <Route path="/settings" element={<SettingsRoot />}>
-          <Route path="linked/:linkId" element={<PersonDay />}>
-            <Route path="entries/:id" element={<PersonEntry />} />
+          <Route path="account" element={<AccountLayer />}>
+            <Route path="email" element={<AccountSub titleKey="account.rows.email"><EmailPage /></AccountSub>} />
+            <Route path="password" element={<AccountSub titleKey="account.rows.password"><PasswordPage /></AccountSub>} />
+            <Route path="two-factor" element={<AccountSub titleKey="account.rows.twoFactor"><TwoFactorPage /></AccountSub>} />
+            <Route path="passkeys" element={<AccountSub titleKey="account.rows.passkeys"><PasskeysPage /></AccountSub>} />
+            <Route path="sso" element={<AccountSub titleKey="oidc.heading"><SsoPage /></AccountSub>} />
           </Route>
-          <Route path="account" element={<AccountLayer />} />
-          <Route path="tracking" element={<TrackingLayer />} />
+          <Route path="nutrition" element={<SettingsLayer titleKey="root.nutrition"><NutritionPage /></SettingsLayer>} />
+          <Route path="body" element={<BodyLayer />} />
+          <Route path="favorites" element={<FavoritesPage />}>
+            <Route path=":id" element={<FavoriteEditPage />} />
+          </Route>
+          <Route path="todos" element={<SettingsTodosLayer />} />
+          <Route path="linked" element={<LinkedLayer />}>
+            <Route path=":linkId" element={<PersonDay />}>
+              <Route path="sharing" element={<PersonSharing />} />
+              <Route path="entries/:id" element={<PersonEntry />} />
+            </Route>
+          </Route>
+          <Route path="language" element={<SettingsLayer titleKey="i18n.language"><LanguagePage /></SettingsLayer>} />
+          <Route path="units" element={<SettingsLayer titleKey="root.units"><UnitsPage /></SettingsLayer>} />
+          <Route path="timezone" element={<SettingsLayer titleKey="preferences.timezone.label"><TimeZonePage /></SettingsLayer>} />
+          <Route path="display" element={<SettingsLayer titleKey="root.display"><DisplayPage /></SettingsLayer>} />
+          <Route path="ai" element={<SettingsLayer titleKey="ai.heading"><AIPage /></SettingsLayer>} />
+          <Route path="data" element={<SettingsLayer titleKey="data.heading"><DataPage /></SettingsLayer>} />
+          <Route path="api-tokens" element={<SettingsLayer titleKey="apiTokens.heading" backTo="/settings/data"><ApiTokensPage /></SettingsLayer>} />
+          <Route path="legal" element={<SettingsLayer titleKey="root.legal"><LegalPage /></SettingsLayer>} />
+          <Route path="report" element={<SettingsLayer titleKey="reportIssue.title"><ReportPage /></SettingsLayer>} />
+          <Route path="tracking" element={<Navigate to="/settings" replace />} />
           <Route path="admin" element={<AdminLayer />} />
           <Route path="delete-account" element={<DeleteLayer />} />
           <Route path="email/verify" element={<VerifyEmailChangeLayer />} />

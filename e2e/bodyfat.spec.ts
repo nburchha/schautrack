@@ -48,9 +48,9 @@ test.describe.serial('Body Fat Tracking', () => {
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
 
-    await page.goto(`${baseURL}/settings/tracking`);
+    await page.goto(`${baseURL}/settings`);
     await page.waitForURL(/\/settings/);
-    const toggle = page.locator('[data-testid="body-fat-settings-card"] [role="switch"]');
+    const toggle = page.getByTestId('settings-toggle-body-fat');
     await expect(toggle).toHaveAttribute('aria-checked', 'false', { timeout: 10000 });
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
@@ -128,8 +128,8 @@ test.describe.serial('Body Fat Tracking', () => {
     await sheet.getByTestId('weight-save').click();
     await expect(page.getByText('Weight tracked')).toBeVisible({ timeout: 5000 });
 
-    await page.goto(`${baseURL}/trends`);
-    await page.waitForURL(/\/trends/);
+    await page.goto(`${baseURL}/trends/goal`);
+    await page.waitForURL(/\/trends\/goal/);
 
     await expect(page.getByText('Body Fat', { exact: true })).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('25.0')).toBeVisible({ timeout: 5000 });

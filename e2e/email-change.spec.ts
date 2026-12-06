@@ -37,7 +37,7 @@ test.describe('Email Change', () => {
     const page = await ctx.newPage();
 
     await clearMailpit();
-    await loginAndGo(page, '/settings/account');
+    await loginAndGo(page, '/settings/account/email');
 
     const newEmail = `change-test-${Date.now()}@test.local`;
 
@@ -80,7 +80,7 @@ test.describe('Email Change', () => {
 
     // Clear MailPit, then start the change flow to get a fresh code
     await clearMailpit();
-    await loginAndGo(page, '/settings/account');
+    await loginAndGo(page, '/settings/account/email');
 
     const newEmail = `verify-test-${Date.now()}@test.local`;
     const emailSection = page.getByText('Change Email').first();
@@ -120,7 +120,7 @@ test.describe('Email Change', () => {
     const page = await ctx.newPage();
 
     await clearMailpit();
-    await loginAndGo(page, '/settings/account');
+    await loginAndGo(page, '/settings/account/email');
 
     // Initiate an email change
     const newEmail = `cancel-test-${Date.now()}@test.local`;
@@ -161,7 +161,7 @@ test.describe('Email Change', () => {
     // Verify we can still navigate to settings as the isolated user
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, extraHTTPHeaders });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/account');
+    await loginAndGo(page, '/settings/account/email');
     await expect(page.getByText(user.email)).toBeVisible({ timeout: 5000 });
 
     await ctx.close();

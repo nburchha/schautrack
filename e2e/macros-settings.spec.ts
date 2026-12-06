@@ -66,9 +66,9 @@ test.describe.serial('Macro Settings', () => {
   test('toggle macro saves', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/nutrition');
 
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 5000 });
 
     const proteinCheckbox = macroCheckbox(page, 'Protein');
     const wasChecked = await proteinCheckbox.isChecked();
@@ -79,7 +79,7 @@ test.describe.serial('Macro Settings', () => {
     // Reload and verify
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
     const afterReload = await macroCheckbox(page, 'Protein').isChecked();
     expect(afterReload).toBe(!wasChecked);
 
@@ -92,9 +92,9 @@ test.describe.serial('Macro Settings', () => {
   test('disable calories tracking removes calorie input from entry form', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/nutrition');
 
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
 
     const caloriesCheckbox = macroCheckbox(page, 'Calories');
     const wasChecked = await caloriesCheckbox.isChecked();
@@ -104,7 +104,7 @@ test.describe.serial('Macro Settings', () => {
       await triggerAndWaitForMacroSave(page, () => caloriesCheckbox.click());
       await page.reload();
       await page.waitForURL(/\/settings/);
-      await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+      await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
     }
 
     // Now disable calories
@@ -120,9 +120,9 @@ test.describe.serial('Macro Settings', () => {
     await expect(caloriesLabel).not.toBeVisible({ timeout: 3000 });
 
     // Restore: re-enable calories
-    await page.goto(`${baseURL}/settings/tracking`);
+    await page.goto(`${baseURL}/settings/nutrition`);
     await page.waitForURL(/\/settings/);
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
     await triggerAndWaitForMacroSave(page, () => macroCheckbox(page, 'Calories').click());
 
     await ctx.close();
@@ -131,9 +131,9 @@ test.describe.serial('Macro Settings', () => {
   test('set protein goal with target mode persists after reload', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/nutrition');
 
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
 
     // Make sure protein is enabled
     const proteinCb = macroCheckbox(page, 'Protein');
@@ -158,7 +158,7 @@ test.describe.serial('Macro Settings', () => {
     await page.reload();
     await page.waitForURL(/\/settings/);
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
 
     const reloadedProteinRow = page.locator('label').filter({ hasText: 'Protein' }).locator('..');
     const reloadedGoal = reloadedProteinRow.locator('input[type="number"][placeholder="Goal"]');
@@ -181,9 +181,9 @@ test.describe.serial('Macro Settings', () => {
   test('auto-calc calories computes value from macros in entry form', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings/tracking');
+    await loginAndGo(page, '/settings/nutrition');
 
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
 
     // Enable calories, protein, carbs, fat (required for auto-calc)
     const toEnable = ['Calories', 'Protein', 'Carbs', 'Fat'];
@@ -220,7 +220,7 @@ test.describe.serial('Macro Settings', () => {
     await page.reload();
     await page.waitForURL(/\/settings/);
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('Auto-calculate calories').locator('..').locator('input[type="checkbox"]')).toBeChecked({ timeout: 5000 });
 
     // Go to dashboard and fill in protein=10, carbs=20, fat=5
@@ -253,9 +253,9 @@ test.describe.serial('Macro Settings', () => {
     await expect(caloriesInput).toHaveValue('165', { timeout: 5000 });
 
     // Restore: go back to settings and disable auto-calc + revert macros
-    await page.goto(`${baseURL}/settings/tracking`);
+    await page.goto(`${baseURL}/settings/nutrition`);
     await page.waitForURL(/\/settings/);
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 10000 });
 
     // Restore auto-calc and macros
     await triggerAndWaitForMacroSave(page, async () => {
