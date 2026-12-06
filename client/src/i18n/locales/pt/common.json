@@ -145,5 +145,8 @@
   },
   "search": {
     "clear": "Limpar pesquisa"
+  },
+  "day": {
+    "yesterday": "Ontem"
   }
 }

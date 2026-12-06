@@ -177,7 +177,8 @@
       "notes": "Notatki",
       "updateFailed": "Nie udało się zaktualizować udostępniania",
       "savedfoods": "Elementy szybkiego dodawania"
-    }
+    },
+    "viewDay": "Zobacz dzień"
   },
   "data": {
     "heading": "Dane",
@@ -350,5 +351,10 @@
     "legal": "Informacje prawne",
     "signOut": "Wyloguj",
     "tracking": "Śledzenie"
+  },
+  "linked": {
+    "notFound": "To połączone konto nie jest już dostępne.",
+    "nothingShared": "{{label}} nic jeszcze z tobą nie udostępnia.",
+    "title": "Połączone konto"
   }
 }

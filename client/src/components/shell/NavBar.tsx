@@ -65,6 +65,6 @@ export const NavBar = forwardRef<HTMLElement, {
 NavBar.displayName = 'NavBar';
 
 /** The 34pt bold title at the top of a page; collapses into the NavBar as the page scrolls. */
-export function LargeTitle({ children }: { children: ReactNode }) {
-  return <h1 className="px-4 pb-3 pt-1 text-large-title text-label [overflow-wrap:anywhere] min-[428px]:px-5">{children}</h1>;
+export function LargeTitle({ children, 'data-testid': testId }: { children: ReactNode; 'data-testid'?: string }) {
+  return <h1 data-testid={testId} className="px-4 pb-3 pt-1 text-large-title text-label [overflow-wrap:anywhere] min-[428px]:px-5">{children}</h1>;
 }

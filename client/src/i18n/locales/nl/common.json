@@ -145,5 +145,8 @@
   },
   "search": {
     "clear": "Zoekopdracht wissen"
+  },
+  "day": {
+    "yesterday": "Gisteren"
   }
 }

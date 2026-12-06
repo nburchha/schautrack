@@ -145,5 +145,8 @@
   },
   "search": {
     "clear": "Cancella ricerca"
+  },
+  "day": {
+    "yesterday": "Ieri"
   }
 }

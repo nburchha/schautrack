@@ -2,7 +2,6 @@ import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
-import { useDashboardStore } from '@/stores/dashboardStore';
 import { useNavStore } from '@/stores/navStore';
 import { useOnline } from '@/hooks/useOnline';
 import { cn } from '@/lib/utils';
@@ -17,7 +16,6 @@ import { TABS, tabForPath } from './tabs';
  * under the tab bar). Hidden below `lg`.
  */
 export default function Sidebar() {
-  const canEdit = useDashboardStore((s) => s.canEdit);
   const { t } = useTranslation('common');
   const { pathname } = useLocation();
   const pending = useAuthStore((s) => s.pendingLinkRequests);
@@ -65,14 +63,12 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {canEdit && (
-        <Button asChild disabled={!online} className="mt-auto" size="lg">
-          <Link to={{ pathname: '/today', search: '?add=1' }} data-testid="sidebar-add" aria-disabled={!online || undefined}>
-            <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
-            {t('nav.addFood')}
-          </Link>
-        </Button>
-      )}
+      <Button asChild disabled={!online} className="mt-auto" size="lg">
+        <Link to={{ pathname: '/today', search: '?add=1' }} data-testid="sidebar-add" aria-disabled={!online || undefined}>
+          <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
+          {t('nav.addFood')}
+        </Link>
+      </Button>
     </aside>
   );
 }

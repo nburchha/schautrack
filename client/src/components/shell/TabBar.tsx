@@ -1,7 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/stores/authStore';
-import { useDashboardStore } from '@/stores/dashboardStore';
 import { useNavStore } from '@/stores/navStore';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -27,10 +26,9 @@ export default function TabBar() {
   const pending = useAuthStore((s) => s.pendingLinkRequests);
   const keyboardOpen = useKeyboardOpen();
   const activeKey = tabForPath(pathname)?.key;
-  // Adding is for your own diary: while a linked account's day is on screen
-  // (the Today page still has the person switcher), there is nothing to add to.
-  const canEdit = useDashboardStore((s) => s.canEdit);
-  const showAdd = isTabRoot(pathname) && canEdit;
+  // Adding is for your own diary, from a tab root; a pushed layer (including a
+  // linked person's day) has nothing to add to.
+  const showAdd = isTabRoot(pathname);
 
   return (
     <div

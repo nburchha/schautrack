@@ -173,7 +173,8 @@
       "notes": "Notas",
       "updateFailed": "No se pudo actualizar el uso compartido",
       "savedfoods": "Elementos de acceso rápido"
-    }
+    },
+    "viewDay": "Ver día"
   },
   "data": {
     "heading": "Datos",
@@ -344,5 +345,10 @@
     "legal": "Legal",
     "signOut": "Cerrar sesión",
     "tracking": "Seguimiento"
+  },
+  "linked": {
+    "notFound": "Esta cuenta vinculada ya no está disponible.",
+    "nothingShared": "{{label}} aún no comparte nada contigo.",
+    "title": "Cuenta vinculada"
   }
 }

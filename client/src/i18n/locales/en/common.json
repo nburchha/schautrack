@@ -9,6 +9,9 @@
     "loading": "Loading...",
     "name": "Schautrack"
   },
+  "day": {
+    "yesterday": "Yesterday"
+  },
   "errorBoundary": {
     "reload": "Reload Page",
     "title": "Something went wrong",

@@ -1,3 +1,4 @@
+import PushLink from '@/components/shell/PushLink';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LinkRequest, AcceptedLink, LinkShares } from '@/types';
@@ -158,6 +159,9 @@ function LinkRow({ link, onRemove, onUpdate }: { link: AcceptedLink; onRemove: (
             {link.label || link.email}
           </button>
         )}
+        <Button asChild size="sm" variant="gray">
+          <PushLink to={`/settings/linked/${link.linkId}`} data-testid={`link-open-${link.linkId}`} className="no-underline">{t('link.viewDay')}</PushLink>
+        </Button>
         <Button size="sm" variant="destructiveTinted" onClick={onRemove}>{t('link.remove')}</Button>
       </div>
       <div className="text-xs text-muted-foreground mb-1">{t('link.share.readOnlyNote')}</div>

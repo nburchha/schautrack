@@ -86,6 +86,7 @@
     "saveAsQuickAddLabel": "Opslaan als snel toevoegen",
     "saveAsTemplateTitle": "Opslaan als sjabloon voor snel toevoegen",
     "addNameAndValuesFirstTitle": "Voeg eerst een naam en waarden toe",
+    "sectionKcal": "{{kcal}} kcal",
     "trackButton": "Bijhouden",
     "emptyList": "Geen items voor deze dag.",
     "deleteEntryAriaLabel": "Item verwijderen",
@@ -173,11 +174,14 @@
       "share": "{{percent}}% van de calorieën van de maaltijd",
       "title": "Componenten"
     },
+    "deleteConfirm": "Deze invoer verwijderen?",
+    "deleteEntry": "Invoer verwijderen",
     "direct": {
       "body": "Dit item heeft geen componenten. De waarden zijn direct ingevoerd.",
       "title": "Als totaal ingevoerd"
     },
     "lastComponentHint": "Als je de laatste component verwijdert, blijven de totalen bestaan als direct ingevoerde maaltijd.",
+    "nameLabel": "Naam",
     "notFound": "Dit item bestaat niet (meer).",
     "sharedBy": "Item van {{label}}",
     "summary": {
@@ -194,6 +198,7 @@
     "toastTimeFailed": "Tijd kon niet worden gewijzigd"
   },
   "notes": {
+    "addNote": "Notitie toevoegen",
     "sectionTitle": "Notities",
     "savingIndicator": "Bezig met opslaan...",
     "charCount_one": "{{count}}/10000",
@@ -382,6 +387,9 @@
     "title": "Voeding van de dag"
   },
   "todos": {
+    "manageTitle": "Taken beheren",
+    "removeTitle": "“{{name}}” verwijderen?",
+    "scheduleLabel": "Herhaling",
     "sectionTitle": "Taken",
     "progressCount": "{{completed}}/{{total}}",
     "doneButton": "Klaar",
@@ -421,6 +429,9 @@
     }
   },
   "weight": {
+    "bodyFatLabel": "Lichaamsvet",
+    "noneYet": "Niet vastgelegd",
+    "save": "Opslaan",
     "sectionTitle": "Gewicht",
     "daysAgo_one": "1 dag geleden",
     "daysAgo_other": "{{count}} dagen geleden",
@@ -438,5 +449,42 @@
     "toastBodyFatSaveFailed": "Opslaan van vetpercentage mislukt",
     "bodyFatHint": "Het tweede vak is je vetpercentage, als je weegschaal dat meet.",
     "bodyFatPlaceholder": "% vet"
+  },
+  "add": {
+    "addFavorite": "{{name}} toevoegen",
+    "addToBasket": "Toevoegen",
+    "aiUses": "fotoschattingen over vandaag",
+    "back": "Terug",
+    "basketSummary_one": "{{count}} item · {{kcal}} kcal",
+    "basketSummary_other": "{{count}} items · {{kcal}} kcal",
+    "date": "Datum",
+    "done": "Klaar",
+    "howMuch": "Hoeveel?",
+    "log": "Vastleggen",
+    "manual": "Handmatig invoeren",
+    "noFavorites": "Nog geen favorieten. Bewaar een invoer als favoriet om hem hier te vinden.",
+    "presets": "Portiegroottes",
+    "removeLine": "{{name}} verwijderen",
+    "toastLogged_one": "{{count}} invoer vastgelegd",
+    "toastLogged_other": "{{count}} invoeren vastgelegd",
+    "when": "Wanneer",
+    "whenFooter": "Laat de tijd leeg om het moment van vastleggen te gebruiken."
+  },
+  "calendar": {
+    "nextMonth": "Volgende maand",
+    "open": "Kalender openen",
+    "previousMonth": "Vorige maand",
+    "title": "Kalender"
+  },
+  "dayPart": {
+    "breakfast": "Ontbijt",
+    "dinner": "Avondeten",
+    "late": "Laat op de avond",
+    "lunch": "Lunch",
+    "snack": "Tussendoortje"
+  },
+  "week": {
+    "next": "Volgende week",
+    "previous": "Vorige week"
   }
 }

@@ -86,6 +86,7 @@
     "saveAsQuickAddLabel": "Salva come aggiunta rapida",
     "saveAsTemplateTitle": "Salva come modello per l'aggiunta rapida",
     "addNameAndValuesFirstTitle": "Aggiungi prima un nome e i valori",
+    "sectionKcal": "{{kcal}} kcal",
     "trackButton": "Traccia",
     "emptyList": "Nessuna voce per questo giorno.",
     "deleteEntryAriaLabel": "Elimina voce",
@@ -173,11 +174,14 @@
       "share": "{{percent}}% delle calorie del pasto",
       "title": "Componenti"
     },
+    "deleteConfirm": "Eliminare questa voce?",
+    "deleteEntry": "Elimina voce",
     "direct": {
       "body": "Questa voce non ha componenti. I suoi valori sono stati inseriti direttamente.",
       "title": "Inserito come totale"
     },
     "lastComponentHint": "Rimuovendo l'ultimo componente i totali restano come pasto inserito direttamente.",
+    "nameLabel": "Nome",
     "notFound": "Questa voce non esiste (più).",
     "sharedBy": "Voce di {{label}}",
     "summary": {
@@ -194,6 +198,7 @@
     "toastTimeFailed": "Impossibile cambiare l'ora"
   },
   "notes": {
+    "addNote": "Aggiungi una nota",
     "sectionTitle": "Note",
     "savingIndicator": "Salvataggio...",
     "charCount_one": "{{count}}/10000",
@@ -382,6 +387,9 @@
     "title": "Nutrizione del giorno"
   },
   "todos": {
+    "manageTitle": "Gestisci le attività",
+    "removeTitle": "Rimuovere «{{name}}»?",
+    "scheduleLabel": "Ricorrenza",
     "sectionTitle": "Cose da fare",
     "progressCount": "{{completed}}/{{total}}",
     "doneButton": "Fatto",
@@ -421,6 +429,9 @@
     }
   },
   "weight": {
+    "bodyFatLabel": "Massa grassa",
+    "noneYet": "Non registrato",
+    "save": "Salva",
     "sectionTitle": "Peso",
     "daysAgo_one": "1 giorno fa",
     "daysAgo_other": "{{count}} giorni fa",
@@ -438,5 +449,42 @@
     "toastBodyFatSaveFailed": "Salvataggio del grasso corporeo non riuscito",
     "bodyFatHint": "Il secondo campo è la tua percentuale di grasso corporeo, se la bilancia la misura.",
     "bodyFatPlaceholder": "% grasso"
+  },
+  "add": {
+    "addFavorite": "Aggiungi {{name}}",
+    "addToBasket": "Aggiungi",
+    "aiUses": "stime da foto rimaste oggi",
+    "back": "Indietro",
+    "basketSummary_one": "{{count}} elemento · {{kcal}} kcal",
+    "basketSummary_other": "{{count}} elementi · {{kcal}} kcal",
+    "date": "Data",
+    "done": "Fine",
+    "howMuch": "Quanto?",
+    "log": "Registra",
+    "manual": "Inserisci manualmente",
+    "noFavorites": "Ancora nessun preferito. Salva una voce come preferita per trovarla qui.",
+    "presets": "Dimensioni delle porzioni",
+    "removeLine": "Rimuovi {{name}}",
+    "toastLogged_one": "{{count}} voce registrata",
+    "toastLogged_other": "{{count}} voci registrate",
+    "when": "Quando",
+    "whenFooter": "Lascia vuoto l'orario per usare il momento della registrazione."
+  },
+  "calendar": {
+    "nextMonth": "Mese successivo",
+    "open": "Apri calendario",
+    "previousMonth": "Mese precedente",
+    "title": "Calendario"
+  },
+  "dayPart": {
+    "breakfast": "Colazione",
+    "dinner": "Cena",
+    "late": "Notte",
+    "lunch": "Pranzo",
+    "snack": "Spuntino"
+  },
+  "week": {
+    "next": "Settimana successiva",
+    "previous": "Settimana precedente"
   }
 }

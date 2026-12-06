@@ -202,7 +202,13 @@
       "todos": "Todos",
       "updateFailed": "Failed to update sharing",
       "weight": "Weight"
-    }
+    },
+    "viewDay": "View day"
+  },
+  "linked": {
+    "notFound": "This linked account is no longer available.",
+    "nothingShared": "{{label}} isn't sharing anything with you yet.",
+    "title": "Linked account"
   },
   "macro": {
     "autoCalculate": "Auto-calculate calories",

@@ -19,7 +19,12 @@ import VerifyEmail from '@/pages/VerifyEmail/VerifyEmail';
 // (unauthenticated) load does not ship the app. The second argument names the
 // paths that should warm the chunk (tab idle prefetch, PushLink pointerdown).
 const Today = lazyRoute(() => import('@/pages/Today/Today'), /^\/today$/);
-const MealRoutes = lazyRoute(() => import('@/pages/Meal/MealRoutes'), /^\/today\/entries\//);
+const EntryDetail = lazyRoute(() => import('@/pages/Entry/EntryDetail'), /^\/today\/entries\/\d+$/);
+const AddComponentPage = lazyRoute(() => import('@/pages/Entry/AddComponentPage'), /^\/today\/entries\/\d+\/add$/);
+const PersonDay = lazyRoute(() => import('@/pages/Settings/linked/PersonDay'), /^\/settings\/linked\//);
+const PersonEntry = lazyRoute(() => import('@/pages/Settings/linked/PersonDay').then((m) => ({ default: m.PersonEntry })), /^\/settings\/linked\/\d+\/entries\//);
+const TodosManagePage = lazyRoute(() => import('@/pages/Today/TodosManagePage'), /^\/today\/todos$/);
+const NotePage = lazyRoute(() => import('@/pages/Today/NotePage'), /^\/today\/note$/);
 const Trends = lazyRoute(() => import('@/pages/Trends/Trends'), /^\/trends$/);
 const SettingsRoot = lazyRoute(() => import('@/pages/Settings/SettingsRoot'), /^\/settings$/);
 const Settings = lazyRoute(() => import('@/pages/Settings/Settings'), /^\/settings\/tracking/);
@@ -51,13 +56,14 @@ function SettingsPush({ title, children }: { title: string; children: ReactNode 
   return <Page title={title} backTo="/settings">{children}</Page>;
 }
 
-function MealLayer() {
-  const { t } = useTranslation('common');
-  return (
-    <Page title={t('nav.today')} backTo="/today">
-      <MealRoutes />
-    </Page>
-  );
+function TodosLayer() {
+  const { t } = useTranslation('dashboard');
+  return <Page title={t('todos.sectionTitle')} backTo="/today"><TodosManagePage /></Page>;
+}
+function NoteLayer() {
+  const { t } = useTranslation('dashboard');
+  const { user } = useAuthStore();
+  return <Page title={t('notes.sectionTitle')} backTo="/today">{user && <NotePage userId={user.id} />}</Page>;
 }
 
 function AccountLayer() {
@@ -98,10 +104,17 @@ export default function AppRouter() {
 
       <Route element={<ProtectedShell />}>
         <Route path="/today" element={<Today />}>
-          <Route path="entries/:id/*" element={<MealLayer />} />
+          <Route path="entries/:id" element={<EntryDetail />}>
+            <Route path="add" element={<AddComponentPage />} />
+          </Route>
+          <Route path="todos" element={<TodosLayer />} />
+          <Route path="note" element={<NoteLayer />} />
         </Route>
         <Route path="/trends" element={<Trends />} />
         <Route path="/settings" element={<SettingsRoot />}>
+          <Route path="linked/:linkId" element={<PersonDay />}>
+            <Route path="entries/:id" element={<PersonEntry />} />
+          </Route>
           <Route path="account" element={<AccountLayer />} />
           <Route path="tracking" element={<TrackingLayer />} />
           <Route path="admin" element={<AdminLayer />} />

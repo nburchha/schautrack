@@ -173,7 +173,8 @@
       "notes": "Notas",
       "updateFailed": "Falha ao atualizar a partilha",
       "savedfoods": "Itens de adição rápida"
-    }
+    },
+    "viewDay": "Ver dia"
   },
   "data": {
     "heading": "Dados",
@@ -344,5 +345,10 @@
     "legal": "Legal",
     "signOut": "Sair",
     "tracking": "Acompanhamento"
+  },
+  "linked": {
+    "notFound": "Esta conta associada já não está disponível.",
+    "nothingShared": "{{label}} ainda não partilha nada consigo.",
+    "title": "Conta associada"
   }
 }

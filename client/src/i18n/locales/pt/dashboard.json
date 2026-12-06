@@ -86,6 +86,7 @@
     "saveAsQuickAddLabel": "Guardar como adição rápida",
     "saveAsTemplateTitle": "Guardar como modelo para adição rápida",
     "addNameAndValuesFirstTitle": "Adicione primeiro um nome e valores",
+    "sectionKcal": "{{kcal}} kcal",
     "trackButton": "Registar",
     "emptyList": "Sem registos para este dia.",
     "deleteEntryAriaLabel": "Eliminar registo",
@@ -173,11 +174,14 @@
       "share": "{{percent}}% das calorias da refeição",
       "title": "Componentes"
     },
+    "deleteConfirm": "Eliminar este registo?",
+    "deleteEntry": "Eliminar registo",
     "direct": {
       "body": "Este registo não tem componentes. Os valores foram introduzidos diretamente.",
       "title": "Introduzido como total"
     },
     "lastComponentHint": "Ao remover o último componente, os totais ficam como uma refeição introduzida diretamente.",
+    "nameLabel": "Nome",
     "notFound": "Este registo já não existe.",
     "sharedBy": "Registo de {{label}}",
     "summary": {
@@ -194,6 +198,7 @@
     "toastTimeFailed": "Não foi possível alterar a hora"
   },
   "notes": {
+    "addNote": "Adicionar uma nota",
     "sectionTitle": "Notas",
     "savingIndicator": "A guardar...",
     "charCount_one": "{{count}}/10000",
@@ -382,6 +387,9 @@
     "title": "Nutrição do dia"
   },
   "todos": {
+    "manageTitle": "Gerir tarefas",
+    "removeTitle": "Remover «{{name}}»?",
+    "scheduleLabel": "Repetição",
     "sectionTitle": "Tarefas",
     "progressCount": "{{completed}}/{{total}}",
     "doneButton": "Concluído",
@@ -421,6 +429,9 @@
     }
   },
   "weight": {
+    "bodyFatLabel": "Gordura corporal",
+    "noneYet": "Sem registo",
+    "save": "Guardar",
     "sectionTitle": "Peso",
     "daysAgo_one": "há 1 dia",
     "daysAgo_other": "há {{count}} dias",
@@ -438,5 +449,42 @@
     "toastBodyFatSaveFailed": "Falha ao guardar gordura corporal",
     "bodyFatHint": "A segunda caixa é a sua % de gordura corporal, se a balança a medir.",
     "bodyFatPlaceholder": "% gordura"
+  },
+  "add": {
+    "addFavorite": "Adicionar {{name}}",
+    "addToBasket": "Adicionar",
+    "aiUses": "estimativas por foto restantes hoje",
+    "back": "Voltar",
+    "basketSummary_one": "{{count}} item · {{kcal}} kcal",
+    "basketSummary_other": "{{count}} itens · {{kcal}} kcal",
+    "date": "Data",
+    "done": "Concluído",
+    "howMuch": "Quanto?",
+    "log": "Registar",
+    "manual": "Introduzir manualmente",
+    "noFavorites": "Ainda não há favoritos. Guarde um registo como favorito para o encontrar aqui.",
+    "presets": "Tamanhos de dose",
+    "removeLine": "Remover {{name}}",
+    "toastLogged_one": "{{count}} registo guardado",
+    "toastLogged_other": "{{count}} registos guardados",
+    "when": "Quando",
+    "whenFooter": "Deixe a hora vazia para usar o momento em que regista."
+  },
+  "calendar": {
+    "nextMonth": "Mês seguinte",
+    "open": "Abrir calendário",
+    "previousMonth": "Mês anterior",
+    "title": "Calendário"
+  },
+  "dayPart": {
+    "breakfast": "Pequeno-almoço",
+    "dinner": "Jantar",
+    "late": "Madrugada",
+    "lunch": "Almoço",
+    "snack": "Lanche"
+  },
+  "week": {
+    "next": "Semana seguinte",
+    "previous": "Semana anterior"
   }
 }

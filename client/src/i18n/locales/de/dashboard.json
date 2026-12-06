@@ -86,6 +86,7 @@
     "saveAsQuickAddLabel": "Als Schnellzugriff speichern",
     "saveAsTemplateTitle": "Als Vorlage für Schnellzugriff speichern",
     "addNameAndValuesFirstTitle": "Erst Name und Werte hinzufügen",
+    "sectionKcal": "{{kcal}} kcal",
     "trackButton": "Tracken",
     "emptyList": "Keine Einträge für diesen Tag.",
     "deleteEntryAriaLabel": "Eintrag löschen",
@@ -173,11 +174,14 @@
       "share": "{{percent}} % der Kalorien der Mahlzeit",
       "title": "Komponenten"
     },
+    "deleteConfirm": "Diesen Eintrag löschen?",
+    "deleteEntry": "Eintrag löschen",
     "direct": {
       "body": "Dieser Eintrag hat keine Komponenten. Seine Werte wurden direkt eingetragen.",
       "title": "Als Summe eingetragen"
     },
     "lastComponentHint": "Wird die letzte Komponente entfernt, bleiben die Summen als direkt eingetragene Mahlzeit erhalten.",
+    "nameLabel": "Name",
     "notFound": "Dieser Eintrag existiert nicht (mehr).",
     "sharedBy": "Eintrag von {{label}}",
     "summary": {
@@ -194,6 +198,7 @@
     "toastTimeFailed": "Uhrzeit konnte nicht geändert werden"
   },
   "notes": {
+    "addNote": "Notiz hinzufügen",
     "sectionTitle": "Notizen",
     "savingIndicator": "Speichert...",
     "charCount_one": "{{count}}/10000",
@@ -382,6 +387,9 @@
     "title": "Tagesübersicht Ernährung"
   },
   "todos": {
+    "manageTitle": "Todos verwalten",
+    "removeTitle": "„{{name}}“ entfernen?",
+    "scheduleLabel": "Wiederholung",
     "sectionTitle": "Todos",
     "progressCount": "{{completed}}/{{total}}",
     "doneButton": "Fertig",
@@ -421,6 +429,9 @@
     }
   },
   "weight": {
+    "bodyFatLabel": "Körperfett",
+    "noneYet": "Nicht erfasst",
+    "save": "Speichern",
     "sectionTitle": "Gewicht",
     "daysAgo_one": "vor 1 Tag",
     "daysAgo_other": "vor {{count}} Tagen",
@@ -438,5 +449,42 @@
     "toastBodyFatSaveFailed": "Körperfett konnte nicht gespeichert werden",
     "bodyFatHint": "Das zweite Feld ist dein Körperfettanteil in %, falls deine Waage ihn misst.",
     "bodyFatPlaceholder": "% Fett"
+  },
+  "add": {
+    "addFavorite": "{{name}} hinzufügen",
+    "addToBasket": "Hinzufügen",
+    "aiUses": "Foto-Schätzungen heute übrig",
+    "back": "Zurück",
+    "basketSummary_one": "{{count}} Position · {{kcal}} kcal",
+    "basketSummary_other": "{{count}} Positionen · {{kcal}} kcal",
+    "date": "Datum",
+    "done": "Fertig",
+    "howMuch": "Wie viel?",
+    "log": "Eintragen",
+    "manual": "Manuell eingeben",
+    "noFavorites": "Noch keine Favoriten. Speichere einen Eintrag als Favorit, um ihn hier zu finden.",
+    "presets": "Portionsgrößen",
+    "removeLine": "{{name}} entfernen",
+    "toastLogged_one": "{{count}} Eintrag gespeichert",
+    "toastLogged_other": "{{count}} Einträge gespeichert",
+    "when": "Wann",
+    "whenFooter": "Lass die Uhrzeit leer, um den Moment des Eintragens zu verwenden."
+  },
+  "calendar": {
+    "nextMonth": "Nächster Monat",
+    "open": "Kalender öffnen",
+    "previousMonth": "Vorheriger Monat",
+    "title": "Kalender"
+  },
+  "dayPart": {
+    "breakfast": "Frühstück",
+    "dinner": "Abendessen",
+    "late": "Spätabends",
+    "lunch": "Mittagessen",
+    "snack": "Snack"
+  },
+  "week": {
+    "next": "Nächste Woche",
+    "previous": "Vorherige Woche"
   }
 }

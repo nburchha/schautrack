@@ -20,11 +20,13 @@ import { useStackBack } from './useStackBack';
  *   <Page title="Account" backTo="/settings">     a pushed page
  *   <Page largeTitle={name} backTo="/today">      a pushed page with a collapsing title
  */
-export function Page({ title, largeTitle, backTo, backLabel, leading, trailing, children, className, ...rest }: {
+export function Page({ title, largeTitle, titleTestId, backTo, backLabel, leading, trailing, children, className, ...rest }: {
   /** Inline title, always visible. */
   title?: string;
   /** Large title that collapses into the bar on scroll. */
   largeTitle?: string;
+  /** test id of the large title heading */
+  titleTestId?: string;
   /** Parent path: shows a back button and is where an unmatched history falls back to. */
   backTo?: string;
   backLabel?: string;
@@ -90,7 +92,7 @@ export function Page({ title, largeTitle, backTo, backLabel, leading, trailing, 
         />
         {largeTitle && (
           <>
-            <LargeTitle>{largeTitle}</LargeTitle>
+            <LargeTitle data-testid={titleTestId}>{largeTitle}</LargeTitle>
             <div ref={sentinelRef} aria-hidden="true" className="-mt-px h-px" />
           </>
         )}

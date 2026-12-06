@@ -173,7 +173,8 @@
       "notes": "Notities",
       "updateFailed": "Bijwerken van delen mislukt",
       "savedfoods": "Snelkeuze-items"
-    }
+    },
+    "viewDay": "Dag bekijken"
   },
   "data": {
     "heading": "Gegevens",
@@ -344,5 +345,10 @@
     "legal": "Juridisch",
     "signOut": "Uitloggen",
     "tracking": "Bijhouden"
+  },
+  "linked": {
+    "notFound": "Dit gekoppelde account is niet meer beschikbaar.",
+    "nothingShared": "{{label}} deelt nog niets met je.",
+    "title": "Gekoppeld account"
   }
 }

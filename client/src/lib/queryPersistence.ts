@@ -12,6 +12,8 @@ const MAX_AGE = 24 * 60 * 60 * 1000;
 const PERSISTED_ROOTS = new Set([
   'dashboard',
   'day-entries',
+  'overview',
+  'entry',
   'weight',
   'note',
   'plan',

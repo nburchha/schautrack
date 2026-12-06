@@ -173,7 +173,8 @@
       "notes": "Notes",
       "updateFailed": "Échec de la mise à jour du partage",
       "savedfoods": "Éléments d’ajout rapide"
-    }
+    },
+    "viewDay": "Voir le jour"
   },
   "data": {
     "heading": "Données",
@@ -344,5 +345,10 @@
     "legal": "Mentions légales",
     "signOut": "Se déconnecter",
     "tracking": "Suivi"
+  },
+  "linked": {
+    "notFound": "Ce compte lié n'est plus disponible.",
+    "nothingShared": "{{label}} ne partage encore rien avec vous.",
+    "title": "Compte lié"
   }
 }

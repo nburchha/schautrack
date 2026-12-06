@@ -173,7 +173,8 @@
       "notes": "Notizen",
       "updateFailed": "Freigabe konnte nicht aktualisiert werden",
       "savedfoods": "Schnellauswahl"
-    }
+    },
+    "viewDay": "Tag ansehen"
   },
   "data": {
     "heading": "Daten",
@@ -344,5 +345,10 @@
     "legal": "Rechtliches",
     "signOut": "Abmelden",
     "tracking": "Erfassung"
+  },
+  "linked": {
+    "notFound": "Dieses verknüpfte Konto ist nicht mehr verfügbar.",
+    "nothingShared": "{{label}} teilt noch nichts mit dir.",
+    "title": "Verknüpftes Konto"
   }
 }
