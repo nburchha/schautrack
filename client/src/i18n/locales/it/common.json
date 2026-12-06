@@ -8,8 +8,10 @@
     "toggleMenu": "Attiva/disattiva il menu"
   },
   "nav": {
+    "addFood": "Aggiungi cibo",
     "admin": "Amministrazione",
     "dashboard": "Dashboard",
+    "primary": "Navigazione principale",
     "today": "Oggi",
     "plan": "Piano",
     "settings": "Impostazioni",
@@ -17,7 +19,8 @@
     "logout": "Esci",
     "login": "Accedi",
     "register": "Registrati",
-    "account": "Account"
+    "account": "Account",
+    "trends": "Andamento"
   },
   "footer": {
     "tagline": "Un giorno alla volta",
@@ -133,5 +136,14 @@
         "title": "Un giorno alla volta"
       }
     }
+  },
+  "actions": {
+    "back": "Indietro",
+    "cancel": "Annulla",
+    "chooseAction": "Scegli un'azione",
+    "close": "Chiudi"
+  },
+  "search": {
+    "clear": "Cancella ricerca"
   }
 }

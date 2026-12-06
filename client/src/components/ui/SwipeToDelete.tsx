@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { motion, type PanInfo } from 'motion/react';
+import { Trash2 } from 'lucide-react';
 import { useCoarsePointer } from '@/hooks/useCoarsePointer';
 import { haptic } from '@/lib/haptics';
 
@@ -59,11 +60,9 @@ export function SwipeToDelete({ enabled, onDelete, label, children }: {
       <div
         aria-hidden="true"
         data-testid="swipe-delete-strip"
-        className="absolute inset-y-0 right-0 flex w-full items-center justify-end bg-destructive/80 pr-5 text-destructive-foreground"
+        className="absolute inset-y-0 right-0 flex w-full items-center justify-end gap-1.5 bg-red pr-5 text-body font-semibold text-on-red"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" />
-        </svg>
+        <Trash2 className="size-5" strokeWidth={2.25} />
         <span className="sr-only">{label}</span>
       </div>
       <motion.div
@@ -73,7 +72,7 @@ export function SwipeToDelete({ enabled, onDelete, label, children }: {
         dragElastic={{ left: 0.5, right: 0 }}
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
-        className="relative bg-background"
+        className="relative bg-cell"
         data-testid="swipe-delete-content"
       >
         {children}

@@ -8,8 +8,10 @@
     "toggleMenu": "Przełącz menu"
   },
   "nav": {
+    "addFood": "Dodaj posiłek",
     "admin": "Administrator",
     "dashboard": "Panel",
+    "primary": "Nawigacja główna",
     "today": "Dzisiaj",
     "plan": "Plan",
     "settings": "Ustawienia",
@@ -17,7 +19,8 @@
     "logout": "Wyloguj",
     "login": "Zaloguj",
     "register": "Zarejestruj",
-    "account": "Konto"
+    "account": "Konto",
+    "trends": "Trendy"
   },
   "footer": {
     "tagline": "Dzień po dniu",
@@ -133,5 +136,14 @@
         "title": "Dzień po dniu"
       }
     }
+  },
+  "actions": {
+    "back": "Wstecz",
+    "cancel": "Anuluj",
+    "chooseAction": "Wybierz działanie",
+    "close": "Zamknij"
+  },
+  "search": {
+    "clear": "Wyczyść wyszukiwanie"
   }
 }

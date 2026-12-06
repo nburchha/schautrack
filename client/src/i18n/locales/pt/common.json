@@ -8,8 +8,10 @@
     "toggleMenu": "Alternar menu"
   },
   "nav": {
+    "addFood": "Adicionar alimento",
     "admin": "Admin",
     "dashboard": "Painel",
+    "primary": "Navegação principal",
     "today": "Hoje",
     "plan": "Plano",
     "settings": "Definições",
@@ -17,7 +19,8 @@
     "logout": "Terminar sessão",
     "login": "Iniciar sessão",
     "register": "Registar",
-    "account": "Conta"
+    "account": "Conta",
+    "trends": "Tendências"
   },
   "footer": {
     "tagline": "Um dia de cada vez",
@@ -133,5 +136,14 @@
         "title": "Um dia de cada vez"
       }
     }
+  },
+  "actions": {
+    "back": "Voltar",
+    "cancel": "Cancelar",
+    "chooseAction": "Escolher uma ação",
+    "close": "Fechar"
+  },
+  "search": {
+    "clear": "Limpar pesquisa"
   }
 }

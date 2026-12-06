@@ -12,11 +12,11 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       ref={ref}
       role="alert"
       className={cn(
-        'relative w-full rounded-md border px-4 py-3 text-sm',
+        'relative w-full rounded-[14px] px-4 py-3 text-subheadline',
         {
-          'border-success/30 bg-success/10 text-green-400': type === 'success',
-          'border-destructive/30 bg-destructive/10 text-red-400': type === 'error',
-          'border-warning/30 bg-warning/10 text-yellow-400': type === 'warning',
+          'bg-tint-soft text-tint': type === 'success',
+          'bg-red/15 text-red': type === 'error',
+          'bg-orange/15 text-label': type === 'warning',
         },
         className
       )}

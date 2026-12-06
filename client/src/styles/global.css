@@ -1,85 +1,250 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/* ==========================================================================
+   Design tokens — iOS semantic colors, light and dark.
 
-@theme {
-  --font-sans: 'Noto Sans', system-ui, -apple-system, sans-serif;
-  --font-display: 'Space Grotesk', 'Noto Sans', system-ui, sans-serif;
+   The raw values live here, once per scheme, as plain custom properties.
+   `@theme inline` below maps them onto Tailwind's color/radius scales so a
+   component says `bg-cell text-label-2`, never a hex. There is no `.dark`
+   class: the scheme follows the OS (`prefers-color-scheme`) and nothing else.
+   styles/tokens.test.ts parses this file and fails if the two schemes ever
+   define different token sets, or if a text/background pair drops below its
+   contrast floor. styles/noHardcodedColors.test.ts keeps hex out of the TSX.
+   ========================================================================== */
 
-  --color-background: #05080f;
-  --color-foreground: #e5e7eb;
+:root {
+  color-scheme: light dark;
 
-  --color-card: #0e142a;
-  --color-card-foreground: #e5e7eb;
+  /* Surfaces */
+  --bg-grouped: #f2f2f7;
+  --bg-cell: #ffffff;
+  --bg-cell-2: #f2f2f7;
+  --bg-elevated: #f2f2f7;
+  --bg-elevated-cell: #ffffff;
 
-  --color-primary: #6d8cff;
-  --color-primary-foreground: #ffffff;
+  /* Text. label-2 is Apple's secondary label made a touch darker (.6 → .76
+     alpha): at .6 it composites to ~3.4:1 on a white cell, under the 4.5:1 floor
+     the token test enforces for body-size secondary text. */
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.76);
+  --label-3: rgba(60, 60, 67, 0.3);
+  --label-4: rgba(60, 60, 67, 0.18);
 
-  --color-secondary: #a855f7;
-  --color-secondary-foreground: #ffffff;
+  /* Lines and fills */
+  --separator: rgba(60, 60, 67, 0.29);
+  --separator-opaque: #c6c6c8;
+  --fill: rgba(120, 120, 128, 0.2);
+  --fill-2: rgba(120, 120, 128, 0.16);
+  --fill-3: rgba(118, 118, 128, 0.12);
+  --fill-4: rgba(116, 116, 128, 0.08);
 
-  --color-muted: #1e293b;
-  --color-muted-foreground: #c4cad4;
+  /* Forest tint */
+  --tint: #25643d;
+  --on-tint: #ffffff;
+  --tint-soft: color-mix(in srgb, var(--tint) 15%, transparent);
 
-  --color-accent: #6d8cff;
-  --color-accent-foreground: #ffffff;
+  /* Macro colors are for graphics only (rings, dots, bars, letter glyphs).
+     Never body text on a cell: the yellow is ~1.9:1 on white. */
+  --protein: #5856d6;
+  --carbs: #ff9500;
+  --fat: #e5b000;
+  --fiber: #30b0c7;
+  --sugar: #af52de;
 
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #ffffff;
+  /* Status */
+  --red: #ff3b30;
+  --on-red: #ffffff;
+  --green: #34c759;
+  --orange: #ff9500;
+  --gray: #8e8e93;
 
-  --color-success: #16a34a;
-  --color-success-foreground: #ffffff;
+  /* Materials. Glass is for chrome only (tab bar, nav bar, HUD); see the perf
+     budget in docs. The opaque variant is what it falls back to. */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --opaque: #f9f9f9;
+  --scrim: rgba(0, 0, 0, 0.4);
 
-  --color-warning: #eab308;
-  --color-warning-foreground: #ffffff;
+  --kb-inset: 0px;
+}
 
-  --color-border: #222c42;
-  --color-input: rgba(255, 255, 255, 0.08);
-  --color-ring: #6d8cff;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-grouped: #000000;
+    --bg-cell: #1c1c1e;
+    --bg-cell-2: #2c2c2e;
+    --bg-elevated: #1c1c1e;
+    --bg-elevated-cell: #2c2c2e;
 
-  --color-surface: rgba(255, 255, 255, 0.03);
-  --color-surface-hover: rgba(255, 255, 255, 0.06);
-  --color-divider: rgba(255, 255, 255, 0.05);
+    --label: #ffffff;
+    --label-2: rgba(235, 235, 245, 0.6);
+    --label-3: rgba(235, 235, 245, 0.3);
+    --label-4: rgba(235, 235, 245, 0.16);
 
-  /* Macro colors */
-  --color-macro-kcal: #6d8cff;
-  --color-macro-protein: #22d3ee;
-  --color-macro-carbs: #a78bfa;
-  --color-macro-fat: #fb923c;
-  --color-macro-fiber: #4ade80;
-  --color-macro-sugar: #f472b6;
+    --separator: rgba(84, 84, 88, 0.65);
+    --separator-opaque: #38383a;
+    --fill: rgba(120, 120, 128, 0.36);
+    --fill-2: rgba(120, 120, 128, 0.32);
+    --fill-3: rgba(118, 118, 128, 0.24);
+    --fill-4: rgba(118, 118, 128, 0.18);
 
+    --tint: #5fc184;
+    --on-tint: #002110;
+    --tint-soft: color-mix(in srgb, var(--tint) 15%, transparent);
+
+    --protein: #7d7aff;
+    --carbs: #ff9f0a;
+    --fat: #ffd60a;
+    --fiber: #40c8e0;
+    --sugar: #bf5af2;
+
+    --red: #ff453a;
+    --on-red: #ffffff;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --gray: #8e8e93;
+
+    --glass-bg: rgba(30, 30, 32, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    --opaque: #1c1c1e;
+    --scrim: rgba(0, 0, 0, 0.6);
+
+    --kb-inset: 0px;
+  }
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* The tokens, as Tailwind colors: bg-cell, text-label-2, border-separator… */
+  --color-grouped: var(--bg-grouped);
+  --color-cell: var(--bg-cell);
+  --color-cell-2: var(--bg-cell-2);
+  --color-elevated: var(--bg-elevated);
+  --color-elevated-cell: var(--bg-elevated-cell);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-label-4: var(--label-4);
+  --color-separator: var(--separator);
+  --color-separator-opaque: var(--separator-opaque);
+  --color-fill: var(--fill);
+  --color-fill-2: var(--fill-2);
+  --color-fill-3: var(--fill-3);
+  --color-fill-4: var(--fill-4);
+  --color-tint: var(--tint);
+  --color-on-tint: var(--on-tint);
+  --color-tint-soft: var(--tint-soft);
+  --color-protein: var(--protein);
+  --color-carbs: var(--carbs);
+  --color-fat: var(--fat);
+  --color-fiber: var(--fiber);
+  --color-sugar: var(--sugar);
+  --color-red: var(--red);
+  --color-on-red: var(--on-red);
+  --color-green: var(--green);
+  --color-orange: var(--orange);
+  --color-gray: var(--gray);
+  --color-opaque: var(--opaque);
+  --color-scrim: var(--scrim);
+
+  /* Semantic aliases the pre-rework pages still use. Same tokens, old names, so
+     a page that has not been rebuilt yet follows the theme instead of keeping a
+     palette of its own. They disappear with the pages that use them. */
+  --color-background: var(--bg-grouped);
+  --color-foreground: var(--label);
+  --color-card: var(--bg-cell);
+  --color-card-foreground: var(--label);
+  --color-primary: var(--tint);
+  --color-primary-foreground: var(--on-tint);
+  --color-secondary: var(--tint);
+  --color-accent: var(--tint);
+  --color-muted: var(--fill-3);
+  --color-muted-foreground: var(--label-2);
+  --color-destructive: var(--red);
+  --color-destructive-foreground: var(--on-red);
+  --color-success: var(--green);
+  --color-warning: var(--orange);
+  --color-border: var(--separator-opaque);
+  --color-input: var(--fill-3);
+  --color-ring: var(--tint);
+  --color-surface: var(--bg-cell);
+  --color-surface-hover: var(--fill-3);
+  --color-divider: var(--separator);
+  --color-macro-kcal: var(--tint);
+  --color-macro-protein: var(--protein);
+  --color-macro-carbs: var(--carbs);
+  --color-macro-fat: var(--fat);
+  --color-macro-fiber: var(--fiber);
+  --color-macro-sugar: var(--sugar);
+
+  /* Elevation (shadows are not colors, but they carry an rgba, so they live here). */
+  --shadow-float: 0 6px 20px rgba(0, 0, 0, 0.25);
+  --shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.25);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.3);
+  --shadow-thumb: 0 2px 4px rgba(0, 0, 0, 0.25);
+
+  /* Shape: cell/card 26, sheet 34, icon square 8, lg form sheet 16. */
+  --radius-cell: 26px;
+  --radius-sheet: 34px;
+  --radius-icon: 8px;
+  --radius-form: 16px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
 }
 
+/* Spacing is fixed px (not rem) so Dynamic Type enlarges text without
+   inflating the layout around it. */
+@theme {
+  --spacing: 4px;
+}
+
+/* ---- Text styles (HIG sizes in pt, expressed in rem at the 17pt root) ---- */
+@utility text-large-title { font-size: 2rem; line-height: 2.4118rem; font-weight: 700; letter-spacing: 0.012em; }
+@utility text-title1 { font-size: 1.6471rem; line-height: 2rem; font-weight: 700; letter-spacing: 0.013em; }
+@utility text-title2 { font-size: 1.2941rem; line-height: 1.6471rem; font-weight: 700; letter-spacing: -0.012em; }
+@utility text-title3 { font-size: 1.1765rem; line-height: 1.4706rem; font-weight: 600; letter-spacing: -0.022em; }
+@utility text-headline { font-size: 1rem; line-height: 1.2941rem; font-weight: 600; letter-spacing: -0.025em; }
+@utility text-body { font-size: 1rem; line-height: 1.2941rem; font-weight: 400; letter-spacing: -0.025em; }
+@utility text-callout { font-size: 0.9412rem; line-height: 1.2353rem; font-weight: 400; letter-spacing: -0.02em; }
+@utility text-subheadline { font-size: 0.8824rem; line-height: 1.1765rem; font-weight: 400; letter-spacing: -0.015em; }
+@utility text-footnote { font-size: 0.7647rem; line-height: 1.0588rem; font-weight: 400; letter-spacing: -0.006em; }
+@utility text-caption1 { font-size: 0.7059rem; line-height: 0.9412rem; font-weight: 400; }
+@utility text-caption2 { font-size: 0.6471rem; line-height: 0.7647rem; font-weight: 400; letter-spacing: 0.006em; }
+
 @layer base {
   html {
     height: 100%;
-    scroll-behavior: smooth;
-    color-scheme: dark;
     overflow-x: hidden;
+    /* 17pt, the iOS body size. Safari swaps in the user's Dynamic Type size below. */
+    font-size: 106.25%;
+  }
+
+  /* Dynamic Type: -apple-system-body follows the system text size setting. */
+  @supports (font: -apple-system-body) {
+    html {
+      font: -apple-system-body;
+    }
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-size: 15px;
-    line-height: 1.5;
-    /* Kept clearly darker than .surface: the cards should read as raised out
-       of the page, not float on a background of the same weight. */
-    background-image:
-      radial-gradient(circle at 85% 0%, rgba(168, 85, 247, 0.07), transparent 45%),
-      radial-gradient(circle at 10% 80%, rgba(14, 165, 233, 0.05), transparent 45%),
-      linear-gradient(160deg, #05080f 0%, #070c18 55%, #05070f 100%);
-    background-attachment: fixed;
+    background: var(--bg-grouped);
+    color: var(--label);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.2941;
+    letter-spacing: -0.025em;
+    font-variant-numeric: normal;
+    -webkit-font-smoothing: antialiased;
     min-height: 100%;
   }
 
   ::selection {
-    background: rgba(14, 165, 233, 0.3);
-    color: var(--color-foreground);
+    background: var(--tint-soft);
   }
 
   #root {
@@ -90,42 +255,32 @@
   }
 
   a {
-    @apply text-primary no-underline transition-colors;
-  }
-
-  a:hover {
-    color: #8da8ff;
+    color: var(--tint);
+    text-decoration: none;
   }
 
   input, select, textarea, button {
     font-family: inherit;
     font-size: inherit;
+    letter-spacing: inherit;
   }
 
-  /* Autofill fix for dark theme */
+  button {
+    cursor: pointer;
+  }
+
+  /* Autofill must not paint a yellow/blue box over a cell. */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
   input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px var(--color-background) inset !important;
-    -webkit-text-fill-color: var(--color-foreground) !important;
-    box-shadow: 0 0 0 1000px var(--color-background) inset !important;
-    caret-color: var(--color-foreground);
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-cell) inset !important;
+    -webkit-text-fill-color: var(--label) !important;
+    box-shadow: 0 0 0 1000px var(--bg-cell) inset !important;
+    caret-color: var(--label);
     transition: background-color 5000s ease-in-out 0s;
   }
 
-  /* Style date and time inputs for dark theme */
-  input[type="date"],
-  input[type="time"] {
-    color-scheme: dark;
-  }
-  input[type="date"]::-webkit-calendar-picker-indicator,
-  input[type="time"]::-webkit-calendar-picker-indicator {
-    filter: invert(0.7);
-    cursor: pointer;
-  }
-
-  /* Hide number input spinners */
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -135,76 +290,144 @@
     -moz-appearance: textfield;
   }
 
-  /* Better checkboxes */
+  /* Generic checkbox (the Radix one covers the styled rows). */
   input[type="checkbox"] {
     appearance: none;
     -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
-    border: 1.5px solid var(--color-border);
-    border-radius: 4px;
-    background: var(--color-muted);
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--label-3);
+    border-radius: 50%;
+    background: transparent;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
     position: relative;
     flex-shrink: 0;
   }
-
   input[type="checkbox"]:checked {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
+    background: var(--tint);
+    border-color: var(--tint);
   }
-
   input[type="checkbox"]:checked::after {
     content: '';
     position: absolute;
-    left: 4.5px;
-    top: 1.5px;
+    left: 7px;
+    top: 3px;
     width: 5px;
-    height: 9px;
-    border: solid white;
+    height: 10px;
+    border: solid var(--on-tint);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
 
-  input[type="checkbox"]:focus-visible {
-    outline: 2px solid var(--color-ring);
+  :focus-visible {
+    outline: 2px solid var(--tint);
     outline-offset: 2px;
   }
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: var(--color-background); }
-  ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: #1e2a3e; }
-  * { scrollbar-width: thin; scrollbar-color: var(--color-border) var(--color-background); }
-}
-
-@layer components {
-  /* Surface: the app's card language (design direction "C").
-     Gradient fill + hairline edge + 1px inner top highlight.
-
-     The page sits well below the card tone, so the cards can carry a real
-     drop shadow as well as the hairline. The hairline is drawn as a 0-blur
-     spread shadow instead of a border so it costs no layout box. */
-  .surface {
-    background: linear-gradient(145deg, #141c36, #0e142a);
-    border-radius: 22px;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.10),
-      inset 0 1px 0 rgba(255, 255, 255, 0.09),
-      0 2px 12px rgba(0, 0, 0, 0.45);
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--label-3) transparent;
   }
 }
 
-@keyframes sheet-up {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+@layer components {
+  /* Materials ------------------------------------------------------------ */
+
+  /* Chrome glass: tab bar, nav bar, HUD, basket bar. At most four of these are
+     ever on screen, never on rows, cards or sheet panels, and the blur values
+     are never animated (docs/ios-design.md, perf budget). */
+  .material-chrome {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 0.5px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .material-opaque {
+    background: var(--opaque);
+    border: 0.5px solid var(--separator);
+    box-shadow: var(--glass-shadow);
+  }
+
+  /* Opaque fallbacks. Safari has no prefers-reduced-transparency, hence the
+     data attribute (Settings › Display, and the frame probe in lib/transparency). */
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .material-chrome {
+      background: var(--opaque);
+      border-color: var(--separator);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .material-chrome {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--opaque);
+      border-color: var(--separator);
+    }
+  }
+  html[data-transparency="reduced"] .material-chrome {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--opaque);
+    border-color: var(--separator);
+  }
+  @media (prefers-contrast: more) {
+    .material-chrome,
+    .material-opaque {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--opaque);
+      border: 1px solid var(--label-2);
+    }
+  }
+
+  /* Lists ---------------------------------------------------------------- */
+
+  /* Hairline between two siblings of a grouped list: 0.5px, inset from the
+     leading edge (60px after an icon square via --sep-inset). */
+  .list-divided > * {
+    position: relative;
+  }
+  .list-divided > * + *::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--sep-inset, 16px);
+    right: 0;
+    height: 0.5px;
+    background: var(--separator);
+    pointer-events: none;
+  }
+
+  /* Pressed state for a row: highlight in instantly, ease out. */
+  .row-press {
+    transition: background-color 250ms ease-out;
+  }
+  .row-press:active {
+    background-color: var(--fill-3);
+    transition: none;
+  }
+
+  /* Pressed state for plain/tinted/glass buttons. */
+  .press-fade {
+    transition: opacity 250ms ease-out;
+  }
+  .press-fade:active {
+    opacity: 0.55;
+    transition: none;
+  }
+  .press-dim {
+    transition: filter 250ms ease-out;
+  }
+  .press-dim:active {
+    filter: brightness(0.9);
+    transition: none;
+  }
 }
 
-/* Respect the OS "reduce motion" preference: neutralize persistent animations
-   and smooth scrolling for users with vestibular disorders. Kept unlayered with !important so it overrides
-   Tailwind's utility-layer animate-* classes. */
+/* Respect the OS "reduce motion" preference: neutralize persistent animations. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -220,8 +443,7 @@
 }
 
 /* ---- Native-app feel -------------------------------------------------------
-   Kept unlayered (like the reduced-motion block) so these win over Tailwind's
-   utility layer, e.g. the `text-sm` on inputs. */
+   Kept unlayered so these win over Tailwind's utility layer. */
 
 html {
   /* Stop iOS from re-inflating text after a rotation. */
@@ -251,7 +473,7 @@ nav, button, [role='button'], [role='tab'] {
   textarea,
   select,
   [role='combobox'] {
-    font-size: 16px;
+    font-size: max(16px, 1rem);
   }
 }
 
@@ -264,12 +486,18 @@ nav, button, [role='button'], [role='tab'] {
   }
 }
 
-/* Route changes: the page fades in. Opacity only on purpose — a transform (even
-   translateY(0)) on the wrapper would become the containing block for the
-   position:fixed FAB and sheets inside it. */
-.page-enter {
-  animation: page-in 180ms ease-out;
+/* The splash shown before React mounts (index.html) and the loading screen use it. */
+.boot-splash {
+  flex: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-grouped);
 }
-@keyframes page-in {
-  from { opacity: 0; }
+.boot-splash img {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
 }

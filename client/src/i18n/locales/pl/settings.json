@@ -344,5 +344,11 @@
     "heading": "Śledź tkankę tłuszczową",
     "description": "Zapisuj procent tkanki tłuszczowej przy każdym ważeniu. Daje masę beztłuszczową/tłuszczową i dokładniejszy budżet kaloryczny.",
     "toggleFailed": "Nie udało się zaktualizować ustawienia"
+  },
+  "root": {
+    "accountSecurity": "Konto i bezpieczeństwo",
+    "legal": "Informacje prawne",
+    "signOut": "Wyloguj",
+    "tracking": "Śledzenie"
   }
 }

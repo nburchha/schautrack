@@ -8,8 +8,10 @@
     "toggleMenu": "Menu openen/sluiten"
   },
   "nav": {
+    "addFood": "Eten toevoegen",
     "admin": "Beheer",
     "dashboard": "Dashboard",
+    "primary": "Hoofdnavigatie",
     "today": "Vandaag",
     "plan": "Plan",
     "settings": "Instellingen",
@@ -17,7 +19,8 @@
     "logout": "Uitloggen",
     "login": "Inloggen",
     "register": "Registreren",
-    "account": "Account"
+    "account": "Account",
+    "trends": "Trends"
   },
   "footer": {
     "tagline": "Dag voor dag",
@@ -133,5 +136,14 @@
         "title": "Eén dag tegelijk"
       }
     }
+  },
+  "actions": {
+    "back": "Terug",
+    "cancel": "Annuleren",
+    "chooseAction": "Kies een actie",
+    "close": "Sluiten"
+  },
+  "search": {
+    "clear": "Zoekopdracht wissen"
   }
 }

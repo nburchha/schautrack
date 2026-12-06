@@ -1,13 +1,11 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
+// An inset grouped cell (radius 26). Kept for the pages that have not moved to
+// ListSection yet; new screens compose List primitives instead.
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn('surface p-4 sm:p-5 text-card-foreground', className)}
-      {...props}
-    />
+    <div ref={ref} className={cn('rounded-cell bg-cell p-4 text-label sm:p-5', className)} {...props} />
   )
 );
 Card.displayName = 'Card';
@@ -21,15 +19,13 @@ CardHeader.displayName = 'CardHeader';
 
 const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn('text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground leading-none', className)} {...props} />
+    <h3 ref={ref} className={cn('text-footnote uppercase leading-none tracking-wide text-label-2', className)} {...props} />
   )
 );
 CardTitle.displayName = 'CardTitle';
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('', className)} {...props} />
-  )
+  ({ className, ...props }, ref) => <div ref={ref} className={cn('', className)} {...props} />
 );
 CardContent.displayName = 'CardContent';
 

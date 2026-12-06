@@ -294,6 +294,12 @@
     "title": "Report an Issue",
     "yourVersion": "Your version: "
   },
+  "root": {
+    "accountSecurity": "Account & security",
+    "legal": "Legal",
+    "signOut": "Sign out",
+    "tracking": "Tracking"
+  },
   "savedFoods": {
     "description": "Quick-add chips on the dashboard. {{count}} saved.",
     "description_one": "Quick-add chips on the dashboard. {{count}} saved.",

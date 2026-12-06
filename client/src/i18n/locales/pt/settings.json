@@ -338,5 +338,11 @@
     "heading": "Registar gordura corporal",
     "description": "Registe uma percentagem de gordura corporal em cada pesagem. Fornece massa magra/gorda e um orçamento calórico mais preciso.",
     "toggleFailed": "Falha ao atualizar a definição"
+  },
+  "root": {
+    "accountSecurity": "Conta e segurança",
+    "legal": "Legal",
+    "signOut": "Sair",
+    "tracking": "Acompanhamento"
   }
 }

@@ -8,8 +8,10 @@
     "toggleMenu": "Basculer le menu"
   },
   "nav": {
+    "addFood": "Ajouter un aliment",
     "admin": "Admin",
     "dashboard": "Tableau de bord",
+    "primary": "Navigation principale",
     "today": "Aujourd'hui",
     "plan": "Plan",
     "settings": "Paramètres",
@@ -17,7 +19,8 @@
     "logout": "Déconnexion",
     "login": "Connexion",
     "register": "Inscription",
-    "account": "Compte"
+    "account": "Compte",
+    "trends": "Tendances"
   },
   "footer": {
     "tagline": "Un jour à la fois",
@@ -133,5 +136,14 @@
         "title": "Un jour à la fois"
       }
     }
+  },
+  "actions": {
+    "back": "Retour",
+    "cancel": "Annuler",
+    "chooseAction": "Choisir une action",
+    "close": "Fermer"
+  },
+  "search": {
+    "clear": "Effacer la recherche"
   }
 }

@@ -1,54 +1,82 @@
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'default' | 'ghost' | 'destructive' | 'outline';
-  size?: 'default' | 'sm' | 'lg' | 'icon';
+/**
+ * iOS button styles. A capsule in one of six treatments:
+ *  filled              the one primary action of a screen
+ *  tinted              a quieter primary (tint wash, tint label)
+ *  gray                a neutral secondary
+ *  plain               text only, for links and cancel
+ *  destructive         filled red
+ *  destructiveTinted   red wash, red label
+ * Pressed states are opacity (.55) or brightness (.9), never a scale.
+ */
+const buttonVariants = cva(
+  [
+    'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold',
+    'disabled:pointer-events-none disabled:opacity-40',
+  ],
+  {
+    variants: {
+      variant: {
+        filled: 'bg-tint text-on-tint press-dim',
+        tinted: 'bg-tint-soft text-tint press-fade',
+        gray: 'bg-fill-3 text-tint press-fade',
+        plain: 'bg-transparent text-tint press-fade',
+        destructive: 'bg-red text-on-red press-dim',
+        destructiveTinted: 'bg-fill-3 text-red press-fade',
+      },
+      size: {
+        sm: 'h-8 px-3.5 text-subheadline',
+        md: 'h-11 px-5 text-body',
+        lg: 'h-[50px] px-6 text-headline',
+        icon: 'size-11 p-0 text-body',
+      },
+    },
+    defaultVariants: { variant: 'filled', size: 'md' },
+  },
+);
+
+// Names the pre-rework pages still pass; they map onto the iOS treatments and
+// go away with the last page that uses them.
+const LEGACY_VARIANT = { default: 'filled', outline: 'tinted', ghost: 'plain' } as const;
+const LEGACY_SIZE = { default: 'md' } as const;
+
+type NewVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
+type NewSize = NonNullable<VariantProps<typeof buttonVariants>['size']>;
+
+interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'color'> {
+  variant?: NewVariant | keyof typeof LEGACY_VARIANT;
+  size?: NewSize | keyof typeof LEGACY_SIZE;
   asChild?: boolean;
   loading?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'default', size = 'default', asChild = false, loading, children, disabled, ...props }, ref) => {
+  ({ className, variant = 'filled', size = 'md', asChild = false, loading, children, disabled, type, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
+    const v = (variant in LEGACY_VARIANT ? LEGACY_VARIANT[variant as keyof typeof LEGACY_VARIANT] : variant) as NewVariant;
+    const s = (size in LEGACY_SIZE ? LEGACY_SIZE[size as keyof typeof LEGACY_SIZE] : size) as NewSize;
     return (
       <Comp
-        className={cn(
-          'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-bold text-sm cursor-pointer',
-          'transition-[filter,transform] duration-100 ease-out',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9] focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-          'disabled:pointer-events-none disabled:opacity-40 disabled:saturate-0',
-          {
-            // Primary: cyan bordered — use for the main/confirm action
-            'border border-[#0ea5e9]/60 text-[#0ea5e9] bg-[#0ea5e9]/[0.07] hover:bg-[#0ea5e9]/[0.13] hover:border-[#0ea5e9]/90 active:scale-[0.97]': variant === 'default',
-            // Ghost: no border, muted — use for cancel/dismiss actions only
-            'bg-transparent text-foreground/70 hover:bg-white/[0.06] hover:text-foreground active:scale-[0.97]': variant === 'ghost',
-            // Destructive: red bordered — use for irreversible/dangerous actions
-            'border border-destructive/60 text-destructive bg-destructive/[0.07] hover:bg-destructive/[0.13] hover:border-destructive/90 active:scale-[0.97]': variant === 'destructive',
-            // Outline: purple bordered — use for secondary actions
-            'border border-[#a855f7]/60 text-[#a855f7] bg-[#a855f7]/[0.07] hover:bg-[#a855f7]/[0.13] hover:border-[#a855f7]/90 active:scale-[0.97]': variant === 'outline',
-          },
-          {
-            'h-9 px-4': size === 'default',
-            'h-8 px-3 text-xs': size === 'sm',
-            'h-11 px-6': size === 'lg',
-            'h-9 w-9 p-0': size === 'icon',
-          },
-          className
-        )}
+        className={cn(buttonVariants({ variant: v, size: s }), className)}
         ref={ref}
+        // A <button> inside a form defaults to submit; say so only when asked.
+        type={asChild ? undefined : (type ?? 'button')}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
         {...props}
       >
         {loading ? (
-          <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
         ) : children}
       </Comp>
     );
-  }
+  },
 );
 Button.displayName = 'Button';
 
-export { Button };
+export { Button, buttonVariants };
 export default Button;

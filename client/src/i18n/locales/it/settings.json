@@ -338,5 +338,11 @@
     "heading": "Monitora il grasso corporeo",
     "description": "Registra una percentuale di grasso corporeo a ogni pesata. Fornisce massa magra/grassa e un budget calorico più preciso.",
     "toggleFailed": "Aggiornamento dell’impostazione non riuscito"
+  },
+  "root": {
+    "accountSecurity": "Account e sicurezza",
+    "legal": "Note legali",
+    "signOut": "Esci",
+    "tracking": "Monitoraggio"
   }
 }

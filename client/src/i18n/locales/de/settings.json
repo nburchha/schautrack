@@ -338,5 +338,11 @@
     "heading": "Körperfett tracken",
     "description": "Erfasse bei jedem Wiegen den Körperfettanteil. Liefert Mager-/Fettmasse und ein genaueres Kalorienbudget.",
     "toggleFailed": "Einstellung konnte nicht aktualisiert werden"
+  },
+  "root": {
+    "accountSecurity": "Konto & Sicherheit",
+    "legal": "Rechtliches",
+    "signOut": "Abmelden",
+    "tracking": "Erfassung"
   }
 }

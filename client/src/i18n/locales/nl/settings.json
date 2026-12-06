@@ -338,5 +338,11 @@
     "heading": "Vetpercentage bijhouden",
     "description": "Registreer bij elke weging een vetpercentage. Levert vetvrije/vetmassa en een nauwkeuriger caloriebudget.",
     "toggleFailed": "Bijwerken van instelling mislukt"
+  },
+  "root": {
+    "accountSecurity": "Account en beveiliging",
+    "legal": "Juridisch",
+    "signOut": "Uitloggen",
+    "tracking": "Bijhouden"
   }
 }

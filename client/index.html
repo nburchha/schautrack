@@ -3,11 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#070d1a" />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     <title>Schautrack</title>
     <style>
-      /* First paint before the JS bundle runs: same background as the app, logo centred. */
-      html,body{margin:0;background:#070d1a}
+      /* First paint before the JS bundle runs: same background as the app (the
+         grouped background of the active scheme), logo centred. */
+      html,body{margin:0;background:#f2f2f7}
+      @media (prefers-color-scheme: dark){html,body{background:#000}}
       .boot-splash{flex:1;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center}
       .boot-splash img{width:96px;height:96px;border-radius:22px}
     </style>
@@ -42,12 +46,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <!-- Home-screen / standalone behaviour. black-translucent lets the page run
-         under the iOS status bar; the layout pads for it with env(safe-area-inset-top). -->
+    <!-- Home-screen / standalone behaviour. "default" keeps the status bar legible in
+         both schemes; the layout pads for it with env(safe-area-inset-top). -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Schautrack" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
