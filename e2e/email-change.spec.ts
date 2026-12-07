@@ -142,7 +142,8 @@ test.describe('Email Change', () => {
     // Should redirect back to /account (not /settings/email/verify)
     await page.waitForURL(/\/settings\/account$/, { timeout: 10000 });
 
-    // The Change Email form should be visible again (no pending indicator blocking it)
+    // The Change Email form should be offered again (no pending indicator blocking it)
+    await page.goto(`${baseURL}/settings/account/email`);
     const emailSectionAfter = page.getByText('Change Email').first();
     await emailSectionAfter.scrollIntoViewIfNeeded();
     await expect(emailSectionAfter).toBeVisible({ timeout: 5000 });

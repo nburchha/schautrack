@@ -135,7 +135,7 @@ test.describe('Barcode Extended', () => {
     await expect(sheet.getByTestId('basket-summary')).toContainText('120');
 
     await sheet.getByTestId('basket-log').click();
-    await expect(page.getByText('Entry tracked')).toBeVisible();
+    await expect(page.getByText('Logged 1 entry')).toBeVisible();
 
     const row = page.getByTestId('entry-row').filter({ hasText: 'Test Cereal Bar (Zyx)' });
     await expect(row.getByTestId('entry-component-count')).toContainText('1 component');

@@ -44,7 +44,12 @@ test.describe('Timezone Handling', () => {
     await expect(page.getByTestId(`timezone-${newTz}`)).toHaveAttribute('aria-checked', 'true', { timeout: 10000 });
 
     // Restore
-    await page.getByTestId(`timezone-${originalTz}`).click();
+    if (originalTz) {
+      await page.getByTestId(`timezone-${originalTz}`).click();
+    } else {
+      // A fresh account has no stored zone (the client only reports one on some paths): nothing to tap back to.
+      psql(`UPDATE users SET timezone = NULL WHERE id = ${user.id}`);
+    }
     await expect.poll(() => psql(`SELECT timezone FROM users WHERE id = ${user.id}`), { timeout: 10000 }).toBe(originalTz);
     await ctx.close();
   });
