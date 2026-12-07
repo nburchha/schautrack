@@ -16,7 +16,11 @@ export interface TextFieldProps extends React.InputHTMLAttributes<HTMLInputEleme
 export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
   ({ className, label, error, id, type, ...props }, ref) => {
     const autoId = React.useId();
-    const inputId = id ?? (label ? `tf-${autoId}` : undefined);
+    // Derived from the label ("Confirm Password" -> #confirm-password): the id
+    // is a contract with the e2e suite and with password-manager heuristics.
+    // A label that slugs to nothing (non-Latin) falls back to a generated id.
+    const slug = label?.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}_-]/gu, '');
+    const inputId = id ?? (label ? slug || `tf-${autoId}` : undefined);
     return (
       <div className="flex flex-col gap-1.5">
         {label && (

@@ -163,7 +163,7 @@ test.describe('Email Change', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, extraHTTPHeaders });
     const page = await ctx.newPage();
     await loginAndGo(page, '/settings/account/email');
-    await expect(page.getByText(user.email)).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('account-row-email')).toContainText(user.email, { timeout: 5000 });
 
     await ctx.close();
   });

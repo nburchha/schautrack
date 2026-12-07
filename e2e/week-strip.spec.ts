@@ -57,7 +57,10 @@ test.describe('Week strip and calendar', () => {
     await expect(page.getByTestId('today-title')).toHaveText('Today', { timeout: 15000 });
     await expect(entryRow(page, 'Yesterday snack')).toHaveCount(0);
 
-    await page.getByTestId(`week-day-${yesterday}`).click();
+    // The strip is Monday-first: on a Monday, yesterday sits in the previous week.
+    const yesterdayCell = page.getByTestId(`week-day-${yesterday}`);
+    if ((await yesterdayCell.count()) === 0) await page.getByTestId('week-prev').click();
+    await yesterdayCell.click();
     await expect(page.getByTestId('today-title')).toHaveText('Yesterday');
     await expect(entryRow(page, 'Yesterday snack')).toBeVisible({ timeout: 10000 });
     await ctx.close();
