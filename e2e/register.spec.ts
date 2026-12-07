@@ -39,9 +39,9 @@ test.describe('Registration', () => {
     // Blur the confirm field to trigger validation
     await page.getByLabel('Confirm Password').blur();
 
-    // The Input component adds border-destructive when error prop is set
+    // The field adds its red border when the error prop is set
     const confirmInput = page.locator('input[type="password"]').last();
-    await expect(confirmInput).toHaveClass(/border-destructive/);
+    await expect(confirmInput).toHaveClass(/border-red/);
 
     // Error message should also appear
     await expect(page.getByText('Passwords do not match.')).toBeVisible();

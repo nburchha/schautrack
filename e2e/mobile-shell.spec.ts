@@ -114,7 +114,7 @@ test.describe('Mobile shell (redesign)', () => {
     await ctx.close();
   });
 
-  test('managing quick foods opens on top of the add sheet', async ({ browser }) => {
+  test('Manage leaves the add sheet for the favorites page', async ({ browser }) => {
     psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Quick Oats'`);
     psql(`INSERT INTO saved_foods (user_id, name, amount) VALUES (${user.id}, 'Quick Oats', 180)`);
 
@@ -126,69 +126,40 @@ test.describe('Mobile shell (redesign)', () => {
     const sheet = page.getByRole('dialog', { name: 'Add food' });
     await expect(sheet).toBeVisible();
 
+    // Managing is not a modal over the sheet any more: the sheet goes down and
+    // the favorites list is pushed as a page.
     await sheet.getByRole('button', { name: 'Manage', exact: true }).click();
-    const manage = page.locator('[data-modal-layer="saved-foods"]');
-    await expect(manage).toBeVisible({ timeout: 10000 });
-
-    const layering = await page.evaluate(() => {
-      const modal = document.querySelector('[data-modal-layer="saved-foods"]') as HTMLElement;
-      const sheetPanel = document.querySelector('[role="dialog"][aria-label="Add food"]') as HTMLElement;
-      return {
-        modal: Number(getComputedStyle(modal).zIndex),
-        sheet: Number(getComputedStyle(sheetPanel.parentElement as HTMLElement).zIndex),
-      };
-    });
-    expect(layering.modal).toBeGreaterThan(layering.sheet);
-
-    // Escape closes the modal only, leaving the sheet where it was.
-    await page.keyboard.press('Escape');
-    await expect(manage).toBeHidden({ timeout: 5000 });
-    await expect(sheet).toBeVisible();
+    await expect(page).toHaveURL(/\/settings\/favorites$/, { timeout: 10000 });
+    await expect(page.getByTestId('favorites-page')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('favorite-item').filter({ hasText: 'Quick Oats' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add food' })).toHaveCount(0);
 
     psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Quick Oats'`);
     await ctx.close();
   });
 
-  test('a new quick food is created with its values in one step', async ({ browser }) => {
+  test('a new favorite is created with its values in one step', async ({ browser }) => {
     psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Rye Toast'`);
-    // The quick-add row (and with it Manage) is not rendered at all for a user
-    // with no saved foods, so seed one to get in. Without this the test only
-    // passed when a sibling test's food happened to exist at the same time.
-    psql(`INSERT INTO saved_foods (user_id, name, amount) VALUES (${user.id}, 'Seed Food', 100)
-          ON CONFLICT DO NOTHING`);
 
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: MOBILE_VIEWPORT });
     const page = await ctx.newPage();
     await login(page);
+    await page.goto(`${baseURL}/settings/favorites/new`);
 
-    await addFoodTrigger(page).click();
-    await page.getByRole('dialog', { name: 'Add food' }).getByRole('button', { name: 'Manage', exact: true }).click();
-    const manage = page.locator('[data-modal-layer="saved-foods"]');
-    await expect(manage).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('favorite-edit')).toBeVisible({ timeout: 10000 });
+    await page.getByTestId('favorite-field-name').fill('Rye Toast');
+    await page.getByTestId('favorite-field-amount').fill('160');
+    await page.getByTestId('favorite-field-protein_g').fill('6');
+    await page.getByTestId('favorite-create').click();
 
-    // The draft is a saved-food row: same frame, same pills, name focused. Its
-    // values are fillable through the very same pills as a saved row's.
-    await manage.getByRole('button', { name: /New/ }).click();
-    const draft = manage.getByTestId('saved-food-draft');
-    await page.keyboard.type('Rye Toast');
-
-    await draft.getByRole('button', { name: /^Calories/ }).click();
-    await page.keyboard.type('160');
-    await page.keyboard.press('Enter');
-    await draft.getByRole('button', { name: /^Protein/ }).click();
-    await page.keyboard.type('6');
-    await page.keyboard.press('Enter');
-
-    await draft.getByRole('button', { name: 'Add', exact: true }).click();
-
-    await expect(manage.getByText('Rye Toast')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('favorite-item').filter({ hasText: 'Rye Toast' })).toBeVisible({ timeout: 10000 });
 
     // Persisted with the values, not just the name.
     await expect.poll(() => psql(
       `SELECT amount || '/' || protein_g FROM saved_foods WHERE user_id = ${user.id} AND name = 'Rye Toast'`,
     ), { timeout: 10000 }).toBe('160/6');
 
-    psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name IN ('Rye Toast', 'Seed Food')`);
+    psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Rye Toast'`);
     await ctx.close();
   });
 

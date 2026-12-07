@@ -17,9 +17,10 @@ const TAB_PATH: Record<TabName, RegExp> = {
 
 /** Tap a tab (or its sidebar twin) and wait for its root. */
 export async function openTab(page: Page, tab: TabName) {
-  const bar = page.getByTestId(`tab-${tab}`);
-  const target = (await bar.isVisible()) ? bar : page.getByTestId(`sidebar-${tab}`);
-  await target.click();
+  // Decide by width, not by asking whether the tab bar is visible yet: right
+  // after a login the bar may not have painted, and isVisible() does not wait.
+  const wide = (page.viewportSize()?.width ?? 1280) >= 1024;
+  await page.getByTestId(`${wide ? 'sidebar' : 'tab'}-${tab}`).click();
   await expect(page).toHaveURL(TAB_PATH[tab], { timeout: 10000 });
 }
 
