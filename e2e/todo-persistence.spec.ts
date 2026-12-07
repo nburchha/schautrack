@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { psql, createIsolatedUser, loginUser } from './fixtures/helpers';
+import { selectDay } from './fixtures/today';
 
 let user: { email: string; password: string; id: string };
 
@@ -21,34 +22,17 @@ test.describe('Todo Persistence', () => {
       const { context: ctx, page } = await loginUser(browser, user.email, user.password);
 
       try {
-        await page.goto('/dashboard');
+        await page.goto('/today');
         await page.waitForLoadState('domcontentloaded');
 
-        // The Todos section is below the entry form and Timeline in the DOM.
-        // Scroll down to ensure it's in view, then wait for the todo text.
-        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-
         // Verify the todo is visible on today's view (allow up to 15s for API chain to complete)
-        const todayTodo = page.getByText('Persistent Daily Todo');
-        await expect(todayTodo).toBeVisible({ timeout: 15000 });
+        await expect(page.getByTestId('todo-row').filter({ hasText: 'Persistent Daily Todo' })).toBeVisible({ timeout: 15000 });
 
-        // Navigate to yesterday's dot in the timeline
-        // Default range is 14d so yesterday is always in view
-        const yesterdayDot = page.locator(`button[aria-label^="${YESTERDAY}"]`).first();
-        const dotVisible = await yesterdayDot.isVisible({ timeout: 3000 }).catch(() => false);
+        // Yesterday is always inside the week strip (or one step back on a Monday).
+        await selectDay(page, YESTERDAY);
 
-        if (dotVisible) {
-          await yesterdayDot.click();
-          await page.waitForTimeout(600);
-
-          // The daily todo should still be visible on yesterday's date
-          const yesterdayTodo = page.getByText('Persistent Daily Todo');
-          await yesterdayTodo.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
-          await expect(yesterdayTodo).toBeVisible({ timeout: 8000 });
-        } else {
-          // Fallback: yesterday dot not reachable — daily schedule verified by today's presence
-          console.log('[todo-persistence] Yesterday dot not found; cross-day check skipped');
-        }
+        // The daily todo should still be listed on yesterday's date
+        await expect(page.getByTestId('todo-row').filter({ hasText: 'Persistent Daily Todo' })).toBeVisible({ timeout: 8000 });
       } finally {
         await ctx.close();
       }

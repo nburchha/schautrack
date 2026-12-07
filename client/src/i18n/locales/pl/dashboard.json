@@ -90,6 +90,7 @@
     "saveAsQuickAddLabel": "Zapisz jako szybkie dodawanie",
     "saveAsTemplateTitle": "Zapisz jako szablon do szybkiego dodawania",
     "addNameAndValuesFirstTitle": "Najpierw dodaj nazwę i wartości",
+    "sectionKcal": "{{kcal}} kcal",
     "trackButton": "Śledź",
     "emptyList": "Brak wpisów na ten dzień.",
     "deleteEntryAriaLabel": "Usuń wpis",
@@ -179,11 +180,14 @@
       "share": "{{percent}}% kalorii posiłku",
       "title": "Składniki"
     },
+    "deleteConfirm": "Usunąć ten wpis?",
+    "deleteEntry": "Usuń wpis",
     "direct": {
       "body": "Ten wpis nie ma składników. Jego wartości wpisano bezpośrednio.",
       "title": "Wpisano jako sumę"
     },
     "lastComponentHint": "Po usunięciu ostatniego składnika sumy zostają jako posiłek wpisany bezpośrednio.",
+    "nameLabel": "Nazwa",
     "notFound": "Ten wpis już nie istnieje.",
     "sharedBy": "Wpis: {{label}}",
     "summary": {
@@ -200,6 +204,7 @@
     "toastTimeFailed": "Nie udało się zmienić godziny"
   },
   "notes": {
+    "addNote": "Dodaj notatkę",
     "sectionTitle": "Notatki",
     "savingIndicator": "Zapisywanie...",
     "charCount_one": "{{count}}/10000",
@@ -396,6 +401,9 @@
     "title": "Odżywianie dnia"
   },
   "todos": {
+    "manageTitle": "Zarządzaj zadaniami",
+    "removeTitle": "Usunąć „{{name}}”?",
+    "scheduleLabel": "Powtarzanie",
     "sectionTitle": "Zadania",
     "progressCount": "{{completed}}/{{total}}",
     "doneButton": "Gotowe",
@@ -439,6 +447,9 @@
     }
   },
   "weight": {
+    "bodyFatLabel": "Tkanka tłuszczowa",
+    "noneYet": "Nie zapisano",
+    "save": "Zapisz",
     "sectionTitle": "Waga",
     "daysAgo_one": "1 dzień temu",
     "daysAgo_few": "{{count}} dni temu",
@@ -458,5 +469,77 @@
     "toastBodyFatSaveFailed": "Nie udało się zapisać tkanki tłuszczowej",
     "bodyFatHint": "Drugie pole to Twój procent tkanki tłuszczowej, jeśli waga go mierzy.",
     "bodyFatPlaceholder": "% tł."
+  },
+  "add": {
+    "addFavorite": "Dodaj {{name}}",
+    "addToBasket": "Dodaj",
+    "aiUses": "szacowań ze zdjęcia na dziś",
+    "back": "Wstecz",
+    "basketSummary_few": "{{count}} pozycje · {{kcal}} kcal",
+    "basketSummary_many": "{{count}} pozycji · {{kcal}} kcal",
+    "basketSummary_one": "{{count}} pozycja · {{kcal}} kcal",
+    "basketSummary_other": "{{count}} pozycji · {{kcal}} kcal",
+    "date": "Data",
+    "done": "Gotowe",
+    "howMuch": "Ile?",
+    "log": "Zapisz",
+    "manual": "Wpisz ręcznie",
+    "noFavorites": "Brak ulubionych. Zapisz wpis jako ulubiony, aby znaleźć go tutaj.",
+    "presets": "Wielkości porcji",
+    "removeLine": "Usuń {{name}}",
+    "toastLogged_few": "Zapisano {{count}} wpisy",
+    "toastLogged_many": "Zapisano {{count}} wpisów",
+    "toastLogged_one": "Zapisano {{count}} wpis",
+    "toastLogged_other": "Zapisano {{count}} wpisów",
+    "when": "Kiedy",
+    "whenFooter": "Zostaw godzinę pustą, aby użyć chwili zapisu."
+  },
+  "calendar": {
+    "nextMonth": "Następny miesiąc",
+    "open": "Otwórz kalendarz",
+    "previousMonth": "Poprzedni miesiąc",
+    "title": "Kalendarz"
+  },
+  "dayPart": {
+    "breakfast": "Śniadanie",
+    "dinner": "Kolacja",
+    "late": "Późny wieczór",
+    "lunch": "Obiad",
+    "snack": "Przekąska"
+  },
+  "week": {
+    "next": "Następny tydzień",
+    "previous": "Poprzedni tydzień"
+  },
+  "trends": {
+    "range": {
+      "label": "Zakres czasu",
+      "month": "Miesiąc",
+      "sixMonths": "6 miesięcy",
+      "week": "Tydzień"
+    },
+    "rows": {
+      "calendar": "Kalendarz",
+      "goal": "Cel wagi"
+    },
+    "calendar": {
+      "hint": "Dotknij dnia, aby otworzyć go w Dzisiaj."
+    },
+    "calories": {
+      "bar": "{{date}}: {{kcal}} kcal",
+      "barNone": "{{date}}: nic nie zapisano",
+      "empty": "W tym zakresie nic jeszcze nie zapisano.",
+      "goalLine": "Cel {{kcal}} kcal",
+      "insight": "Średnio {{avg}} kcal w dniach z wpisami. Dni z wpisami: {{logged}}, w celu: {{onTarget}}.",
+      "title": "Kalorie"
+    },
+    "weight": {
+      "down": "{{value}} {{unit}} mniej między pierwszym a ostatnim pomiarem w tym zakresie.",
+      "empty": "W tym zakresie nie ma jeszcze pomiarów wagi.",
+      "single": "Na razie jeden pomiar: {{value}} {{unit}}.",
+      "steady": "Bez zmian między pierwszym a ostatnim pomiarem w tym zakresie.",
+      "title": "Waga",
+      "up": "{{value}} {{unit}} więcej między pierwszym a ostatnim pomiarem w tym zakresie."
+    }
   }
 }

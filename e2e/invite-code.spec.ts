@@ -119,9 +119,9 @@ test.describe('Invite-Only Registration', () => {
     await page.getByRole('button', { name: 'Create Account' }).click();
 
     // Should succeed — redirect to verify-email or dashboard
-    await page.waitForURL(/\/verify-email|\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/verify-email|\/today/, { timeout: 15000 });
     const url = page.url();
-    expect(url).toMatch(/\/(verify-email|dashboard)/);
+    expect(url).toMatch(/\/(verify-email|today)/);
 
     await context.close();
   });

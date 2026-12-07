@@ -1,6 +1,14 @@
 {
   "account": {
-    "logout": "Logout"
+    "logout": "Logout",
+    "off": "Off",
+    "on": "On",
+    "rows": {
+      "email": "Email",
+      "passkeys": "Passkeys",
+      "password": "Password",
+      "twoFactor": "Two-factor authentication"
+    }
   },
   "admin": {
     "appSettingsHeading": "Application Settings",
@@ -164,12 +172,25 @@
     "importLabel": "Import",
     "importSuccess": "Data imported successfully."
   },
+  "display": {
+    "reduceTransparency": "Reduce transparency",
+    "reduceTransparencyHint": "Replaces the frosted glass of the tab bar and toasts with solid backgrounds."
+  },
   "email": {
     "current": "Current: {{email}}",
     "heading": "Change Email",
     "newEmailLabel": "New Email",
     "requestFailed": "Failed to request email change.",
     "submit": "Send Verification Code"
+  },
+  "favorites": {
+    "add": "New favorite",
+    "delete": "Delete favorite",
+    "emoji": "Emoji",
+    "empty": "No favorites yet. Save an entry as a favorite from its page, or tap + to add one.",
+    "name": "Name",
+    "notFound": "This favorite no longer exists.",
+    "save": "Add"
   },
   "footer": {
     "bugReport": "Spotted a bug or missing a feature?",
@@ -202,7 +223,26 @@
       "todos": "Todos",
       "updateFailed": "Failed to update sharing",
       "weight": "Weight"
-    }
+    },
+    "viewDay": "View day"
+  },
+  "linked": {
+    "empty": "Nobody is linked yet. Link an account to see each other’s days.",
+    "invite": "Link someone",
+    "notFound": "This linked account is no longer available.",
+    "nothingShared": "{{label}} isn't sharing anything with you yet.",
+    "people": "People",
+    "requests": "Requests",
+    "sharing": {
+      "intro": "What you share with {{label}} (they can only read it):",
+      "label": "Label",
+      "remove": "Remove link",
+      "removeBody": "You will no longer see each other’s days.",
+      "removeTitle": "Remove link with {{label}}?",
+      "title": "Sharing"
+    },
+    "slots": "Links available: {{n}}",
+    "title": "Linked account"
   },
   "macro": {
     "autoCalculate": "Auto-calculate calories",
@@ -294,6 +334,17 @@
     "title": "Report an Issue",
     "yourVersion": "Your version: "
   },
+  "root": {
+    "accountSecurity": "Account & security",
+    "deleteAccount": "Delete account",
+    "display": "Display",
+    "favorites": "Favorites",
+    "legal": "Legal",
+    "nutrition": "Nutrition goals",
+    "signOut": "Sign out",
+    "tracking": "Tracking",
+    "units": "Units"
+  },
   "savedFoods": {
     "description": "Quick-add chips on the dashboard. {{count}} saved.",
     "description_one": "Quick-add chips on the dashboard. {{count}} saved.",
@@ -303,6 +354,10 @@
   },
   "status": {
     "saved": "Saved"
+  },
+  "timezone": {
+    "empty": "No matching time zone.",
+    "search": "Search time zones"
   },
   "todo": {
     "description": "Manage your todos on the dashboard.",

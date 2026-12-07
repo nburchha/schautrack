@@ -74,8 +74,8 @@ test.describe('Forgot Password', () => {
     await page.getByLabel('Password').fill(FORGOT_PASSWORD_NEW);
     await page.getByRole('button', { name: 'Log In' }).click();
 
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    await expect(page).toHaveURL(/\/dashboard/);
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/today/);
 
     await context.close();
   });

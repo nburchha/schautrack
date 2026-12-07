@@ -60,7 +60,7 @@ export function useSSE() {
 
       source.addEventListener('entry-change', () => {
         // The server broadcasts entry-change for weight upserts too.
-        revalidate(['dashboard'], ['day-entries'], ['weight']);
+        revalidate(['dashboard'], ['day-entries'], ['weight'], ['overview'], ['entry']);
       });
 
       source.addEventListener('settings-change', () => {
@@ -70,7 +70,7 @@ export function useSSE() {
       });
 
       source.addEventListener('link-change', (e) => {
-        revalidate(['dashboard'], ['settings']);
+        revalidate(['dashboard'], ['settings'], ['overview']);
         fetchUser();
         try {
           const data = JSON.parse(e.data as string) as { type?: string; email?: string };
@@ -87,7 +87,7 @@ export function useSSE() {
       source.addEventListener('link-shares-change', () => {
         // A permission change can add/remove whole sections from a linked
         // dashboard. Refresh both the viewer and any other open settings tab.
-        revalidate(['dashboard'], ['settings']);
+        revalidate(['dashboard'], ['settings'], ['overview'], ['day-entries'], ['weight']);
       });
 
       source.addEventListener('todo-change', () => {

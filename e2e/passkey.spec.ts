@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { logout } from './fixtures/nav';
 import { createIsolatedUser, expireStepUpGrace, psql } from './fixtures/helpers';
 import { completeStepUp } from './fixtures/stepup';
 import { attachVirtualAuthenticator } from './fixtures/webauthn';
@@ -28,7 +29,7 @@ test.describe('Passkeys', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL('/dashboard', { timeout: 15000 });
+    await page.waitForURL('/today', { timeout: 15000 });
   }
 
   test('register a passkey via virtual authenticator (with step-up after grace)', async ({ browser }) => {
@@ -38,7 +39,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/account');
+      await page.goto('/settings/account/passkeys');
 
       // Expire grace server-side so step-up gates the registration call.
       expireStepUpGrace(user.id);
@@ -79,7 +80,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/account');
+      await page.goto('/settings/account/passkeys');
       expireStepUpGrace(user.id);
 
       await page.getByRole('heading', { name: /passkeys/i }).scrollIntoViewIfNeeded();
@@ -88,16 +89,14 @@ test.describe('Passkeys', () => {
       await completeStepUp(page, user.password);
       await expect(page.getByText(/passkey registered/i)).toBeVisible({ timeout: 10000 });
 
-      // Log out, then sign in with the passkey (no password). Already on
-      // /account, which is where the app's single Logout now lives.
-      await page.getByRole('button', { name: 'Logout' }).click();
-      await page.waitForURL(/\/login|\/$/, { timeout: 10000 });
+      // Log out, then sign in with the passkey (no password).
+      await logout(page);
 
       await page.goto('/login');
       await page.getByRole('button', { name: /sign in with passkey/i }).click();
 
-      await page.waitForURL('/dashboard', { timeout: 15000 });
-      await expect(page).toHaveURL(/\/dashboard/);
+      await page.waitForURL('/today', { timeout: 15000 });
+      await expect(page).toHaveURL(/\/today/);
     } finally {
       await teardown();
       await ctx.close();
@@ -111,7 +110,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/account');
+      await page.goto('/settings/account/passkeys');
       expireStepUpGrace(user.id);
 
       // Register one passkey (step-up).
@@ -146,7 +145,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/account');
+      await page.goto('/settings/account/passkeys');
       expireStepUpGrace(user.id);
 
       // Register a passkey so the modal can offer the passkey path.
@@ -161,8 +160,10 @@ test.describe('Passkeys', () => {
       // failed assertion can't break later tests.
       expireStepUpGrace(user.id);
 
-      const exportBtn = page.getByRole('button', { name: 'Export JSON', exact: true });
-      await exportBtn.scrollIntoViewIfNeeded();
+      // Export lives under Settings › Data.
+      await page.goto('/settings/data');
+      const exportBtn = page.getByTestId('data-export');
+      await expect(exportBtn).toBeVisible({ timeout: 10000 });
 
       const [download] = await Promise.all([
         page.waitForEvent('download'),
@@ -191,7 +192,7 @@ test.describe('Passkeys', () => {
 
     try {
       await login(page);
-      await page.goto('/account');
+      await page.goto('/settings/account/passkeys');
       expireStepUpGrace(user.id);
 
       await page.getByRole('heading', { name: /passkeys/i }).scrollIntoViewIfNeeded();

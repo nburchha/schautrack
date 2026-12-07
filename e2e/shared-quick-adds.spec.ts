@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { psql, createIsolatedUser } from './fixtures/helpers';
+import { psql, createIsolatedUser, addFoodTrigger } from './fixtures/helpers';
 
 /**
  * Quick-add sharing, end to end across two real accounts (#537).
@@ -69,7 +69,7 @@ test.describe('Shared quick-adds', () => {
     await page.getByLabel('Email').fill(friend.email);
     await page.getByLabel('Password').fill(friend.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
     // Wait for the list call the row fires on mount, not just for the sheet to
     // appear. The two "nothing is shared" tests assert an absence, and an
     // absence is true before the response lands as well as after — without this
@@ -78,14 +78,15 @@ test.describe('Shared quick-adds', () => {
       (r) => r.url().includes('/api/saved-foods') && r.url().includes('scope=all'),
       { timeout: 15000 },
     );
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     await expect(page.getByRole('dialog', { name: 'Add food' })).toBeVisible({ timeout: 15000 });
     await listed;
-    // Scope every chip assertion to the quick-add row. Unscoped, /Owner Oats/
+    // Scope every assertion to the favorites section. Unscoped, /Owner Oats/
     // also matches the timeline entry the first test logs, which sits behind
     // the sheet — the two "shares nothing" tests then fail on a button that has
     // nothing to do with sharing.
-    return { ctx, page, chip: page.getByTestId('saved-foods-row').getByRole('button', { name: /Owner Oats/ }) };
+    const row = page.getByTestId('saved-foods-row').getByTestId('favorite-row').filter({ hasText: 'Owner Oats' });
+    return { ctx, page, row, chip: row.getByTestId('favorite-add') };
   }
 
   test('a linked friend sees and can log a shared quick-add', async ({ browser }) => {
@@ -93,13 +94,15 @@ test.describe('Shared quick-adds', () => {
 
     const { ctx, page, chip } = await loginAsFriend(browser);
     try {
-      // The friend has no quick-adds of their own, so the row exists purely
+      // The friend has no favorites of their own, so the row exists purely
       // because of the share — and the chip must be reachable straight away,
       // without unfolding the "+ more" overflow.
       await expect(chip).toBeVisible({ timeout: 15000 });
       await expect(page.getByTestId('saved-foods-shared')).toBeVisible();
 
+      // Tapping + puts it in the basket; Log writes the entry.
       await chip.click();
+      await page.getByRole('dialog', { name: 'Add food' }).getByTestId('basket-log').click();
 
       // The entry lands on the FRIEND. That is the whole point: a borrowed
       // food is logged to whoever tapped it.

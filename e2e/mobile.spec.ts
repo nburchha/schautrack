@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { createIsolatedUser } from './fixtures/helpers';
+import { openTab } from './fixtures/nav';
+import { createIsolatedUser, addFoodTrigger, openManualEntry } from './fixtures/helpers';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 const MOBILE_VIEWPORT = { width: 390, height: 844 };
@@ -10,14 +11,14 @@ test.describe('Mobile Viewport', () => {
     user = createIsolatedUser('mobile');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path.replace('/', '\\/')), { timeout: 10000 });
     }
@@ -30,17 +31,17 @@ test.describe('Mobile Viewport', () => {
 
     await expect(page.getByText('Something went wrong')).not.toBeVisible({ timeout: 3000 });
     // Entry form lives in the FAB-opened sheet on mobile.
-    await expect(page.getByRole('button', { name: 'Add food' })).toBeVisible();
+    await expect(addFoodTrigger(page)).toBeVisible();
     await ctx.close();
   });
 
   test('settings page renders on mobile', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: MOBILE_VIEWPORT });
     const page = await ctx.newPage();
-    await loginAndGo(page, '/settings');
+    await loginAndGo(page, '/settings/nutrition');
 
     await expect(page.getByText('Something went wrong')).not.toBeVisible({ timeout: 3000 });
-    await expect(page.getByText('Nutrition Goals')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Nutrition Goals', { exact: true })).toBeVisible({ timeout: 15000 });
     await ctx.close();
   });
 
@@ -61,8 +62,8 @@ test.describe('Mobile Viewport', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
-    const calorieInput = page.locator('input[inputmode="tel"]');
+    const dialog = await openManualEntry(page);
+    const calorieInput = dialog.locator('#entry-calories');
     await expect(calorieInput).toBeVisible({ timeout: 10000 });
     await expect(calorieInput).toHaveAttribute('inputmode', 'tel');
     await ctx.close();
@@ -73,19 +74,17 @@ test.describe('Mobile Viewport', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    // Bottom tab bar replaced the old hamburger drawer.
-    const todayTab = page.getByRole('link', { name: 'Today' });
+    // The current tab is the one marked aria-current (and tinted by it).
+    const todayTab = page.getByTestId('tab-today');
     await expect(todayTab).toBeVisible();
-    await expect(todayTab).toHaveClass(/text-primary/);
+    await expect(todayTab).toHaveAttribute('aria-current', 'page');
 
-    await page.getByRole('link', { name: 'Settings' }).click();
-    await page.waitForURL(/\/settings/, { timeout: 10000 });
+    await openTab(page, 'settings');
 
-    const settingsTab = page.getByRole('link', { name: 'Settings' });
+    const settingsTab = page.getByTestId('tab-settings');
     await expect(settingsTab).toBeVisible();
-    await expect(settingsTab).toHaveClass(/text-primary/);
-
-    await expect(page.getByRole('link', { name: 'Today' })).not.toHaveClass(/text-primary/);
+    await expect(settingsTab).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('tab-today')).not.toHaveAttribute('aria-current', 'page');
     await ctx.close();
   });
 
@@ -95,7 +94,7 @@ test.describe('Mobile Viewport', () => {
     await loginAndGo(page);
 
     await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByRole('button', { name: 'Add food' })).toBeVisible({ timeout: 10000 });
+    await expect(addFoodTrigger(page)).toBeVisible({ timeout: 10000 });
 
     const hasHorizontalScroll = await page.evaluate(() => {
       return document.documentElement.scrollWidth > document.documentElement.clientWidth;
@@ -110,11 +109,11 @@ test.describe('Mobile Viewport', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
-    const nameInput = page.locator('input[placeholder="Breakfast, snack..."]');
+    const dialog = await openManualEntry(page);
+    const nameInput = dialog.locator('input[placeholder="Breakfast, snack..."]');
     await expect(nameInput).toBeVisible({ timeout: 10000 });
 
-    const calorieInput = page.locator('input[inputmode="tel"]');
+    const calorieInput = dialog.locator('#entry-calories');
     await expect(calorieInput).toBeVisible({ timeout: 5000 });
 
     await nameInput.fill('Mobile test meal');
@@ -144,10 +143,10 @@ test.describe('Mobile Viewport', () => {
       });
     }, baseURL);
 
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/, { timeout: 10000 });
+    await page.goto(`${baseURL}/today/note`);
+    await page.waitForURL(/\/today\/note/, { timeout: 10000 });
 
-    const noteTextarea = page.locator('textarea[placeholder="Write a note for this day..."]');
+    const noteTextarea = page.getByTestId('note-input');
     await expect(noteTextarea).toBeVisible({ timeout: 10000 });
 
     await noteTextarea.fill('Mobile note test');

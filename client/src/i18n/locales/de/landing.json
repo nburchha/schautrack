@@ -1,6 +1,6 @@
 {
   "hero": {
-    "title": "Ernährung tracken, nicht Komplexität",
+    "title": "Ernährung erfassen, nicht Komplexität",
     "subtitle": "Ein kostenloser, quelloffener und selbst hostbarer Ernährungs-Tracker, der dir nicht im Weg steht. Erfasse Kalorien und Makros, setze dir Ziele und behalte deinen Tag auf einen Blick im Überblick. Deine Daten, dein Server.",
     "getStarted": "Loslegen",
     "viewSource": "Quellcode ansehen"
@@ -132,7 +132,7 @@
     "intro": "Durch die Nutzung von Schautrack stimmst du diesen Bedingungen zu.",
     "service": {
       "heading": "Dienst",
-      "body": "Schautrack bietet Werkzeuge zum Tracken von Kalorien, Ernährung und Gewicht, einschließlich eines optionalen Gewichtsplaners, der anhand deiner Angaben ein tägliches Kalorienbudget und einen Zeitplan schätzt. Der Dienst wird kostenlos angeboten."
+      "body": "Schautrack bietet Werkzeuge zum Erfassen von Kalorien, Ernährung und Gewicht, einschließlich eines optionalen Gewichtsplaners, der anhand deiner Angaben ein tägliches Kalorienbudget und einen Zeitplan schätzt. Der Dienst wird kostenlos angeboten."
     },
     "notMedicalAdvice": {
       "heading": "Kein medizinischer Rat",

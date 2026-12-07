@@ -9,13 +9,11 @@ import App from './App';
 import { i18nReady } from '@/i18n';
 import { persistOptions } from '@/lib/queryPersistence';
 import { initPwa } from '@/lib/pwa';
-// Self-hosted Noto Sans (weights 400/500/600/700) and Space Grotesk (500/700) —
-// replaces the third-party Google Fonts request for GDPR compliance and
-// air-gapped/self-hosted support. Latin and Latin Extended only; see the header
-// of fonts.css for why the @font-face rules are declared there rather than
-// imported from @fontsource directly.
-import '@/styles/fonts.css';
+import { initTransparency, startFrameProbe } from '@/lib/transparency';
 import '@/styles/global.css';
+
+initTransparency();
+startFrameProbe();
 
 export const queryClient = new QueryClient({
   defaultOptions: {

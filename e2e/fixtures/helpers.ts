@@ -302,6 +302,11 @@ export async function loginUser(browser: import('@playwright/test').Browser, ema
   return { context, page };
 }
 
+/** The control that starts adding food: the tab bar's + below lg, the sidebar link above it. */
+export function addFoodTrigger(page: import('@playwright/test').Page) {
+  return page.locator('[data-testid="add-button"]:visible, [data-testid="sidebar-add"]:visible').first();
+}
+
 /**
  * Open the add-food sheet and return its dialog locator. The entry form lives
  * behind the FAB at every viewport width — there is no inline form on desktop —
@@ -309,7 +314,7 @@ export async function loginUser(browser: import('@playwright/test').Browser, ema
  * closes the sheet, so call this again before each subsequent entry.
  */
 export async function openAddFood(page: import('@playwright/test').Page) {
-  const fab = page.getByRole('button', { name: 'Add food' });
+  const fab = addFoodTrigger(page);
   await fab.waitFor({ state: 'visible', timeout: 15000 });
   await fab.click();
   const dialog = page.getByRole('dialog', { name: 'Add food' });
@@ -323,4 +328,15 @@ interface MailpitMessage {
   To: { Address: string }[];
   Subject: string;
   Snippet: string;
+}
+
+/**
+ * Open the Add sheet on its "Enter manually" page: the name, calorie and macro
+ * fields for a Direkteintrag, with a "Log" button. Returns the dialog.
+ */
+export async function openManualEntry(page: import('@playwright/test').Page) {
+  const dialog = await openAddFood(page);
+  await dialog.getByTestId('add-manual').click();
+  await dialog.getByTestId('manual-entry').waitFor({ state: 'visible', timeout: 10000 });
+  return dialog;
 }

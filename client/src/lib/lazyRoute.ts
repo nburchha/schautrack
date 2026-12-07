@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from 'react';
+import { registerPreload } from './routePreload';
 
 const RELOAD_FLAG = 'schautrack.chunkReloadAt';
 // Long enough that a genuinely broken chunk can't reload-loop, short enough
@@ -20,7 +21,12 @@ const RELOAD_COOLDOWN_MS = 30_000;
 // Same signature as React.lazy, so it stays a drop-in replacement for
 // components that take props (the dashboard modals) as well as bare routes.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function lazyRoute<T extends ComponentType<any>>(factory: () => Promise<{ default: T }>) {
+export function lazyRoute<T extends ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+  /** Paths whose navigation should warm this chunk (PushLink pointerdown, tab idle prefetch). */
+  preloadFor?: RegExp,
+) {
+  if (preloadFor) registerPreload(preloadFor, factory);
   return lazy(() =>
     factory().catch((err: unknown) => {
       const last = Number(sessionStorage.getItem(RELOAD_FLAG) ?? 0);

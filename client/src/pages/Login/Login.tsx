@@ -58,7 +58,7 @@ export default function Login() {
       const credential = await startAuthentication({ optionsJSON: options });
       await passkeyLoginFinish(credential);
       await fetchUser();
-      navigate('/dashboard');
+      navigate('/today');
     } catch (err) {
       setError(err instanceof Error ? err.message : t('login.passkeyLoginFailed'));
     }
@@ -83,7 +83,7 @@ export default function Login() {
         return;
       }
       if (result.requireVerification) { navigate('/verify-email'); return; }
-      if (result.ok) { await fetchUser(); navigate('/dashboard'); }
+      if (result.ok) { await fetchUser(); navigate('/today'); }
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);

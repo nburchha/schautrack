@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createIsolatedUser } from './fixtures/helpers';
-import { chooseOption, selectedValue } from './fixtures/select';
+import { logWeight } from './fixtures/today';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 let user: { email: string; password: string; id: string };
@@ -10,14 +10,14 @@ test.describe.serial('Weight Tracking', () => {
     user = createIsolatedUser('weight');
   });
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -28,25 +28,20 @@ test.describe.serial('Weight Tracking', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    const weightInput = page.locator('input[aria-label="Weight in kg"], input[aria-label="Weight in lb"]');
-    await weightInput.scrollIntoViewIfNeeded({ timeout: 5000 });
-
-    await weightInput.fill('75.5');
-    await weightInput.blur();
+    await logWeight(page, '75.5');
     await expect(page.getByText('Weight tracked')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('weight-value')).toContainText('75.5', { timeout: 5000 });
 
-    // WeightRow only renders the delete control while a weight entry exists for
-    // the selected date (`canEdit && weightEntry`), so it appearing is proof the
-    // entry was persisted server-side. Its visible text is just "Delete", so the
-    // title is the only unambiguous hook.
-    const deleteBtn = page.getByTitle('Delete weight entry');
+    // The sheet offers Delete only while the day has a weight, so it appearing
+    // is proof the entry was persisted server-side.
+    await page.getByTestId('weight-row').click();
+    const deleteBtn = page.getByRole('button', { name: 'Delete weight entry' });
     await expect(deleteBtn).toBeVisible({ timeout: 5000 });
     await deleteBtn.click();
+    await expect(page.getByTestId('weight-sheet')).toBeHidden({ timeout: 5000 });
 
-    // ...and by the same guard it unmounts once the entry is gone — it never
-    // becomes a disabled button, so assert it is detached and the input cleared.
-    await expect(deleteBtn).toHaveCount(0, { timeout: 5000 });
-    await expect(weightInput).toHaveValue('', { timeout: 5000 });
+    // ...and the row falls back to its empty state.
+    await expect(page.getByTestId('weight-value')).not.toContainText('75.5', { timeout: 5000 });
 
     await ctx.close();
   });
@@ -56,23 +51,19 @@ test.describe.serial('Weight Tracking', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    const weightInput = page.locator('input[aria-label="Weight in kg"], input[aria-label="Weight in lb"]');
-    await weightInput.scrollIntoViewIfNeeded({ timeout: 5000 });
-
-    await weightInput.fill('70');
-    await weightInput.blur();
+    await logWeight(page, '70');
     await expect(page.getByText('Weight tracked')).toBeVisible({ timeout: 5000 });
     // Wait for toast to clear before second save to avoid overlap
     await expect(page.getByText('Weight tracked')).not.toBeVisible({ timeout: 8000 });
 
-    await weightInput.fill('75');
-    await weightInput.blur();
+    await logWeight(page, '75');
     await expect(page.getByText('Weight tracked')).toBeVisible({ timeout: 5000 });
-
-    await expect(weightInput).toHaveValue('75', { timeout: 5000 });
+    await expect(page.getByTestId('weight-value')).toContainText('75', { timeout: 5000 });
 
     // Cleanup
-    await page.locator('button[title="Delete weight entry"]').click();
+    await page.getByTestId('weight-row').click();
+    await page.getByRole('button', { name: 'Delete weight entry' }).click();
+    await expect(page.getByTestId('weight-sheet')).toBeHidden({ timeout: 5000 });
 
     await ctx.close();
   });
@@ -83,29 +74,27 @@ test.describe.serial('Weight Tracking', () => {
     await loginAndGo(page);
 
     // Go to Settings and switch the weight unit
-    await page.goto(`${baseURL}/settings`);
-    await page.waitForURL(/\/settings/);
-    const weightUnitSelect = page.locator('#pref-weight-unit');
-    await expect(weightUnitSelect).toBeVisible({ timeout: 5000 });
-    const currentValue = await selectedValue(weightUnitSelect);
+    await page.goto(`${baseURL}/settings/units`);
+    await expect(page.getByTestId('unit-kg')).toBeVisible({ timeout: 5000 });
+    const currentValue = (await page.getByTestId('unit-kg').getAttribute('aria-checked')) === 'true' ? 'kg' : 'lb';
     const newValue = currentValue === 'kg' ? 'lb' : 'kg';
-    await chooseOption(page, weightUnitSelect, newValue);
-    await page.waitForTimeout(1500); // autosave debounce
+    await page.getByTestId(`unit-${newValue}`).click();
+    await expect(page.getByTestId(`unit-${newValue}`)).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
 
     // Navigate to dashboard
-    await page.goto(`${baseURL}/dashboard`);
-    await page.waitForURL(/\/dashboard/);
+    await page.goto(`${baseURL}/today`);
+    await page.waitForURL(/\/today/);
 
-    // Verify the weight input label changed
+    // Verify the weight field's label changed
     const expectedLabel = newValue === 'kg' ? 'Weight in kg' : 'Weight in lb';
-    await expect(page.locator(`input[aria-label="${expectedLabel}"]`)).toBeVisible({ timeout: 5000 });
+    await page.getByTestId('weight-row').click();
+    await expect(page.getByTestId('weight-sheet').getByLabel(expectedLabel)).toBeVisible({ timeout: 5000 });
+    await page.keyboard.press('Escape');
 
     // Restore
-    await page.goto(`${baseURL}/settings`);
-    await page.waitForURL(/\/settings/);
-    const restoreSelect = page.locator('#pref-weight-unit');
-    await chooseOption(page, restoreSelect, currentValue);
-    await page.waitForTimeout(1500);
+    await page.goto(`${baseURL}/settings/units`);
+    await page.getByTestId(`unit-${currentValue}`).click();
+    await expect(page.getByTestId(`unit-${currentValue}`)).toHaveAttribute('aria-checked', 'true', { timeout: 5000 });
 
     await ctx.close();
   });

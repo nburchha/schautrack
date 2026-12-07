@@ -36,16 +36,16 @@ export default defineConfig({
         display_override: ['standalone'],
         orientation: 'portrait-primary',
         categories: ['health', 'fitness', 'lifestyle'],
-        theme_color: '#070d1a',
-        background_color: '#070d1a',
+        theme_color: '#f2f2f7',
+        background_color: '#f2f2f7',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Add food', url: '/dashboard?add=1', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Plan', url: '/plan', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Add food', url: '/today?add=1', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Weight goal', url: '/trends/goal', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
       workbox: {
@@ -87,6 +87,10 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Only paths the SERVER answers (APIs, form posts, SSE, assets) are proxied.
+    // Keys are anchored regexes because a plain prefix swallows SPA routes that
+    // merely start with it: `/settings/link` would have eaten `/settings/linked`.
+    // The same rule keeps SPA paths off every server GET path (see CLAUDE.md).
     proxy: {
       '/api': 'http://localhost:3000',
       '/events': {
@@ -94,20 +98,24 @@ export default defineConfig({
         // SSE needs no timeout
         timeout: 0,
       },
-      '/entries': 'http://localhost:3000',
-      '/weight': 'http://localhost:3000',
-      '/links': 'http://localhost:3000',
-      '/settings/export': 'http://localhost:3000',
-      '/settings/import': 'http://localhost:3000',
-      '/settings/macros': 'http://localhost:3000',
-      '/settings/preferences': 'http://localhost:3000',
-      '/settings/ai': 'http://localhost:3000',
-      '/settings/password': 'http://localhost:3000',
-      '/settings/link': 'http://localhost:3000',
-      '/settings/email': 'http://localhost:3000',
-      '/2fa': 'http://localhost:3000',
-      '/admin': 'http://localhost:3000',
-      '/delete': 'http://localhost:3000',
+      '^/entries(/.*)?$': {
+        target: 'http://localhost:3000',
+        // `/entries/:id` is the old SPA path (now /today/entries/:id); the browser
+        // sends HTML navigations there, which the SPA's LegacyRedirect handles.
+        bypass: (req) => (req.headers.accept?.includes('text/html') ? '/index.html' : undefined),
+      },
+      '^/weight(/.*)?$': 'http://localhost:3000',
+      '^/links(/.*)?$': 'http://localhost:3000',
+      '^/settings/(export|import|macros|preferences|ai|password|link|email)(/.*)?$': {
+        target: 'http://localhost:3000',
+        bypass: (req) => (req.headers.accept?.includes('text/html') ? '/index.html' : undefined),
+      },
+      '^/2fa(/.*)?$': 'http://localhost:3000',
+      '^/admin/.+$': 'http://localhost:3000',
+      '^/delete$': {
+        target: 'http://localhost:3000',
+        bypass: (req) => (req.headers.accept?.includes('text/html') ? '/index.html' : undefined),
+      },
       '/imprint/address.svg': 'http://localhost:3000',
       '/imprint/email.svg': 'http://localhost:3000',
     },

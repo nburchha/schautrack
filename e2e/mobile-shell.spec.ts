@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { createIsolatedUser, psql } from './fixtures/helpers';
+import { createIsolatedUser, psql, addFoodTrigger } from './fixtures/helpers';
+import { openTab } from './fixtures/nav';
+import { addDirectEntry, entryRow } from './fixtures/today';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3001';
 const MOBILE_VIEWPORT = { width: 390, height: 844 };
@@ -16,7 +18,7 @@ test.describe('Mobile shell (redesign)', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
   }
 
   test('bottom tabs navigate', async ({ browser }) => {
@@ -24,10 +26,11 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('link', { name: 'Settings' }).click();
-    await expect(page).toHaveURL(/\/settings/, { timeout: 10000 });
-    await page.getByRole('link', { name: 'Today' }).click();
-    await expect(page).toHaveURL(/\/dashboard/, { timeout: 10000 });
+    await openTab(page, 'trends');
+    await openTab(page, 'settings');
+    await openTab(page, 'today');
+    // Three tabs, no more: Sharing lives under Settings, not in the bar.
+    await expect(page.getByTestId('tab-bar').getByRole('link')).toHaveCount(3);
     await ctx.close();
   });
 
@@ -36,23 +39,21 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add food' });
-    await expect(dialog).toBeVisible();
+    await addFoodTrigger(page).click();
+    await expect(page.getByRole('dialog', { name: 'Add food' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Add food' })).toBeHidden();
 
-    await dialog.locator('input[placeholder="Breakfast, snack..."]').fill('Sheet test food');
-    await dialog.locator('input[inputmode="tel"]').first().fill('123');
-    await dialog.getByRole('button', { name: 'Track' }).click();
-
-    await expect(dialog).not.toBeVisible({ timeout: 10000 });
-    await expect(page.getByText('Sheet test food')).toBeVisible({ timeout: 10000 });
+    // Logging closes the sheet and the entry lands on Today.
+    await addDirectEntry(page, { name: 'Sheet test food', kcal: 123 });
+    await expect(entryRow(page, 'Sheet test food')).toBeVisible({ timeout: 10000 });
     await ctx.close();
   });
 
-  test('tracking a quick-add chip closes the sheet', async ({ browser }) => {
-    // Quick add only exists inside the sheet, and tracking a chip
+  test('logging a favorite from the basket closes the sheet', async ({ browser }) => {
+    // Favorites live inside the sheet; the + puts one in the basket and Log
     // completes the task — so the sheet must go down, exactly as it does when
-    // the form is submitted.
+    // the manual form is submitted.
     psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Chip Food'`);
     psql(`INSERT INTO saved_foods (user_id, name, amount) VALUES (${user.id}, 'Chip Food', 210)`);
 
@@ -60,13 +61,14 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const dialog = page.getByRole('dialog', { name: 'Add food' });
     await expect(dialog).toBeVisible();
 
-    const chip = dialog.getByRole('button', { name: /Chip Food/ }).first();
-    await expect(chip).toBeVisible({ timeout: 10000 });
-    await chip.click();
+    const add = dialog.getByRole('button', { name: /Chip Food/ }).first();
+    await expect(add).toBeVisible({ timeout: 10000 });
+    await add.click();
+    await dialog.getByTestId('basket-log').click();
 
     await expect(dialog).not.toBeVisible({ timeout: 10000 });
     // and it actually tracked
@@ -81,11 +83,11 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const sheet = page.getByRole('dialog', { name: 'Add food' });
     await expect(sheet).toBeVisible();
 
-    await sheet.locator('button[title="Scan barcode"]').click();
+    await sheet.getByTestId('food-search-scan').click();
     const scanner = page.locator('[data-modal-layer="scanner"]');
     await expect(scanner).toBeVisible({ timeout: 10000 });
 
@@ -112,7 +114,7 @@ test.describe('Mobile shell (redesign)', () => {
     await ctx.close();
   });
 
-  test('managing quick foods opens on top of the add sheet', async ({ browser }) => {
+  test('Manage leaves the add sheet for the favorites page', async ({ browser }) => {
     psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Quick Oats'`);
     psql(`INSERT INTO saved_foods (user_id, name, amount) VALUES (${user.id}, 'Quick Oats', 180)`);
 
@@ -120,73 +122,44 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const sheet = page.getByRole('dialog', { name: 'Add food' });
     await expect(sheet).toBeVisible();
 
+    // Managing is not a modal over the sheet any more: the sheet goes down and
+    // the favorites list is pushed as a page.
     await sheet.getByRole('button', { name: 'Manage', exact: true }).click();
-    const manage = page.locator('[data-modal-layer="saved-foods"]');
-    await expect(manage).toBeVisible({ timeout: 10000 });
-
-    const layering = await page.evaluate(() => {
-      const modal = document.querySelector('[data-modal-layer="saved-foods"]') as HTMLElement;
-      const sheetPanel = document.querySelector('[role="dialog"][aria-label="Add food"]') as HTMLElement;
-      return {
-        modal: Number(getComputedStyle(modal).zIndex),
-        sheet: Number(getComputedStyle(sheetPanel.parentElement as HTMLElement).zIndex),
-      };
-    });
-    expect(layering.modal).toBeGreaterThan(layering.sheet);
-
-    // Escape closes the modal only, leaving the sheet where it was.
-    await page.keyboard.press('Escape');
-    await expect(manage).toBeHidden({ timeout: 5000 });
-    await expect(sheet).toBeVisible();
+    await expect(page).toHaveURL(/\/settings\/favorites$/, { timeout: 10000 });
+    await expect(page.getByTestId('favorites-page')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('favorite-item').filter({ hasText: 'Quick Oats' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add food' })).toHaveCount(0);
 
     psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Quick Oats'`);
     await ctx.close();
   });
 
-  test('a new quick food is created with its values in one step', async ({ browser }) => {
+  test('a new favorite is created with its values in one step', async ({ browser }) => {
     psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Rye Toast'`);
-    // The quick-add row (and with it Manage) is not rendered at all for a user
-    // with no saved foods, so seed one to get in. Without this the test only
-    // passed when a sibling test's food happened to exist at the same time.
-    psql(`INSERT INTO saved_foods (user_id, name, amount) VALUES (${user.id}, 'Seed Food', 100)
-          ON CONFLICT DO NOTHING`);
 
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: MOBILE_VIEWPORT });
     const page = await ctx.newPage();
     await login(page);
+    await page.goto(`${baseURL}/settings/favorites/new`);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
-    await page.getByRole('dialog', { name: 'Add food' }).getByRole('button', { name: 'Manage', exact: true }).click();
-    const manage = page.locator('[data-modal-layer="saved-foods"]');
-    await expect(manage).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('favorite-edit')).toBeVisible({ timeout: 10000 });
+    await page.getByTestId('favorite-field-name').fill('Rye Toast');
+    await page.getByTestId('favorite-field-amount').fill('160');
+    await page.getByTestId('favorite-field-protein_g').fill('6');
+    await page.getByTestId('favorite-create').click();
 
-    // The draft is a saved-food row: same frame, same pills, name focused. Its
-    // values are fillable through the very same pills as a saved row's.
-    await manage.getByRole('button', { name: /New/ }).click();
-    const draft = manage.getByTestId('saved-food-draft');
-    await page.keyboard.type('Rye Toast');
-
-    await draft.getByRole('button', { name: /^Calories/ }).click();
-    await page.keyboard.type('160');
-    await page.keyboard.press('Enter');
-    await draft.getByRole('button', { name: /^Protein/ }).click();
-    await page.keyboard.type('6');
-    await page.keyboard.press('Enter');
-
-    await draft.getByRole('button', { name: 'Add', exact: true }).click();
-
-    await expect(manage.getByText('Rye Toast')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('favorite-item').filter({ hasText: 'Rye Toast' })).toBeVisible({ timeout: 10000 });
 
     // Persisted with the values, not just the name.
     await expect.poll(() => psql(
       `SELECT amount || '/' || protein_g FROM saved_foods WHERE user_id = ${user.id} AND name = 'Rye Toast'`,
     ), { timeout: 10000 }).toBe('160/6');
 
-    psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name IN ('Rye Toast', 'Seed Food')`);
+    psql(`DELETE FROM saved_foods WHERE user_id = ${user.id} AND name = 'Rye Toast'`);
     await ctx.close();
   });
 
@@ -195,7 +168,7 @@ test.describe('Mobile shell (redesign)', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
+    await addFoodTrigger(page).click();
     const dialog = page.getByRole('dialog', { name: 'Add food' });
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
@@ -203,21 +176,21 @@ test.describe('Mobile shell (redesign)', () => {
     await ctx.close();
   });
 
-  test('the undo toast clears the FAB', async ({ browser }) => {
-    // Toast and FAB are both bottom-right fixed; the toast paints above the FAB
-    // (z-200 vs z-60), so at equal offsets Undo lands on top of the + button.
+  test('the undo toast clears the tab bar', async ({ browser }) => {
+    // The toast is a capsule above the tab bar; sitting on it would cover the
+    // tabs and the + while Undo is up.
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: MOBILE_VIEWPORT });
     const page = await ctx.newPage();
     await login(page);
 
-    await page.getByRole('button', { name: 'Add food' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add food' });
-    await dialog.locator('input[placeholder="Breakfast, snack..."]').fill('Undo overlap');
-    await dialog.locator('input[inputmode="tel"]').first().fill('123');
-    await dialog.getByRole('button', { name: 'Track' }).click();
-    await expect(page.getByText('Undo overlap')).toBeVisible({ timeout: 10000 });
+    await addDirectEntry(page, { name: 'Undo overlap', kcal: 123 });
+    await expect(entryRow(page, 'Undo overlap')).toBeVisible({ timeout: 10000 });
 
-    await page.getByRole('button', { name: 'Delete entry' }).first().click();
+    // Rows are read-only; deleting goes through the entry's page and returns to Today with the toast.
+    await entryRow(page, 'Undo overlap').first().click();
+    await page.getByTestId('meal-delete').click();
+    await page.getByTestId('meal-delete-confirm').click();
+    await expect(page.getByTestId('tab-bar')).toBeVisible({ timeout: 10000 });
     // Scope Undo to the toast and match its label exactly. Accessible-name
     // matching is substring-based and case-insensitive, so a bare
     // `{ name: 'Undo' }` on the page also matches the entry button named
@@ -225,30 +198,27 @@ test.describe('Mobile shell (redesign)', () => {
     // because handleDelete() shows the toast before the invalidated entry
     // query has refetched the row away. That is a strict-mode violation, not a
     // wait: the locator resolves to 2 elements.
-    const toast = page.locator('[role="status"] > div').first();
+    const toast = page.getByTestId('toast').first();
     const undo = toast.getByRole('button', { name: 'Undo', exact: true });
     await expect(undo).toBeVisible({ timeout: 10000 });
 
-    const fabBox = await page.getByRole('button', { name: 'Add food' }).boundingBox();
+    const barBox = await page.getByTestId('tab-bar').boundingBox();
     const toastBox = await toast.boundingBox();
-    expect(fabBox).not.toBeNull();
+    expect(barBox).not.toBeNull();
     expect(toastBox).not.toBeNull();
-    // The toast stack sits fully above the FAB, so Undo stays tappable.
-    expect(toastBox!.y + toastBox!.height).toBeLessThanOrEqual(fabBox!.y);
+    // The toast sits fully above the bar (and so above the + beside it).
+    expect(toastBox!.y + toastBox!.height).toBeLessThanOrEqual(barBox!.y);
 
     await ctx.close();
   });
 
-  test('account tab reaches logout in one tap', async ({ browser }) => {
+  test('settings reaches sign out in two taps', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: MOBILE_VIEWPORT });
     const page = await ctx.newPage();
     await login(page);
 
-    // Account is its own tab, so /account is one tap from anywhere — it is not
-    // reached by going through Settings.
-    await page.getByRole('link', { name: 'Account' }).click();
-    await page.waitForURL(/\/account/, { timeout: 10000 });
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await openTab(page, 'settings');
+    await page.getByTestId('sign-out').click();
     await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
     await ctx.close();
   });

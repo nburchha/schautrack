@@ -1,6 +1,14 @@
 {
   "account": {
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "off": "Desactivado",
+    "on": "Activado",
+    "rows": {
+      "email": "Correo electrónico",
+      "passkeys": "Claves de acceso",
+      "password": "Contraseña",
+      "twoFactor": "Autenticación en dos pasos"
+    }
   },
   "i18n": {
     "language": "Idioma",
@@ -173,7 +181,8 @@
       "notes": "Notas",
       "updateFailed": "No se pudo actualizar el uso compartido",
       "savedfoods": "Elementos de acceso rápido"
-    }
+    },
+    "viewDay": "Ver día"
   },
   "data": {
     "heading": "Datos",
@@ -338,5 +347,51 @@
     "heading": "Registrar grasa corporal",
     "description": "Registra un porcentaje de grasa corporal en cada pesaje. Aporta masa magra/grasa y un presupuesto calórico más preciso.",
     "toggleFailed": "Error al actualizar el ajuste"
+  },
+  "root": {
+    "accountSecurity": "Cuenta y seguridad",
+    "deleteAccount": "Eliminar cuenta",
+    "display": "Pantalla",
+    "favorites": "Favoritos",
+    "legal": "Legal",
+    "nutrition": "Objetivos nutricionales",
+    "signOut": "Cerrar sesión",
+    "tracking": "Seguimiento",
+    "units": "Unidades"
+  },
+  "linked": {
+    "empty": "Aún no hay nadie vinculado. Vincula una cuenta para ver los días del otro.",
+    "invite": "Vincular a alguien",
+    "notFound": "Esta cuenta vinculada ya no está disponible.",
+    "nothingShared": "{{label}} aún no comparte nada contigo.",
+    "people": "Personas",
+    "requests": "Solicitudes",
+    "slots": "Vínculos disponibles: {{n}}",
+    "title": "Cuenta vinculada",
+    "sharing": {
+      "intro": "Lo que compartes con {{label}} (solo lectura):",
+      "label": "Etiqueta",
+      "remove": "Quitar vínculo",
+      "removeBody": "Ya no veréis los días del otro.",
+      "removeTitle": "¿Quitar el vínculo con {{label}}?",
+      "title": "Compartir"
+    }
+  },
+  "display": {
+    "reduceTransparency": "Reducir transparencia",
+    "reduceTransparencyHint": "Sustituye el cristal esmerilado de la barra de pestañas y los avisos por fondos sólidos."
+  },
+  "timezone": {
+    "empty": "Ninguna zona horaria coincide.",
+    "search": "Buscar zonas horarias"
+  },
+  "favorites": {
+    "add": "Nuevo favorito",
+    "delete": "Eliminar favorito",
+    "emoji": "Emoji",
+    "empty": "Aún no hay favoritos. Guarda una entrada como favorita desde su página o toca + para añadir uno.",
+    "name": "Nombre",
+    "notFound": "Este favorito ya no existe.",
+    "save": "Añadir"
   }
 }

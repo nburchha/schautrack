@@ -76,7 +76,7 @@ test.describe('Session and Token Expiry', () => {
     const page = await context.newPage();
 
     try {
-      await page.goto('/dashboard');
+      await page.goto('/today');
       // Wait for SPA to mount, fetch /api/me (401), and redirect
       await page.waitForTimeout(3000);
 

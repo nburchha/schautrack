@@ -8,8 +8,10 @@
     "toggleMenu": "Menü ein-/ausblenden"
   },
   "nav": {
+    "addFood": "Essen hinzufügen",
     "admin": "Admin",
     "dashboard": "Dashboard",
+    "primary": "Hauptnavigation",
     "today": "Heute",
     "plan": "Plan",
     "settings": "Einstellungen",
@@ -17,7 +19,8 @@
     "logout": "Abmelden",
     "login": "Anmelden",
     "register": "Registrieren",
-    "account": "Konto"
+    "account": "Konto",
+    "trends": "Trends"
   },
   "footer": {
     "tagline": "Ein Tag nach dem anderen",
@@ -110,9 +113,9 @@
         "body": "Kalorien eintippen, Barcode scannen oder ein Foto machen und die KI schätzen lassen — wie es am schnellsten geht. Was du oft isst, wird zum Favoriten mit einem Tipp.",
         "bodyNoAi": "Kalorien eintippen oder Barcode scannen — wie es schneller geht. Was du oft isst, wird zum Favoriten mit einem Tipp.",
         "eyebrow": "Dashboard",
-        "title": "Drei Wege, eine Mahlzeit zu erfassen",
+        "title": "Drei Wege, einen Eintrag zu erfassen",
         "artNoAi": "Ein Eingabefeld über zwei Wegen, Essen hinzuzufügen: tippen, Barcode",
-        "titleNoAi": "Zwei Wege, eine Mahlzeit zu erfassen"
+        "titleNoAi": "Zwei Wege, einen Eintrag zu erfassen"
       },
       "plan": {
         "art": "Eine Gewichtslinie, die zu einer Zielmarke fällt",
@@ -133,5 +136,17 @@
         "title": "Ein Tag nach dem anderen"
       }
     }
+  },
+  "actions": {
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "chooseAction": "Aktion wählen",
+    "close": "Schließen"
+  },
+  "search": {
+    "clear": "Suche löschen"
+  },
+  "day": {
+    "yesterday": "Gestern"
   }
 }

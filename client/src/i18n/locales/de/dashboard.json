@@ -53,7 +53,7 @@
     "editLabelAriaLabel": "Bezeichnung für {{label}} bearbeiten",
     "clickToEditLabelTitle": "Klicken, um die Bezeichnung zu bearbeiten",
     "toastUpdateLabelFailed": "Bezeichnung konnte nicht aktualisiert werden",
-    "noNutrientsTracked": "Keine Nährwerte getrackt.",
+    "noNutrientsTracked": "Keine Nährwerte erfasst.",
     "enableTrackingLink": "Tracking in den Einstellungen aktivieren.",
     "todayLabel": "Heute",
     "entriesDateAndLabel": "{{date}} — {{label}}",
@@ -83,10 +83,11 @@
     "aiLimitReachedTitle": "Tägliches KI-Limit erreicht",
     "estimateAiTitle": "Mit KI schätzen",
     "scanBarcodeLabel": "Barcode scannen",
-    "saveAsQuickAddLabel": "Als Schnellzugriff speichern",
-    "saveAsTemplateTitle": "Als Vorlage für Schnellzugriff speichern",
+    "saveAsQuickAddLabel": "Als Favorit speichern",
+    "saveAsTemplateTitle": "Als Vorlage für Favoriten speichern",
     "addNameAndValuesFirstTitle": "Erst Name und Werte hinzufügen",
-    "trackButton": "Tracken",
+    "sectionKcal": "{{kcal}} kcal",
+    "trackButton": "Erfassen",
     "emptyList": "Keine Einträge für diesen Tag.",
     "deleteEntryAriaLabel": "Eintrag löschen",
     "deleteTitle": "Löschen",
@@ -94,11 +95,11 @@
     "unnamedEntryFallback": "Eintrag",
     "toastInvalidCalorieAmount": "Ungültiger Kalorienwert",
     "toastInvalidMacroValue": "Ungültiger Wert für {{macro}}",
-    "toastTracked": "Eintrag getrackt",
-    "toastTrackFailed": "Eintrag konnte nicht getrackt werden",
+    "toastTracked": "Eintrag erfasst",
+    "toastTrackFailed": "Eintrag konnte nicht erfasst werden",
     "toastSavedFood": "\"{{name}}\" gespeichert",
     "toastSaveFoodFailed": "Lebensmittel konnte nicht gespeichert werden",
-    "toastSavedAsQuickAdd": "\"{{name}}\" als Schnellzugriff gespeichert",
+    "toastSavedAsQuickAdd": "\"{{name}}\" als Favorit gespeichert",
     "toastSaveFailed": "Speichern fehlgeschlagen",
     "toastUpdateFailed": "Eintrag konnte nicht aktualisiert werden",
     "toastDeleted": "Eintrag gelöscht",
@@ -152,7 +153,7 @@
   },
   "meal": {
     "addPage": {
-      "back": "Zurück zur Mahlzeit",
+      "back": "Zurück zum Eintrag",
       "title": "Komponente hinzufügen",
       "add": "Hinzufügen",
       "toastAdded": "{{name}} hinzugefügt",
@@ -162,7 +163,7 @@
     "components": {
       "add": "Komponente",
       "adHoc": "Ad hoc",
-      "confirmRemove": "{{name}} aus dieser Mahlzeit entfernen?",
+      "confirmRemove": "{{name}} aus diesem Eintrag entfernen?",
       "confirmRemoveAction": "Entfernen",
       "editGrams": "Gramm von {{name}} ändern",
       "gramsLabel": "Gramm von {{name}}",
@@ -170,14 +171,17 @@
       "per100g": "{{kcal}} kcal pro 100 g",
       "remove": "{{name}} entfernen",
       "removeTitle": "Komponente entfernen",
-      "share": "{{percent}} % der Kalorien der Mahlzeit",
+      "share": "{{percent}} % der Kalorien des Eintrags",
       "title": "Komponenten"
     },
+    "deleteConfirm": "Diesen Eintrag löschen?",
+    "deleteEntry": "Eintrag löschen",
     "direct": {
       "body": "Dieser Eintrag hat keine Komponenten. Seine Werte wurden direkt eingetragen.",
       "title": "Als Summe eingetragen"
     },
-    "lastComponentHint": "Wird die letzte Komponente entfernt, bleiben die Summen als direkt eingetragene Mahlzeit erhalten.",
+    "lastComponentHint": "Wird die letzte Komponente entfernt, bleiben die Summen als Direkteintrag erhalten.",
+    "nameLabel": "Name",
     "notFound": "Dieser Eintrag existiert nicht (mehr).",
     "sharedBy": "Eintrag von {{label}}",
     "summary": {
@@ -189,11 +193,12 @@
     },
     "toastDeleteFailed": "Komponente konnte nicht entfernt werden",
     "toastUpdateFailed": "Menge konnte nicht geändert werden",
-    "untitled": "Mahlzeit",
+    "untitled": "Eintrag",
     "timeLabel": "Essenszeitpunkt",
     "toastTimeFailed": "Uhrzeit konnte nicht geändert werden"
   },
   "notes": {
+    "addNote": "Notiz hinzufügen",
     "sectionTitle": "Notizen",
     "savingIndicator": "Speichert...",
     "charCount_one": "{{count}}/10000",
@@ -327,28 +332,28 @@
     }
   },
   "savedFoods": {
-    "sectionTitle": "Schnellzugriff",
+    "sectionTitle": "Favoriten",
     "manageButton": "Verwalten",
     "moreButton": "+ mehr",
     "lessButton": "− weniger",
-    "modalTitle": "Gespeicherte Lebensmittel",
+    "modalTitle": "Favoriten",
     "searchPlaceholder": "Suchen…",
     "newButton": "+ Neu",
     "draftNamePlaceholder": "Name (z. B. Haferbrei)",
     "cancelButton": "Abbrechen",
     "noMatches": "Keine Treffer.",
-    "emptyState": "Noch keine gespeicherten Lebensmittel. Nutze den Button \"Speichern\" im Eintragsformular oder klicke auf \"+ Neu\".",
+    "emptyState": "Noch keine Favoriten. Nutze den Button \"Speichern\" im Eintragsformular oder klicke auf \"+ Neu\".",
     "changeEmojiTitle": "Emoji ändern",
-    "deleteSavedFoodAriaLabel": "Gespeichertes Lebensmittel löschen",
+    "deleteSavedFoodAriaLabel": "Favorit löschen",
     "undoLabel": "Rückgängig",
-    "chipTooltipBase": "Tippen, um {{name}} zu tracken",
+    "chipTooltipBase": "Tippen, um {{name}} zu erfassen",
     "chipTooltipDetails": " — {{details}}",
     "chipTooltipHint": " · Gedrückt halten oder Umschalt+Eingabe für Menge",
     "chooseQuantityAriaLabel": "Menge für {{name}} auswählen",
-    "logQuantityButton": "{{count}}× tracken",
-    "toastTracked_one": "{{name}} getrackt",
-    "toastTracked_other": "{{count}}× {{name}} getrackt",
-    "toastTrackFailed": "Tracken fehlgeschlagen",
+    "logQuantityButton": "{{count}}× erfassen",
+    "toastTracked_one": "{{name}} erfasst",
+    "toastTracked_other": "{{count}}× {{name}} erfasst",
+    "toastTrackFailed": "Erfassen fehlgeschlagen",
     "toastUndoFailed": "Rückgängig machen fehlgeschlagen",
     "toastSaveFailed": "Speichern fehlgeschlagen",
     "toastNameRequired": "Name ist erforderlich",
@@ -356,8 +361,8 @@
     "toastDeleted": "{{name}} gelöscht",
     "toastRestoreFailed": "Wiederherstellung fehlgeschlagen",
     "toastDeleteFailed": "Löschen fehlgeschlagen",
-    "logQuantityButton_one": "{{count}}× tracken",
-    "logQuantityButton_other": "{{count}}× tracken",
+    "logQuantityButton_one": "{{count}}× erfassen",
+    "logQuantityButton_other": "{{count}}× erfassen",
     "addButton": "Hinzufügen",
     "toastInvalidValue": "Gib für jeden ausgefüllten Wert eine Zahl ein.",
     "sharedHeading": "Mit dir geteilt",
@@ -382,6 +387,9 @@
     "title": "Tagesübersicht Ernährung"
   },
   "todos": {
+    "manageTitle": "Todos verwalten",
+    "removeTitle": "„{{name}}“ entfernen?",
+    "scheduleLabel": "Wiederholung",
     "sectionTitle": "Todos",
     "progressCount": "{{completed}}/{{total}}",
     "doneButton": "Fertig",
@@ -421,22 +429,93 @@
     }
   },
   "weight": {
+    "bodyFatLabel": "Körperfett",
+    "noneYet": "Nicht erfasst",
+    "save": "Speichern",
     "sectionTitle": "Gewicht",
     "daysAgo_one": "vor 1 Tag",
     "daysAgo_other": "vor {{count}} Tagen",
     "weightInUnitAriaLabel": "Gewicht in {{unit}}",
     "deleteEntryTitle": "Gewichtseintrag löschen",
     "deleteButton": "Löschen",
-    "toastTracked": "Gewicht getrackt",
+    "toastTracked": "Gewicht erfasst",
     "toastSaveFailed": "Gewicht konnte nicht gespeichert werden",
     "toastDeleteFailed": "Gewicht konnte nicht gelöscht werden",
     "bodyFatAriaLabel": "Körperfettanteil",
     "bodyFatNeedsWeight": "Körperfett %: trag zuerst oben ein Gewicht ein, dann wird es freigeschaltet.",
-    "toastBodyFatTracked": "Körperfett getrackt",
+    "toastBodyFatTracked": "Körperfett erfasst",
     "toastBodyFatCleared": "Körperfett entfernt",
     "toastBodyFatInvalid": "Körperfett muss zwischen 0 und {{max}} % liegen",
     "toastBodyFatSaveFailed": "Körperfett konnte nicht gespeichert werden",
     "bodyFatHint": "Das zweite Feld ist dein Körperfettanteil in %, falls deine Waage ihn misst.",
     "bodyFatPlaceholder": "% Fett"
+  },
+  "add": {
+    "addFavorite": "{{name}} hinzufügen",
+    "addToBasket": "Hinzufügen",
+    "aiUses": "Foto-Schätzungen heute übrig",
+    "back": "Zurück",
+    "basketSummary_one": "{{count}} Position · {{kcal}} kcal",
+    "basketSummary_other": "{{count}} Positionen · {{kcal}} kcal",
+    "date": "Datum",
+    "done": "Fertig",
+    "howMuch": "Wie viel?",
+    "log": "Eintragen",
+    "manual": "Manuell eingeben",
+    "noFavorites": "Noch keine Favoriten. Speichere einen Eintrag als Favorit, um ihn hier zu finden.",
+    "presets": "Portionsgrößen",
+    "removeLine": "{{name}} entfernen",
+    "toastLogged_one": "{{count}} Eintrag gespeichert",
+    "toastLogged_other": "{{count}} Einträge gespeichert",
+    "when": "Wann",
+    "whenFooter": "Lass die Uhrzeit leer, um den Moment des Eintragens zu verwenden."
+  },
+  "calendar": {
+    "nextMonth": "Nächster Monat",
+    "open": "Kalender öffnen",
+    "previousMonth": "Vorheriger Monat",
+    "title": "Kalender"
+  },
+  "dayPart": {
+    "breakfast": "Frühstück",
+    "dinner": "Abendessen",
+    "late": "Spätabends",
+    "lunch": "Mittagessen",
+    "snack": "Snack"
+  },
+  "week": {
+    "next": "Nächste Woche",
+    "previous": "Vorherige Woche"
+  },
+  "trends": {
+    "range": {
+      "label": "Zeitraum",
+      "month": "Monat",
+      "sixMonths": "6 Monate",
+      "week": "Woche"
+    },
+    "rows": {
+      "calendar": "Kalender",
+      "goal": "Gewichtsziel"
+    },
+    "calendar": {
+      "hint": "Tippe auf einen Tag, um ihn unter „Heute“ zu öffnen."
+    },
+    "calories": {
+      "bar": "{{date}}: {{kcal}} kcal",
+      "barNone": "{{date}}: nichts erfasst",
+      "empty": "In diesem Zeitraum wurde noch nichts erfasst.",
+      "goalLine": "Ziel {{kcal}} kcal",
+      "insight": "Durchschnitt {{avg}} kcal an erfassten Tagen. Erfasste Tage: {{logged}}, im Ziel: {{onTarget}}.",
+      "title": "Kalorien"
+    },
+    "weight": {
+      "down": "{{value}} {{unit}} weniger zwischen erster und letzter Wägung in diesem Zeitraum.",
+      "empty": "In diesem Zeitraum gibt es noch keine Wägungen.",
+      "single": "Bisher eine Wägung: {{value}} {{unit}}.",
+      "steady": "Unverändert zwischen erster und letzter Wägung in diesem Zeitraum.",
+      "title": "Gewicht",
+      "up": "{{value}} {{unit}} mehr zwischen erster und letzter Wägung in diesem Zeitraum."
+    }
   }
 }

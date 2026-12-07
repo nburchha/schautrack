@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-// Small uppercase section header used instead of card headers app-wide.
+// Small section header used by the pages that have not moved to ListSection yet.
 export function SectionLabel({ children, right, className }: {
   children: React.ReactNode;
   right?: React.ReactNode;
@@ -8,7 +8,7 @@ export function SectionLabel({ children, right, className }: {
 }) {
   return (
     <div className={cn('flex items-center justify-between gap-2 pb-2.5', className)}>
-      <h3 className="font-display text-[13px] font-bold tracking-wide text-[#c3ccdd]">{children}</h3>
+      <h3 className="text-footnote uppercase tracking-wide text-label-2">{children}</h3>
       {right}
     </div>
   );

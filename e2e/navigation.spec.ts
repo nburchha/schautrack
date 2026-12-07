@@ -11,7 +11,7 @@ test.describe('Navigation', () => {
 
     // Click Today (sidebar — the redesign renamed the Dashboard nav item)
     await page.getByRole('link', { name: 'Today' }).click();
-    await expect(page).toHaveURL(/\/dashboard/, { timeout: 5000 });
+    await expect(page).toHaveURL(/\/today/, { timeout: 5000 });
   });
 
   test('footer links work', async ({ page }) => {

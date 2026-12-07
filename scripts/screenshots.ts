@@ -1,13 +1,15 @@
 /**
- * Captures the README screenshots from the seeded demo account.
+ * Captures the README screenshots from the seeded demo account, in light and
+ * dark, on a desktop and a phone viewport.
  *
  *   npm run screenshots          # stack + seed + capture (see package.json)
  *   npx tsx scripts/screenshots.ts   # capture only, against a running stack
  *
- * Writes docs/screenshots/*.png. hero.png is composed from the full desktop
- * dashboard capture and two mobile viewport captures.
+ * Writes docs/screenshots/{name}-{desktop|mobile}-{light|dark}.png:
+ * today, add-sheet, entry, trends, settings and person (a linked account's
+ * read-only day). hero.png is composed from the light captures.
  */
-import { chromium, type Page, type Browser } from '@playwright/test';
+import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'fs';
 
 const BASE = process.env.SCREENSHOT_BASE_URL || 'http://localhost:3001';
@@ -15,8 +17,22 @@ const OUT = 'docs/screenshots';
 const EMAIL = 'demo@schautrack.app';
 const PASSWORD = 'demo1234demo';
 
-const DESKTOP = { width: 1280, height: 900 };
-const MOBILE = { width: 390, height: 844 };
+type Scheme = 'light' | 'dark';
+type Device = 'desktop' | 'mobile';
+
+const DEVICES: Record<Device, { viewport: { width: number; height: number }; deviceScaleFactor: number; isMobile: boolean; hasTouch: boolean }> = {
+  desktop: { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, isMobile: false, hasTouch: false },
+  mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+};
+
+/**
+ * Wait for the view to stop moving. Rings and bars animate on mount, so a
+ * capture taken too early freezes them mid-sweep.
+ */
+async function settle(page: Page) {
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForTimeout(1200);
+}
 
 async function login(page: Page) {
   await page.goto(`${BASE}/login`);
@@ -26,83 +42,112 @@ async function login(page: Page) {
   const captcha = page.getByLabel(/captcha|challenge/i).first();
   if (await captcha.isVisible({ timeout: 800 }).catch(() => false)) await captcha.fill('1');
   await page.getByRole('button', { name: 'Log In', exact: true }).click();
-  await page.waitForURL(/dashboard/, { timeout: 20000 });
+  await page.waitForURL(/\/today/, { timeout: 20000 });
+  // A first login opens the welcome sheet over everything; dismiss it for good.
+  const welcome = page.getByTestId('welcome-tour-close');
+  if (await welcome.isVisible({ timeout: 2500 }).catch(() => false)) {
+    await welcome.click();
+    await page.getByTestId('welcome-tour').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  }
   await settle(page);
 }
 
-/**
- * Wait for the view to stop moving. The rings and macro bars animate their
- * width/stroke on mount, so capturing too early freezes them mid-sweep.
- */
-async function settle(page: Page) {
-  await page.waitForLoadState('networkidle').catch(() => {});
-  await page.waitForTimeout(1200);
-}
+/** Locator.isVisible() does not wait; this does, up to `ms`. */
+const appears = (l: ReturnType<Page['locator']>, ms = 5000) => l.waitFor({ timeout: ms }).then(() => true, () => false);
 
-async function shot(page: Page, name: string, fullPage = false) {
+async function shot(page: Page, name: string, device: Device, scheme: Scheme, fullPage = false) {
   await settle(page);
-  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage });
-  console.log(`  ${OUT}/${name}.png${fullPage ? ' (full page)' : ''}`);
+  const file = `${OUT}/${name}-${device}-${scheme}.png`;
+  await page.screenshot({ path: file, fullPage });
+  console.log(`  ${file}`);
 }
 
-/**
- * Crop from the top of the page down to the bottom of `endAt`, so the hero
- * ends on a section boundary instead of slicing a card in half. Falls back to
- * a plain viewport shot if the anchor isn't on the page.
- */
-async function shotThrough(page: Page, name: string, endAt: string) {
+async function captureSet(context: BrowserContext, device: Device, scheme: Scheme) {
+  const page = await context.newPage();
+  await login(page);
+  const shoot = (name: string, fullPage = false) => shot(page, name, device, scheme, fullPage);
+
+  // Today
+  await page.goto(`${BASE}/today`);
+  await shoot('today');
+
+  // Entry detail: the first row of the day.
+  const row = page.getByTestId('entry-row').first();
+  if (await appears(row)) {
+    await row.click();
+    await page.getByTestId('meal-title').waitFor({ timeout: 10000 });
+    await shoot('entry');
+  }
+
+  // Add sheet, with the favorites visible. The phone has a floating button; the sidebar has its own.
+  await page.goto(`${BASE}/today`);
   await settle(page);
-  const box = await page.locator(endAt).first().boundingBox().catch(() => null);
-  const clip = box ? { x: 0, y: 0, width: page.viewportSize()!.width, height: Math.ceil(box.y + box.height + 10) } : undefined;
-  // fullPage as well, or a clip taller than the viewport gets capped at the fold.
-  await page.screenshot({ path: `${OUT}/${name}.png`, clip, fullPage: true });
-  console.log(`  ${OUT}/${name}.png${clip ? ` (cropped to ${clip.height}px)` : ''}`);
-}
+  const add = device === 'mobile' ? page.getByTestId('add-button') : page.getByTestId('sidebar-add');
+  await add.click();
+  await page.getByRole('dialog').first().waitFor({ timeout: 10000 });
+  await shoot('add-sheet');
 
+  // Trends
+  await page.goto(`${BASE}/trends`);
+  await page.getByTestId('trends-page').waitFor({ timeout: 10000 });
+  await shoot('trends', true);
+
+  // Settings
+  await page.goto(`${BASE}/settings`);
+  await page.getByTestId('settings-root').waitFor({ timeout: 10000 });
+  await shoot('settings', true);
+
+  // A linked account's read-only day.
+  await page.goto(`${BASE}/settings/linked`);
+  const person = page.locator('[data-testid^="link-open-"]').first();
+  if (await appears(person)) {
+    await person.click();
+    await page.getByTestId('person-day').waitFor({ timeout: 10000 });
+    await shoot('person');
+  } else {
+    console.log('  (no linked account on the demo user; skipping person)');
+  }
+
+  await page.close();
+}
 
 /**
  * Compose the README hero: the desktop app with two phones in front of it.
  *
  * Rendered as a page and screenshotted rather than stitched with an image
  * library — the browser is already here, and CSS gives us rounded corners,
- * bezels and shadows for free. Both source images are inlined so the page has
- * no external requests to wait on.
+ * bezels and shadows for free. Source images are inlined so the page has no
+ * external requests to wait on.
  */
 async function composeHero(browser: Browser) {
   const inline = (file: string) => `data:image/png;base64,${readFileSync(`${OUT}/${file}`).toString('base64')}`;
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { width: 1600px; height: 900px; background: #04060d; display: grid; place-items: center; }
-    /* Same glows as the app's own background, so the frame feels like part of it. */
+    body { width: 1600px; height: 900px; background: #f2f2f7; display: grid; place-items: center; }
     .stage {
       position: relative; width: 1600px; height: 900px; overflow: hidden;
-      background:
-        radial-gradient(circle at 76% 6%, rgba(168, 85, 247, 0.17), transparent 46%),
-        radial-gradient(circle at 10% 92%, rgba(14, 165, 233, 0.14), transparent 44%),
-        linear-gradient(160deg, #060a16 0%, #080e1f 55%, #05070f 100%);
+      background: linear-gradient(160deg, #eef3ee 0%, #f2f2f7 55%, #e7efe9 100%);
     }
     .desktop {
       position: absolute; right: 60px; top: 130px; width: 1010px; height: 616px;
       overflow: hidden; border-radius: 18px;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.09), 0 40px 90px rgba(0,0,0,0.7);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 40px 90px rgba(0,0,0,0.28);
     }
     .desktop img { width: 100%; display: block; }
-    /* No fixed height: at this width the phone screenshot fits whole, so the
-       frame never cuts through a card. */
     .phone {
       position: absolute; width: 250px; overflow: hidden;
-      border-radius: 38px; border: 8px solid #0d1226; background: #0d1226;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.11), 0 34px 74px rgba(0,0,0,0.75);
+      border-radius: 38px; border: 8px solid #1c1c1e; background: #1c1c1e;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.2), 0 34px 74px rgba(0,0,0,0.38);
     }
     .phone img { width: 100%; display: block; }
     .phone-back { left: 70px; top: 140px; }
     .phone-front { left: 310px; top: 285px; }
   </style></head><body>
     <div class="stage">
-      <div class="desktop"><img src="${inline('dashboard-desktop.png')}"></div>
-      <div class="phone phone-back"><img src="${inline('dashboard-mobile.png')}"></div>
-      <div class="phone phone-front"><img src="${inline('add-sheet-mobile.png')}"></div>
+      <div class="desktop"><img src="${inline('today-desktop-light.png')}"></div>
+      <div class="phone phone-back"><img src="${inline('today-mobile-light.png')}"></div>
+      <div class="phone phone-front"><img src="${inline('add-sheet-mobile-light.png')}"></div>
     </div>
   </body></html>`;
 
@@ -118,41 +163,21 @@ async function composeHero(browser: Browser) {
   const browser = await chromium.launch();
   console.log(`capturing from ${BASE}`);
 
-  // ---- desktop -----------------------------------------------------------
-  const desktop = await browser.newPage({ viewport: DESKTOP, deviceScaleFactor: 2 });
-  await desktop.goto(`${BASE}/`);
-  await shot(desktop, 'landing-desktop');
+  for (const scheme of ['light', 'dark'] as Scheme[]) {
+    // The landing page is a guest page: no session needed.
+    const guest = await browser.newContext({ ...DEVICES.desktop, colorScheme: scheme });
+    const landing = await guest.newPage();
+    await landing.goto(`${BASE}/`);
+    await shot(landing, 'landing', 'desktop', scheme);
+    await guest.close();
 
-  await login(desktop);
-  await shot(desktop, 'dashboard-desktop', true);
-  // Keep the historical standalone dashboard.png ending on a whole card.
-  await shotThrough(desktop, 'dashboard', 'section:has-text("Timeline")');
-
-  await desktop.goto(`${BASE}/plan`);
-  await shot(desktop, 'plan-desktop', true);
-
-  await desktop.goto(`${BASE}/settings`);
-  await shot(desktop, 'settings-desktop', true);
-
-  // ---- mobile ------------------------------------------------------------
-  const mobile = await browser.newPage({ viewport: MOBILE, deviceScaleFactor: 3 });
-  await login(mobile);
-  await shot(mobile, 'dashboard-mobile');
-
-  await mobile.goto(`${BASE}/plan`);
-  await shot(mobile, 'plan-mobile', true);
-
-  await mobile.goto(`${BASE}/settings`);
-  await shot(mobile, 'settings-mobile');
-
-  // The add sheet, with the quick-add chips visible.
-  await mobile.goto(`${BASE}/dashboard`);
-  await settle(mobile);
-  await mobile.getByRole('button', { name: 'Add food' }).click();
-  await mobile.getByRole('dialog', { name: 'Add food' }).waitFor({ timeout: 10000 });
-  await shot(mobile, 'add-sheet-mobile');
+    for (const device of ['desktop', 'mobile'] as Device[]) {
+      const context = await browser.newContext({ ...DEVICES[device], colorScheme: scheme });
+      await captureSet(context, device, scheme);
+      await context.close();
+    }
+  }
 
   await composeHero(browser);
-
   await browser.close();
 })();

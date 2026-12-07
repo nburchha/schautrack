@@ -118,7 +118,7 @@ test.describe('Legal Pages', () => {
     await submit.click();
     await page.getByLabel('Captcha').fill('bypass');
     await page.getByRole('button', { name: 'Create Account' }).click();
-    await page.waitForURL(/\/(verify-email|dashboard)/, { timeout: 15000 });
+    await page.waitForURL(/\/(verify-email|today)/, { timeout: 15000 });
 
     const stamps = psql(
       `SELECT (legal_accepted_at IS NOT NULL) AND (health_consent_at IS NOT NULL) FROM users WHERE email = 'e2e-consent@test.local'`

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useDashboardStore } from '@/stores/dashboardStore';
@@ -6,11 +6,17 @@ import { useSSE } from '@/hooks/useSSE';
 import { setOn401 } from '@/api/client';
 import { queryClient } from './main';
 import Toaster from '@/components/ui/Toaster';
-import StepUpModal from '@/components/StepUpModal';
+import { lazyRoute } from '@/lib/lazyRoute';
+import { useEverTrue } from '@/lib/useEverTrue';
+import { useStepUpStore } from '@/stores/stepUpStore';
 import AppRouter from './router';
 import i18n, { isSupportedLanguage } from '@/i18n';
 
+// Code-split: the modal is only ever needed once a sensitive action asks to re-authenticate.
+const StepUpModal = lazyRoute(() => import('@/components/StepUpModal'));
+
 export default function App() {
+  const mountStepUp = useEverTrue(useStepUpStore((s) => s.pending !== null));
   const { fetchUser, isInitialized, user, clearUser } = useAuthStore();
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
@@ -48,7 +54,11 @@ export default function App() {
     <>
       {user && <SSEProvider />}
       <Toaster />
-      <StepUpModal />
+      {mountStepUp && (
+        <Suspense fallback={null}>
+          <StepUpModal />
+        </Suspense>
+      )}
       {isInitialized ? <AppRouter /> : <LoadingScreen />}
     </>
   );

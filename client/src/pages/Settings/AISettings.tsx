@@ -95,7 +95,7 @@ export default function AISettings({ user, onSave }: Props) {
         )}
       </div>
       <div className="border-t border-border pt-3 mt-3 flex flex-col gap-2">
-        <Button type="button" variant="destructive" className="w-full" onClick={handleClear} loading={loading}>{t('ai.clearAll')}</Button>
+        <Button type="button" variant="destructiveTinted" className="w-full" onClick={handleClear} loading={loading}>{t('ai.clearAll')}</Button>
       </div>
     </Card>
   );

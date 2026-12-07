@@ -121,7 +121,7 @@ export default function ApiTokenSettings() {
   return (
     <div className="surface overflow-hidden">
       <div className="px-4 pt-4 pb-1">
-        <h3 className="font-display text-[13px] font-bold tracking-wide text-[#c3ccdd]">
+        <h3 className="text-[13px] font-bold tracking-wide text-label-2">
           {t('apiTokens.heading')}
         </h3>
       </div>

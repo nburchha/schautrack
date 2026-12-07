@@ -90,6 +90,7 @@ test.describe('Public Pages & SEO', () => {
     const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await context.newPage();
 
+    // The retired /dashboard path still resolves (to /today), then the guard sends it on.
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
 

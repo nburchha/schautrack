@@ -1,6 +1,14 @@
 {
   "account": {
-    "logout": "Esci"
+    "logout": "Esci",
+    "off": "Disattivato",
+    "on": "Attivo",
+    "rows": {
+      "email": "Email",
+      "passkeys": "Passkey",
+      "password": "Password",
+      "twoFactor": "Autenticazione a due fattori"
+    }
   },
   "i18n": {
     "language": "Lingua",
@@ -173,7 +181,8 @@
       "notes": "Note",
       "updateFailed": "Impossibile aggiornare la condivisione",
       "savedfoods": "Elementi ad aggiunta rapida"
-    }
+    },
+    "viewDay": "Vedi giorno"
   },
   "data": {
     "heading": "Dati",
@@ -338,5 +347,51 @@
     "heading": "Monitora il grasso corporeo",
     "description": "Registra una percentuale di grasso corporeo a ogni pesata. Fornisce massa magra/grassa e un budget calorico più preciso.",
     "toggleFailed": "Aggiornamento dell’impostazione non riuscito"
+  },
+  "root": {
+    "accountSecurity": "Account e sicurezza",
+    "deleteAccount": "Elimina account",
+    "display": "Schermo",
+    "favorites": "Preferiti",
+    "legal": "Note legali",
+    "nutrition": "Obiettivi nutrizionali",
+    "signOut": "Esci",
+    "tracking": "Monitoraggio",
+    "units": "Unità"
+  },
+  "linked": {
+    "empty": "Nessuno è ancora collegato. Collega un account per vedere le rispettive giornate.",
+    "invite": "Collega qualcuno",
+    "notFound": "Questo account collegato non è più disponibile.",
+    "nothingShared": "{{label}} non condivide ancora nulla con te.",
+    "people": "Persone",
+    "requests": "Richieste",
+    "slots": "Collegamenti disponibili: {{n}}",
+    "title": "Account collegato",
+    "sharing": {
+      "intro": "Cosa condividi con {{label}} (sola lettura):",
+      "label": "Etichetta",
+      "remove": "Rimuovi collegamento",
+      "removeBody": "Non vedrete più le rispettive giornate.",
+      "removeTitle": "Rimuovere il collegamento con {{label}}?",
+      "title": "Condivisione"
+    }
+  },
+  "display": {
+    "reduceTransparency": "Riduci trasparenza",
+    "reduceTransparencyHint": "Sostituisce il vetro smerigliato della barra delle schede e degli avvisi con sfondi pieni."
+  },
+  "timezone": {
+    "empty": "Nessun fuso orario corrispondente.",
+    "search": "Cerca fusi orari"
+  },
+  "favorites": {
+    "add": "Nuovo preferito",
+    "delete": "Elimina preferito",
+    "emoji": "Emoji",
+    "empty": "Nessun preferito. Salva una voce come preferita dalla sua pagina o tocca + per aggiungerne uno.",
+    "name": "Nome",
+    "notFound": "Questo preferito non esiste più.",
+    "save": "Aggiungi"
   }
 }

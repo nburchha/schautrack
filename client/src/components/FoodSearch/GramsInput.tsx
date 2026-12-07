@@ -23,9 +23,10 @@ export function GramsInput({ value, onChange, onEnter, name, testId, autoFocus }
         type="text"
         inputMode="decimal"
         aria-label={t('foodSearch.gramsLabel', { name })}
+        aria-invalid={parseGrams(value) == null || undefined}
         className={cn(
-          'h-10 w-full rounded-md border border-input bg-muted/50 px-3 py-2 pr-8 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring tabular-nums',
-          parseGrams(value) == null && 'border-destructive',
+          'h-11 w-full rounded-[12px] border border-separator-opaque bg-cell px-4 pr-9 text-body tabular-nums text-label focus-visible:border-tint focus-visible:outline-none',
+          parseGrams(value) == null && 'border-red',
         )}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -38,7 +39,7 @@ export function GramsInput({ value, onChange, onEnter, name, testId, autoFocus }
         data-testid={testId}
         autoFocus={autoFocus}
       />
-      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">g</span>
+      <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-subheadline text-label-2">g</span>
     </div>
   );
 }
@@ -48,7 +49,7 @@ export function InvalidGramsHint({ value, className }: { value: string; classNam
   const { t } = useTranslation('dashboard');
   if (parseGrams(value) != null) return null;
   return (
-    <p className={cn('m-0 text-xs text-destructive', className)} role="alert">
+    <p className={cn('m-0 text-footnote text-red', className)} role="alert">
       {t('foodSearch.invalidGrams', { min: MIN_GRAMS, max: formatNumber(MAX_GRAMS) })}
     </p>
   );

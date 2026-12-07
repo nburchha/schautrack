@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRequireAdmin } from '@/hooks/useAuth';
 import { getAdminData, saveAdminSettings, deleteUser, createInvite, getInvites, deleteInvite } from '@/api/admin';
 import { Button } from '@/components/ui/Button';
+import { AlertDialog } from '@/components/ui/AlertDialog';
 import { useToastStore } from '@/stores/toastStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useAutosave } from '@/hooks/useAutosave';
@@ -21,13 +22,13 @@ export default function Admin() {
   const { isLoading: authLoading } = useRequireAdmin();
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['admin'], queryFn: getAdminData });
+  const [pendingDelete, setPendingDelete] = useState<number | null>(null);
 
   if (authLoading || isLoading || !data) {
     return <PageSkeleton />;
   }
 
   const handleDeleteUser = async (userId: number) => {
-    if (!confirm(t('admin.deleteUserConfirm'))) return;
     try {
       await deleteUser(userId);
       queryClient.invalidateQueries({ queryKey: ['admin'] });
@@ -50,7 +51,17 @@ export default function Admin() {
 
       <InviteManager />
 
-      <UserList users={data.users} onDelete={handleDeleteUser} />
+      <UserList users={data.users} onDelete={setPendingDelete} />
+
+      <AlertDialog
+        open={pendingDelete != null}
+        onOpenChange={(o) => { if (!o) setPendingDelete(null); }}
+        title={t('admin.deleteUserConfirm')}
+        actions={[
+          { label: t('confirmImport.cancel'), style: 'cancel' },
+          { label: t('link.remove'), style: 'destructive', testId: 'admin-delete-user-confirm', onClick: () => (pendingDelete != null ? handleDeleteUser(pendingDelete) : undefined) },
+        ]}
+      />
     </div>
   );
 }
@@ -109,7 +120,7 @@ function UserList({ users, onDelete }: { users: { id: number; email: string; ema
               {' \u00B7 '}
               {new Date(user.created_at).toLocaleDateString()}
             </span>
-            <Button size="sm" variant="destructive" onClick={() => onDelete(user.id)}>{t('admin.delete')}</Button>
+            <Button size="sm" variant="destructiveTinted" onClick={() => onDelete(user.id)}>{t('admin.delete')}</Button>
           </div>
         ))}
         {visible.length === 0 && (

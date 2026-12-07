@@ -27,7 +27,7 @@ export function QuantityStepper({ value, onChange, min = MIN_DEFAULT, max = MAX_
       role="group"
       aria-label={resolvedLabel}
       className={cn(
-        'inline-flex h-9 select-none items-stretch overflow-hidden rounded-md border border-input bg-muted/50',
+        'inline-flex h-8 select-none items-stretch overflow-hidden rounded-full bg-fill-3',
         className,
       )}
     >
@@ -36,7 +36,7 @@ export function QuantityStepper({ value, onChange, min = MIN_DEFAULT, max = MAX_
         onClick={dec}
         disabled={atMin}
         aria-label={t('quantityStepper.decrease')}
-        className="px-3 text-foreground/80 transition-colors hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer bg-transparent"
+        className="press-fade w-10 bg-transparent text-body text-tint disabled:cursor-not-allowed disabled:opacity-30"
       >
         −
       </button>
@@ -48,7 +48,7 @@ export function QuantityStepper({ value, onChange, min = MIN_DEFAULT, max = MAX_
         onClick={inc}
         disabled={atMax}
         aria-label={t('quantityStepper.increase')}
-        className="px-3 text-foreground/80 transition-colors hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer bg-transparent"
+        className="press-fade w-10 bg-transparent text-body text-tint disabled:cursor-not-allowed disabled:opacity-30"
       >
         +
       </button>

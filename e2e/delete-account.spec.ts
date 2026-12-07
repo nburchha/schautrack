@@ -33,10 +33,10 @@ test.describe('Delete Account', () => {
     await page.getByLabel('Email').fill(DELETE_EMAIL);
     await page.getByLabel('Password').fill(DELETE_PASSWORD);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL('/dashboard', { timeout: 15000 });
+    await page.waitForURL('/today', { timeout: 15000 });
 
     // Navigate to the delete account page
-    await page.goto('/delete');
+    await page.goto('/settings/delete-account');
     await page.waitForLoadState('domcontentloaded');
 
     // The delete page now shows just a confirm checkbox + button — credential

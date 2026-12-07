@@ -131,8 +131,8 @@ test('login works without 2FA after reset', async ({ browser }) => {
   await page.getByRole('button', { name: 'Log In' }).click();
 
   // Should go straight to dashboard — no TOTP prompt
-  await page.waitForURL('/dashboard', { timeout: 15000 });
-  await expect(page).toHaveURL(/\/dashboard/);
+  await page.waitForURL('/today', { timeout: 15000 });
+  await expect(page).toHaveURL(/\/today/);
 
   // TOTP input must NOT be visible
   const totpInput = page.getByLabel('2FA Code');

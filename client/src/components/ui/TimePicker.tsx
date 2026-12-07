@@ -45,11 +45,8 @@ export function TimePicker({ value, onChange, onClear, label }: {
 
   const chip = (active: boolean) =>
     cn(
-      'flex min-h-11 items-center justify-center rounded-[10px] border text-sm font-semibold tabular-nums transition-colors cursor-pointer',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-      active
-        ? 'border-primary/60 bg-primary/15 text-primary'
-        : 'border-white/10 bg-white/[0.04] text-muted-foreground hover:text-foreground hover:border-white/20',
+      'press-fade flex min-h-11 items-center justify-center rounded-[10px] text-body font-semibold tabular-nums',
+      active ? 'bg-tint text-on-tint' : 'bg-fill-3 text-label',
     );
 
   return (
@@ -60,9 +57,8 @@ export function TimePicker({ value, onChange, onClear, label }: {
         aria-label={label}
         data-testid="time-picker-trigger"
         className={cn(
-          'flex min-h-11 items-center gap-2 rounded-md border border-input bg-muted/50 px-3 text-sm transition-colors cursor-pointer',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 hover:border-ring',
-          value ? 'text-foreground font-semibold tabular-nums' : 'text-muted-foreground',
+          'press-fade flex min-h-11 items-center gap-2 rounded-[12px] bg-fill-3 px-3.5 text-body',
+          value ? 'font-semibold tabular-nums text-label' : 'text-label-2',
         )}
       >
         <svg className="size-4 shrink-0 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -75,7 +71,7 @@ export function TimePicker({ value, onChange, onClear, label }: {
       <Sheet open={open} onClose={() => setOpen(false)} title={label}>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('todos.hourLabel')}</span>
+            <span className="text-footnote uppercase tracking-wide text-label-2">{t('todos.hourLabel')}</span>
             <div role="group" aria-label={t('todos.hourLabel')} className="grid grid-cols-6 gap-1.5">
               {HOURS.map((h) => (
                 <button key={h} type="button" aria-pressed={h === hour} onClick={() => pickHour(h)} className={chip(h === hour)}>
@@ -86,7 +82,7 @@ export function TimePicker({ value, onChange, onClear, label }: {
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('todos.minuteLabel')}</span>
+            <span className="text-footnote uppercase tracking-wide text-label-2">{t('todos.minuteLabel')}</span>
             <div role="group" aria-label={t('todos.minuteLabel')} className="grid grid-cols-6 gap-1.5">
               {minutes.map((m) => (
                 <button key={m} type="button" aria-pressed={m === minute} onClick={() => pickMinute(m)} className={chip(m === minute)}>

@@ -261,7 +261,7 @@ export default function AIPhotoModal({ isOpen, onClose, onResult, enabledMacros:
                       <video ref={videoRef} autoPlay playsInline muted onPlaying={() => setCameraReady(true)} className={cameraReady ? '' : 'opacity-0'} />
                       <button
                         type="button"
-                        className="absolute bottom-3 left-1/2 -translate-x-1/2 size-12 rounded-full border-4 border-white bg-white/20 hover:bg-white/40 cursor-pointer transition-colors"
+                        className="absolute bottom-3 left-1/2 -translate-x-1/2 size-12 rounded-full border-4 border-white bg-fill-2 hover:bg-white/40 cursor-pointer transition-colors"
                         onClick={handleCapture}
                         aria-label={t('aiPhoto.capturePhotoAriaLabel')}
                       />

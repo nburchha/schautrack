@@ -7,9 +7,9 @@ import { test as base, expect, Page } from '@playwright/test';
  */
 export async function login(page: Page) {
   // If we have a valid session (from storageState), just navigate
-  await page.goto('/dashboard');
+  await page.goto('/today');
   try {
-    await page.waitForURL('/dashboard', { timeout: 5000 });
+    await page.waitForURL('/today', { timeout: 5000 });
     return;
   } catch {
     // No session — do fresh login
@@ -20,7 +20,7 @@ export async function login(page: Page) {
   await page.getByLabel('Email').fill('test@test.com');
   await page.getByLabel('Password').fill('test1234test');
   await page.getByRole('button', { name: 'Log In' }).click();
-  await page.waitForURL('/dashboard', { timeout: 15000 });
+  await page.waitForURL('/today', { timeout: 15000 });
 }
 
 export { base as test, expect };

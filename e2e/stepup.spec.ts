@@ -30,7 +30,7 @@ test.describe('Step-up auth', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL('/dashboard', { timeout: 15000 });
+    await page.waitForURL('/today', { timeout: 15000 });
   }
 
   test('fresh login grants the grace window — first sensitive action skips modal', async ({ browser }) => {
@@ -40,8 +40,8 @@ test.describe('Step-up auth', () => {
 
     // Immediately after login, step-up is fresh. Password change should go
     // through without prompting.
-    await page.goto('/account');
-    await page.waitForURL('/account');
+    await page.goto('/settings/account/password');
+    await page.waitForURL('/settings/account/password');
     await page.getByText('Change Password').scrollIntoViewIfNeeded();
 
     const newPw = 'fresh-grace-pw-1';
@@ -66,8 +66,8 @@ test.describe('Step-up auth', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.goto('/account');
-    await page.waitForURL('/account');
+    await page.goto('/settings/account/password');
+    await page.waitForURL('/settings/account/password');
 
     // Expire the step-up grace server-side (deterministic) instead of sleeping
     // past STEP_UP_TTL, so the next sensitive action re-prompts immediately.
@@ -97,8 +97,8 @@ test.describe('Step-up auth', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.goto('/account');
-    await page.waitForURL('/account');
+    await page.goto('/settings/account/password');
+    await page.waitForURL('/settings/account/password');
 
     // Expire grace server-side so the modal triggers.
     expireStepUpGrace(user.id);
@@ -123,8 +123,8 @@ test.describe('Step-up auth', () => {
     const page = await ctx.newPage();
     await login(page);
 
-    await page.goto('/account');
-    await page.waitForURL('/account');
+    await page.goto('/settings/account/password');
+    await page.waitForURL('/settings/account/password');
     expireStepUpGrace(user.id);
 
     await page.getByText('Change Password').scrollIntoViewIfNeeded();
@@ -159,7 +159,7 @@ test.describe('Step-up auth', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     await login(page);
-    await page.goto('/account');
+    await page.goto('/settings/account/password');
     expireStepUpGrace(user.id);
 
     await page.getByText('Change Password').scrollIntoViewIfNeeded();
@@ -183,7 +183,7 @@ test.describe('Step-up auth', () => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();
     await login(page);
-    await page.goto('/account');
+    await page.goto('/settings/account/password');
     expireStepUpGrace(user.id);
 
     await page.getByText('Change Password').scrollIntoViewIfNeeded();

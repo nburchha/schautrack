@@ -36,7 +36,7 @@ test.describe('Welcome tour', () => {
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
   }
 
   test('opens by itself on the first login and closes for good', async ({ browser }) => {
@@ -47,7 +47,7 @@ test.describe('Welcome tour', () => {
 
     const tour = page.getByTestId('welcome-tour');
     await expect(tour).toBeVisible({ timeout: 10000 });
-    await expect(tour.getByText('One day at a time')).toBeVisible();
+    await expect(tour.getByRole('heading', { name: 'One day at a time' })).toBeAttached();
     await expect(tour.getByText('1 of 5')).toBeVisible();
 
     await page.getByTestId('welcome-tour-close').click();
@@ -55,7 +55,7 @@ test.describe('Welcome tour', () => {
 
     // Dismissal is persisted, so a reload must not bring it back.
     await page.reload();
-    await page.waitForURL(/\/dashboard/);
+    await page.waitForURL(/\/today/);
     await expect(page.getByTestId('welcome-tour')).toHaveCount(0, { timeout: 5000 });
     expect(completedAt()).not.toBe('');
 
@@ -113,7 +113,7 @@ test.describe('Welcome tour', () => {
     await expect(page.getByTestId('welcome-tour')).toHaveCount(0, { timeout: 5000 });
 
     await page.goto(`${baseURL}/settings`);
-    await expect(page.getByTestId('settings-page')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('settings-root')).toBeVisible({ timeout: 10000 });
     await page.getByTestId('replay-tour').click();
 
     const tour = page.getByTestId('welcome-tour');

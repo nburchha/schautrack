@@ -1,4 +1,24 @@
 {
+  "add": {
+    "addFavorite": "Add {{name}}",
+    "addToBasket": "Add",
+    "aiUses": "photo estimates left today",
+    "back": "Back",
+    "basketSummary_one": "{{count}} item · {{kcal}} kcal",
+    "basketSummary_other": "{{count}} items · {{kcal}} kcal",
+    "date": "Date",
+    "done": "Done",
+    "howMuch": "How much?",
+    "log": "Log",
+    "manual": "Enter manually",
+    "noFavorites": "No favorites yet. Save an entry as a favorite to find it here.",
+    "presets": "Portion sizes",
+    "removeLine": "Remove {{name}}",
+    "toastLogged_one": "Logged {{count}} entry",
+    "toastLogged_other": "Logged {{count}} entries",
+    "when": "When",
+    "whenFooter": "Leave the time empty to use the moment you log it."
+  },
   "aiPhoto": {
     "analyzingText": "Analyzing food...",
     "capturePhotoAriaLabel": "Capture photo",
@@ -38,6 +58,12 @@
     "tryAgainButton": "Try Again",
     "uploadPhotoText": "Upload a photo of a barcode"
   },
+  "calendar": {
+    "nextMonth": "Next month",
+    "open": "Open calendar",
+    "previousMonth": "Previous month",
+    "title": "Calendar"
+  },
   "dashboard": {
     "cameraTab": "Camera",
     "clickToEditLabelTitle": "Click to edit label",
@@ -69,6 +95,13 @@
       "zero": "no entries"
     }
   },
+  "dayPart": {
+    "breakfast": "Breakfast",
+    "dinner": "Dinner",
+    "late": "Late night",
+    "lunch": "Lunch",
+    "snack": "Snack"
+  },
   "entries": {
     "addFood": "Add food",
     "addNameAndValuesFirstTitle": "Add a name and values first",
@@ -97,6 +130,7 @@
     "saveAsQuickAddLabel": "Save as quick-add",
     "saveAsTemplateTitle": "Save as template for quick-add",
     "scanBarcodeLabel": "Scan barcode",
+    "sectionKcal": "{{kcal}} kcal",
     "timeClearLabel": "Clear time",
     "timeLabel": "Time eaten",
     "toastDeleted": "Entry deleted",
@@ -173,11 +207,14 @@
       "share": "{{percent}}% of the meal's calories",
       "title": "Components"
     },
+    "deleteConfirm": "Delete this entry?",
+    "deleteEntry": "Delete entry",
     "direct": {
       "body": "This entry has no components. Its values were entered directly.",
       "title": "Entered as a total"
     },
     "lastComponentHint": "Removing the last component keeps the totals as a directly entered meal.",
+    "nameLabel": "Name",
     "notFound": "This entry doesn't exist (anymore).",
     "sharedBy": "{{label}}'s entry",
     "summary": {
@@ -194,6 +231,7 @@
     "untitled": "Meal"
   },
   "notes": {
+    "addNote": "Add a note",
     "charCount_one": "{{count}}/10000",
     "charCount_other": "{{count}}/10000",
     "placeholder": "Write a note for this day...",
@@ -401,6 +439,7 @@
     "doneButton": "Done",
     "editButton": "Edit",
     "hourLabel": "Hour",
+    "manageTitle": "Manage todos",
     "minuteLabel": "Minute",
     "missedDaysAgo_one": "{{count}}d",
     "missedDaysAgo_other": "{{count}}d",
@@ -408,7 +447,9 @@
     "namePlaceholder": "Todo name",
     "progressCount": "{{completed}}/{{total}}",
     "removeButton": "Remove",
+    "removeTitle": "Remove “{{name}}”?",
     "saveButton": "Save",
+    "scheduleLabel": "Schedule",
     "sectionTitle": "Todos",
     "setTimeButton": "Set time",
     "specificDaysOption": "Specific days",
@@ -420,15 +461,53 @@
     "toastUpdateFailed": "Failed to update todo",
     "uncheckAriaLabel": "Uncheck {{name}}"
   },
+  "trends": {
+    "calendar": {
+      "hint": "Tap a day to open it on Today."
+    },
+    "calories": {
+      "bar": "{{date}}: {{kcal}} kcal",
+      "barNone": "{{date}}: nothing logged",
+      "empty": "Nothing logged in this range yet.",
+      "goalLine": "Goal {{kcal}} kcal",
+      "insight": "Average {{avg}} kcal on logged days. Days logged: {{logged}}, on target: {{onTarget}}.",
+      "title": "Calories"
+    },
+    "range": {
+      "label": "Time range",
+      "month": "Month",
+      "sixMonths": "6 months",
+      "week": "Week"
+    },
+    "rows": {
+      "calendar": "Calendar",
+      "goal": "Weight goal"
+    },
+    "weight": {
+      "down": "Down {{value}} {{unit}} between your first and last weigh-in in this range.",
+      "empty": "No weigh-ins in this range yet.",
+      "single": "One weigh-in so far: {{value}} {{unit}}.",
+      "steady": "Steady between your first and last weigh-in in this range.",
+      "title": "Weight",
+      "up": "Up {{value}} {{unit}} between your first and last weigh-in in this range."
+    }
+  },
+  "week": {
+    "next": "Next week",
+    "previous": "Previous week"
+  },
   "weight": {
     "bodyFatAriaLabel": "Body fat percentage",
     "bodyFatHint": "The second box is your body fat %, if your scale measures it.",
+    "bodyFatLabel": "Body fat",
     "bodyFatNeedsWeight": "Body fat %: log a weight above first, then it unlocks.",
     "bodyFatPlaceholder": "% fat",
     "daysAgo_one": "1 day ago",
     "daysAgo_other": "{{count}} days ago",
     "deleteButton": "Delete",
     "deleteEntryTitle": "Delete weight entry",
+    "noneYet": "Not recorded",
+    "save": "Save",
     "sectionTitle": "Weight",
     "toastBodyFatCleared": "Body fat removed",
     "toastBodyFatInvalid": "Body fat must be between 0 and {{max}}%",

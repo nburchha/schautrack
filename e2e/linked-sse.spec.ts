@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { psql, createIsolatedUser, loginUser, openAddFood } from './fixtures/helpers';
+import { psql, createIsolatedUser, loginUser, addFoodTrigger } from './fixtures/helpers';
+import { addDirectEntry, entryRow, openPerson } from './fixtures/today';
 
 // SSE propagation for linked users:
 // User B views User A's data via the share card. When User A adds an entry (via the app UI),
@@ -47,52 +48,26 @@ test.describe('Linked User SSE Propagation', () => {
 
     try {
       // Load both dashboards
-      await pageA.goto('/dashboard');
+      await pageA.goto('/today');
       await pageA.waitForLoadState('domcontentloaded');
-      await expect(pageA.getByRole('button', { name: 'Add food' })).toBeVisible({ timeout: 10000 });
+      await expect(addFoodTrigger(pageA)).toBeVisible({ timeout: 10000 });
 
-      await pageB.goto('/dashboard');
+      await pageB.goto('/today');
       await pageB.waitForLoadState('domcontentloaded');
 
-      // Wait directly for user A's share card label — don't use Timeline heading as a proxy
-      // because Timeline renders before share cards data loads.
-      const userALabel = pageB
-        .locator('.text-sm.font-medium')
-        .filter({ hasText: new RegExp(userA.email.split('@')[0], 'i') })
-        .first();
-
-      // Scroll to bottom to ensure the share card area is in the viewport
-      await pageB.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await expect(userALabel).toBeVisible({ timeout: 20000 });
-
-      // Click today's dot in User A's share card to switch to their view
-      const userACard = pageB.getByTestId('share-card').filter({ hasText: new RegExp(userA.email.split('@')[0], 'i') });
-      const todayDot = userACard.locator(`button[title="${TODAY}"]`).first();
-      const dotVisible = await todayDot.isVisible({ timeout: 5000 }).catch(() => false);
-
-      if (dotVisible) {
-        await todayDot.click();
-        await pageB.waitForTimeout(600);
-      }
+      // B opens A's day (Settings › linked person); it stays open while A logs.
+      await openPerson(pageB, userB.id, userA.id);
+      const today = pageB.getByTestId('person-day');
+      await expect(today).toBeVisible({ timeout: 20000 });
 
       // Now User A adds an entry via the UI (this fires the SSE event)
       const entryName = `SSE Linked Entry ${Date.now()}`;
-      await openAddFood(pageA);
-      await pageA.locator('input[placeholder="Breakfast, snack..."]').fill(entryName);
-      await pageA.locator('input[inputmode="tel"]').first().fill('444');
-      await pageA.getByRole('button', { name: 'Track' }).click();
+      await addDirectEntry(pageA, { name: entryName, kcal: 444 });
       await expect(pageA.getByText('Entry tracked')).toBeVisible({ timeout: 5000 });
 
       // User B's page (viewing User A) should show the new entry without a manual reload
-      // SSE fires a broadcast that triggers a refetch in the viewer's dashboard
-      if (dotVisible) {
-        await expect(pageB.getByText(entryName)).toBeVisible({ timeout: 15000 });
-      } else {
-        // If the share card dot wasn't clickable (e.g., no range coverage), skip SSE assertion
-        // but verify the entry exists for User A
-        await expect(pageA.getByRole('button', { name: entryName })).toBeVisible({ timeout: 5000 });
-        test.skip(true, 'Share card dot not visible; cannot verify cross-user SSE in this configuration');
-      }
+      // SSE fires a broadcast that triggers a refetch in the viewer's day view
+      await expect(entryRow(pageB, entryName)).toBeVisible({ timeout: 15000 });
     } finally {
       await ctxA.close();
       await ctxB.close();
@@ -102,7 +77,7 @@ test.describe('Linked User SSE Propagation', () => {
   test('share permission changes propagate to the linked viewer without reload', async ({ browser }) => {
     // User A is target_id, so target_shares controls what A shares with B.
     // Start with nutrition as the only shared category: disabling it should
-    // remove A's entire share card from B's already-open dashboard.
+    // leave B's already-open view of A's day with nothing shared.
     psql(`UPDATE account_links
       SET target_shares = '{"nutrition":true,"weight":false,"todos":false,"notes":false}'::jsonb
       WHERE requester_id = ${userB.id} AND target_id = ${userA.id}`);
@@ -111,22 +86,18 @@ test.describe('Linked User SSE Propagation', () => {
     const { context: ctxB, page: pageB } = await loginUser(browser, userB.email, userB.password);
 
     try {
-      await pageB.goto('/dashboard');
-      const userALabel = pageB
-        .locator('.text-sm.font-medium')
-        .filter({ hasText: new RegExp(userA.email.split('@')[0], 'i') })
-        .first();
-      await expect(userALabel).toBeVisible({ timeout: 20000 });
+      await openPerson(pageB, userB.id, userA.id);
+      await expect(pageB.getByTestId('person-day')).toBeVisible({ timeout: 20000 });
 
-      await pageA.goto('/settings');
-      const linkButton = pageA.getByRole('button', { name: userB.email });
-      await expect(linkButton).toBeVisible({ timeout: 10000 });
-      const linkRow = linkButton.locator('../..');
-      const nutrition = linkRow.getByTestId('share-toggle-nutrition');
-      await expect(nutrition.locator('input')).toBeChecked();
+      // A (the owner) toggles sharing on the person's sharing page.
+      const linkId = psql(`SELECT id FROM account_links WHERE requester_id = ${userB.id} AND target_id = ${userA.id}`).trim();
+      await pageA.goto(`/settings/linked/${linkId}/sharing`);
+      const nutrition = pageA.getByTestId('share-toggle-nutrition');
+      await expect(nutrition).toBeVisible({ timeout: 10000 });
+      await expect(nutrition).toBeChecked();
       await nutrition.click();
 
-      await expect(userALabel).toHaveCount(0, { timeout: 15000 });
+      await expect(pageB.getByTestId('person-nothing-shared')).toBeVisible({ timeout: 15000 });
     } finally {
       await ctxA.close();
       await ctxB.close();

@@ -28,7 +28,7 @@ export function useRequireAdmin() {
       if (!user) {
         navigate('/login', { replace: true });
       } else if (!isAdmin) {
-        navigate('/dashboard', { replace: true });
+        navigate('/today', { replace: true });
       }
     }
   }, [user, isAdmin, isLoading, isInitialized, navigate]);

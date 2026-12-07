@@ -25,14 +25,38 @@ test.describe.serial('Todos', () => {
     await expect(sheet).toBeHidden();
   }
 
-  async function loginAndGo(page: import('@playwright/test').Page, path = '/dashboard') {
+  /** Push the manager page from the todos section on Today. */
+  async function openManager(page: import('@playwright/test').Page) {
+    await page.getByTestId('todos-manage').click();
+    await expect(page.getByTestId('todos-manage-page')).toBeVisible({ timeout: 10000 });
+  }
+
+  /** Open the add form on the manager page and type the name; the caller finishes and submits. */
+  async function startTodo(page: import('@playwright/test').Page, name: string) {
+    await page.getByTestId('todo-add').click();
+    const nameInput = page.locator('input[placeholder="Todo name"]');
+    await expect(nameInput).toBeVisible({ timeout: 5000 });
+    await nameInput.fill(name);
+  }
+
+  const managerRow = (page: import('@playwright/test').Page, name: string) =>
+    page.getByTestId('todo-manage-row').filter({ hasText: name });
+
+  /** Remove a todo from the manager page, confirming the dialog. */
+  async function removeTodo(page: import('@playwright/test').Page, name: string) {
+    await managerRow(page, name).getByRole('button', { name: 'Remove' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
+    await expect(managerRow(page, name)).toHaveCount(0, { timeout: 5000 });
+  }
+
+  async function loginAndGo(page: import('@playwright/test').Page, path = '/today') {
     await page.goto(`${baseURL}/login`);
     await page.waitForLoadState('domcontentloaded');
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-    if (path !== '/dashboard') {
+    await page.waitForURL(/\/today/, { timeout: 15000 });
+    if (path !== '/today') {
       await page.goto(`${baseURL}${path}`);
       await page.waitForURL(new RegExp(path), { timeout: 10000 });
     }
@@ -43,42 +67,28 @@ test.describe.serial('Todos', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    // Todos section should be on the dashboard
-    const todosHeading = page.getByText('Todos', { exact: true });
-    await todosHeading.scrollIntoViewIfNeeded({ timeout: 5000 });
-    await expect(todosHeading).toBeVisible();
+    // With no todos the section is just its "Add a todo" row
+    await expect(page.getByTestId('todos-section')).toBeVisible({ timeout: 10000 });
+    await openManager(page);
 
-    // Click "Add a todo" to open the manager with add form
-    await page.getByText('Add a todo').click();
-
-    // Fill in todo name and submit
-    const nameInput = page.locator('input[placeholder="Todo name"]');
-    await expect(nameInput).toBeVisible({ timeout: 5000 });
-    await nameInput.fill('E2E Test Todo');
+    await startTodo(page, 'E2E Test Todo');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(managerRow(page, 'E2E Test Todo')).toBeVisible({ timeout: 5000 });
 
-    // Close manager
-    await page.getByRole('button', { name: 'Done' }).last().click();
+    // Back to Today: the todo appears in the list
+    await page.goBack();
+    const todoRow = page.getByTestId('todo-row').filter({ hasText: 'E2E Test Todo' });
+    await expect(todoRow).toBeVisible({ timeout: 5000 });
 
-    // Todo should appear in the list
-    await expect(page.getByText('E2E Test Todo')).toBeVisible({ timeout: 5000 });
-
-    // Toggle complete (checkbox on the right)
-    const todoRow = page.locator('li').filter({ hasText: 'E2E Test Todo' });
-    const checkbox = todoRow.locator('button, input[type="checkbox"]').last();
-    await checkbox.click();
+    // Toggle complete (the round checkbox on the left)
+    await todoRow.getByRole('checkbox').click();
     await expect(todoRow.locator('.line-through')).toBeVisible({ timeout: 3000 });
 
-    // Open Edit to delete
-    await page.getByRole('button', { name: 'Edit' }).first().click();
+    // Delete from the manager
+    await openManager(page);
+    await removeTodo(page, 'E2E Test Todo');
 
-    // Find "Remove" button for our todo in the manager
-    await page.getByRole('button', { name: 'Remove' }).click();
-
-    // Close manager
-    await page.getByRole('button', { name: 'Done' }).last().click();
-
-    // Todo should be gone
+    await page.goBack();
     await expect(page.getByText('E2E Test Todo')).not.toBeVisible({ timeout: 5000 });
 
     await ctx.close();
@@ -89,72 +99,32 @@ test.describe.serial('Todos', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    // Open the manager via the Edit button (there should be at least one todo, or create one)
-    const todosSection = page.locator('div').filter({ has: page.getByText('Todos', { exact: true }) }).first();
-    await todosSection.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
+    await openManager(page);
+    await startTodo(page, 'Todo To Edit');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(managerRow(page, 'Todo To Edit')).toBeVisible({ timeout: 5000 });
 
-    // If there are no todos, create one first
-    const addTodoBtn = page.getByText('Add a todo');
-    const editBtn = page.getByRole('button', { name: 'Edit' }).first();
-    const hasAddBtn = await addTodoBtn.isVisible({ timeout: 2000 }).catch(() => false);
-
-    if (hasAddBtn) {
-      await addTodoBtn.click();
-      const nameInput = page.locator('input[placeholder="Todo name"]');
-      await expect(nameInput).toBeVisible({ timeout: 5000 });
-      await nameInput.fill('Todo To Edit');
-      await page.getByRole('button', { name: 'Add', exact: true }).click();
-      // Close the manager so the todo appears in the regular list
-      await page.getByRole('button', { name: 'Done' }).last().click();
-    } else {
-      await editBtn.click();
-      // Add a todo from within manager if list is empty
-      const addTodoInManager = page.getByRole('button', { name: 'Add todo' });
-      const hasAddInManager = await addTodoInManager.isVisible({ timeout: 1000 }).catch(() => false);
-      if (hasAddInManager) {
-        await addTodoInManager.click();
-        const nameInput = page.locator('input[placeholder="Todo name"]');
-        await nameInput.fill('Todo To Edit');
-        await page.getByRole('button', { name: 'Add', exact: true }).click();
-      }
-      await page.getByRole('button', { name: 'Done' }).last().click();
-    }
-
-    // Wait for todo to appear in list
-    await expect(page.getByText('Todo To Edit')).toBeVisible({ timeout: 5000 });
-
-    // Open the manager and click Edit on the specific todo
-    await page.getByRole('button', { name: 'Edit' }).first().click();
-
-    const todoManagerRow = page.locator('li').filter({ hasText: 'Todo To Edit' });
-    await expect(todoManagerRow).toBeVisible({ timeout: 5000 });
-    await todoManagerRow.getByRole('button', { name: 'Edit' }).click();
-
-    // After clicking Edit, the inline edit form appears — the li now shows an input instead of the text.
-    // Use a page-level selector to find the edit input (not scoped to the row, since hasText won't
-    // match an input's value).
+    // Edit swaps the row for the inline form
+    await managerRow(page, 'Todo To Edit').getByRole('button', { name: 'Edit' }).click();
     const editInput = page.locator('input[maxlength="100"]').first();
     await expect(editInput).toBeVisible({ timeout: 5000 });
     await editInput.fill('Renamed Todo');
     await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+    await expect(managerRow(page, 'Renamed Todo')).toBeVisible({ timeout: 5000 });
 
-    // Close manager
-    await page.getByRole('button', { name: 'Done' }).last().click();
-
-    // Should see the renamed todo in the list
-    await expect(page.getByText('Renamed Todo')).toBeVisible({ timeout: 5000 });
+    // Back on Today, the renamed todo is listed
+    await page.goBack();
+    await expect(page.getByTestId('todo-row').filter({ hasText: 'Renamed Todo' })).toBeVisible({ timeout: 5000 });
 
     // Reload and verify persistence
     await page.reload();
-    await page.waitForURL(/\/dashboard/);
+    await page.waitForURL(/\/today/);
     await page.waitForLoadState('domcontentloaded');
     await expect(page.getByText('Renamed Todo')).toBeVisible({ timeout: 10000 });
 
     // Clean up: delete the renamed todo
-    await page.getByRole('button', { name: 'Edit' }).first().click();
-    const renamedRow = page.locator('li').filter({ hasText: 'Renamed Todo' });
-    await renamedRow.getByRole('button', { name: 'Remove' }).click();
-    await page.getByRole('button', { name: 'Done' }).last().click();
+    await openManager(page);
+    await removeTodo(page, 'Renamed Todo');
 
     await ctx.close();
   });
@@ -164,54 +134,26 @@ test.describe.serial('Todos', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    // Open manager — if no todos yet, we need the Edit button to be visible
-    const addTodoBtn = page.getByText('Add a todo');
-    const hasAddBtn = await addTodoBtn.isVisible({ timeout: 2000 }).catch(() => false);
-
-    if (hasAddBtn) {
-      await addTodoBtn.click();
-    } else {
-      await page.getByRole('button', { name: 'Edit' }).first().click();
-      await page.getByRole('button', { name: 'Add todo' }).click();
-    }
-
-    // Fill the name
-    const nameInput = page.locator('input[placeholder="Todo name"]');
-    await expect(nameInput).toBeVisible({ timeout: 5000 });
-    await nameInput.fill('Weekday Todo');
+    await openManager(page);
+    await startTodo(page, 'Weekday Todo');
 
     // Switch to "Specific days" schedule
-    const specificDaysRadio = page.getByLabel('Specific days');
-    await specificDaysRadio.click();
+    await page.getByRole('radio', { name: 'Specific days' }).click();
 
     // Default is Mon–Fri selected; deselect Tue, Thu, Fri to leave Mon and Wed
     await page.getByRole('button', { name: 'Tue' }).click();
     await page.getByRole('button', { name: 'Thu' }).click();
     await page.getByRole('button', { name: 'Fri' }).click();
-    // Mon and Wed should now be selected
 
     await page.getByRole('button', { name: 'Add', exact: true }).click();
 
-    // Close the manager. This has to be a real wait, not a probe: row-level
-    // Edit buttons share the name with the section toggle, so if the manager
-    // is still open the Edit.first() below opens an inline edit instead of
-    // reopening the manager, and the row's name turns into an input that
-    // hasText can no longer match.
-    const doneBtn = page.getByRole('button', { name: 'Done' });
-    await expect(doneBtn.last()).toBeVisible({ timeout: 10000 });
-    await doneBtn.last().click();
-    await expect(page.getByRole('button', { name: 'Add todo' })).toBeHidden({ timeout: 10000 });
-
-    // Open manager again to verify schedule text
-    await page.getByRole('button', { name: 'Edit' }).first().click();
-    const weekdayRow = page.locator('li').filter({ hasText: 'Weekday Todo' });
+    // The manager row shows the schedule in its sub-label ("Mon, Wed")
+    const weekdayRow = managerRow(page, 'Weekday Todo');
     await expect(weekdayRow).toBeVisible({ timeout: 5000 });
-    // The schedule text shows "Mon, Wed" in the sub-label
     await expect(weekdayRow.getByText(/Mon.*Wed/)).toBeVisible({ timeout: 3000 });
 
     // Clean up
-    await weekdayRow.getByRole('button', { name: 'Remove' }).click();
-    await page.getByRole('button', { name: 'Done' }).last().click();
+    await removeTodo(page, 'Weekday Todo');
 
     await ctx.close();
   });
@@ -240,12 +182,10 @@ test.describe.serial('Todos', () => {
 
     await loginAndGo(page);
 
-    // Find the todo row — streak > 1 renders as "Nd" text in a span
-    const todoRow = page.locator('li').filter({ hasText: 'Streak Test Todo' });
-    await todoRow.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
+    const todoRow = page.getByTestId('todo-row').filter({ hasText: 'Streak Test Todo' });
     await expect(todoRow).toBeVisible({ timeout: 10000 });
 
-    // The streak span shows "{streak}d" — for 3 consecutive days it should show "3d"
+    // The streak shows when it is longer than one day — three consecutive days reads "3d"
     await expect(todoRow.getByText('3d')).toBeVisible({ timeout: 5000 });
 
     // Cleanup
@@ -276,14 +216,11 @@ test.describe.serial('Todos', () => {
 
     await loginAndGo(page);
 
-    const todoRow = page.locator('li').filter({ hasText: 'Reset Streak Todo' });
-    await todoRow.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
+    const todoRow = page.getByTestId('todo-row').filter({ hasText: 'Reset Streak Todo' });
     await expect(todoRow).toBeVisible({ timeout: 10000 });
 
-    // Streak is 1 (today only), so the "Nd" span is NOT rendered (streak > 1 is required)
-    // Verify "3d" is not present (would mean streak was wrongly counted as 3)
+    // Streak is 1 (today only), so no streak label is rendered (it needs > 1)
     await expect(todoRow.getByText('3d')).not.toBeVisible({ timeout: 2000 });
-    // Also confirm "2d" is absent
     await expect(todoRow.getByText('2d')).not.toBeVisible({ timeout: 2000 });
 
     // Cleanup
@@ -297,43 +234,24 @@ test.describe.serial('Todos', () => {
     const page = await ctx.newPage();
     await loginAndGo(page);
 
-    // Open manager
-    const addTodoBtn = page.getByText('Add a todo');
-    const hasAddBtn = await addTodoBtn.isVisible({ timeout: 2000 }).catch(() => false);
-
-    if (hasAddBtn) {
-      await addTodoBtn.click();
-    } else {
-      await page.getByRole('button', { name: 'Edit' }).first().click();
-      await page.getByRole('button', { name: 'Add todo' }).click();
-    }
-
-    const nameInput = page.locator('input[placeholder="Todo name"]');
-    await expect(nameInput).toBeVisible({ timeout: 5000 });
-    await nameInput.fill('Timed Todo');
+    await openManager(page);
+    await startTodo(page, 'Timed Todo');
 
     // Pick a time by tapping — no typing anywhere in this flow
     await pickTime(page, '08', '00');
 
     await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(managerRow(page, 'Timed Todo')).toBeVisible({ timeout: 5000 });
 
-    // Close the manager, waiting for it rather than probing — see the note in
-    // the weekday spec about Edit.first() hitting a row-level Edit.
-    const doneBtn = page.getByRole('button', { name: 'Done' });
-    await expect(doneBtn.last()).toBeVisible({ timeout: 10000 });
-    await doneBtn.last().click();
-    await expect(page.getByRole('button', { name: 'Add todo' })).toBeHidden({ timeout: 10000 });
-
-    // The todo row in the list should show the time
-    const todoRow = page.locator('li').filter({ hasText: 'Timed Todo' });
+    // The todo row on Today shows the time
+    await page.goBack();
+    const todoRow = page.getByTestId('todo-row').filter({ hasText: 'Timed Todo' });
     await expect(todoRow).toBeVisible({ timeout: 5000 });
     await expect(todoRow.getByText(/08:00/)).toBeVisible({ timeout: 3000 });
 
     // Clean up
-    await page.getByRole('button', { name: 'Edit' }).first().click();
-    const timedRow = page.locator('li').filter({ hasText: 'Timed Todo' });
-    await timedRow.getByRole('button', { name: 'Remove' }).click();
-    await page.getByRole('button', { name: 'Done' }).last().click();
+    await openManager(page);
+    await removeTodo(page, 'Timed Todo');
 
     await ctx.close();
   });
@@ -344,23 +262,15 @@ test.describe.serial('Todos', () => {
     await loginAndGo(page);
 
     // Create a todo that has a time of day
-    const addTodoBtn = page.getByText('Add a todo');
-    if (await addTodoBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await addTodoBtn.click();
-    } else {
-      await page.getByRole('button', { name: 'Edit' }).first().click();
-      await page.getByRole('button', { name: 'Add todo' }).click();
-    }
-    const nameInput = page.locator('input[placeholder="Todo name"]');
-    await expect(nameInput).toBeVisible({ timeout: 5000 });
-    await nameInput.fill('Clearable Todo');
+    await openManager(page);
+    await startTodo(page, 'Clearable Todo');
     await pickTime(page, '09', '30');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
 
     // Reopen it for editing — the saved time should be loaded into the picker
-    const managerRow = page.locator('li').filter({ hasText: 'Clearable Todo' });
-    await expect(managerRow).toBeVisible({ timeout: 5000 });
-    await managerRow.getByRole('button', { name: 'Edit' }).click();
+    const row = managerRow(page, 'Clearable Todo');
+    await expect(row).toBeVisible({ timeout: 5000 });
+    await row.getByRole('button', { name: 'Edit' }).click();
     const timeInput = page.getByTestId('time-picker-trigger');
     await expect(timeInput).toHaveText('09:30');
 
@@ -376,7 +286,7 @@ test.describe.serial('Todos', () => {
 
     const overlapping = await clearBtn.evaluate((btn) => {
       const target = btn.getBoundingClientRect();
-      return [...document.body.querySelectorAll('*')]
+      return [...(btn.closest('[data-stack-layer]') ?? document.body).querySelectorAll('*')]
         .filter((el) => el !== btn && !el.contains(btn) && !btn.contains(el))
         .filter((el) => {
           const r = el.getBoundingClientRect();
@@ -389,6 +299,8 @@ test.describe.serial('Todos', () => {
             r.bottom > target.top
           );
         })
+        // The shell's chrome (tab bar, add button) floats over the page by design.
+        .filter((el) => !el.closest('[data-testid="tab-bar"], nav, [data-testid="toast"]'))
         .map((el) => `${el.tagName.toLowerCase()}:${(el.textContent ?? '').trim().slice(0, 12)}`);
     });
     expect(overlapping).toEqual([]);
@@ -398,15 +310,10 @@ test.describe.serial('Todos', () => {
     await expect(timeInput).toHaveText('Set time');
     await expect(clearBtn).toBeHidden();
 
-    // Saving persists the cleared time (the dashboard has another Save button,
-    // so scope to the row holding the open todo editor)
-    const editRow = page.locator('li').filter({ has: page.getByTestId('time-picker-trigger') });
-    await editRow.getByRole('button', { name: 'Save' }).click();
-    await page.getByRole('button', { name: 'Done' }).last().click();
-
-    const listRow = page.locator('li').filter({ hasText: 'Clearable Todo' });
-    await expect(listRow).toBeVisible({ timeout: 5000 });
-    await expect(listRow.getByText(/09:30/)).toBeHidden();
+    // Saving persists the cleared time
+    await page.getByTestId('todo-form').getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('todo-form')).toBeHidden({ timeout: 5000 });
+    await expect(managerRow(page, 'Clearable Todo').getByText(/09:30/)).toBeHidden();
     expect(
       psql(`SELECT COALESCE(time_of_day::text, 'NULL') FROM todos WHERE user_id = :id AND name = 'Clearable Todo'`, {
         id: user.id,
@@ -414,9 +321,7 @@ test.describe.serial('Todos', () => {
     ).toBe('NULL');
 
     // Clean up
-    await page.getByRole('button', { name: 'Edit' }).first().click();
-    await page.locator('li').filter({ hasText: 'Clearable Todo' }).getByRole('button', { name: 'Remove' }).click();
-    await page.getByRole('button', { name: 'Done' }).last().click();
+    await removeTodo(page, 'Clearable Todo');
 
     await ctx.close();
   });
@@ -439,7 +344,7 @@ test.describe('Todo time picker on a phone', () => {
     await page.getByLabel('Email').fill(u.email);
     await page.getByLabel('Password').fill(u.password);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await page.waitForURL(/\/dashboard/, { timeout: 15000 });
+    await page.waitForURL(/\/today/, { timeout: 15000 });
   }
 
   test('time is set by tapping only, with no typeable field, on a phone viewport', async ({ browser }) => {
@@ -452,13 +357,9 @@ test.describe('Todo time picker on a phone', () => {
     const page = await ctx.newPage();
     await login(page, mobileUser);
 
-    const addTodoBtn = page.getByText('Add a todo');
-    if (await addTodoBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await addTodoBtn.click();
-    } else {
-      await page.getByRole('button', { name: 'Edit' }).first().click();
-      await page.getByRole('button', { name: 'Add todo' }).click();
-    }
+    await page.getByTestId('todos-manage').tap();
+    await expect(page.getByTestId('todos-manage-page')).toBeVisible({ timeout: 10000 });
+    await page.getByTestId('todo-add').tap();
     const nameInput = page.locator('input[placeholder="Todo name"]');
     await expect(nameInput).toBeVisible({ timeout: 5000 });
     await nameInput.fill('Tap Only Todo');
@@ -494,7 +395,7 @@ test.describe('Todo time picker on a phone', () => {
     await page.getByRole('button', { name: 'Add', exact: true }).tap();
 
     // Wait for the write to land before reading it back from the database
-    const createdRow = page.locator('li').filter({ hasText: 'Tap Only Todo' });
+    const createdRow = page.getByTestId('todo-manage-row').filter({ hasText: 'Tap Only Todo' });
     await expect(createdRow).toBeVisible({ timeout: 5000 });
     expect(
       psql(`SELECT time_of_day FROM todos WHERE user_id = :id AND name = 'Tap Only Todo'`, { id: mobileUser.id })
@@ -502,6 +403,8 @@ test.describe('Todo time picker on a phone', () => {
 
     // Clean up
     await createdRow.getByRole('button', { name: 'Remove' }).tap();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).tap();
+    await expect(createdRow).toHaveCount(0, { timeout: 5000 });
 
     await ctx.close();
   });
