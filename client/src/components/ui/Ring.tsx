@@ -1,9 +1,51 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, type ReactNode } from 'react';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import type { MacroStatus } from '@/types';
 import { ringLaps, ringColor } from '@/lib/ring';
-import { snappy } from '@/styles/motion';
 import { cn } from '@/lib/utils';
+
+// No bounce: a spring that overshoots drives the dash offset past a full or an
+// empty ring, and the wrapped dash pattern shows up as a sliver at 12 o'clock.
+const SWEEP = { type: 'spring', duration: 0.45, bounce: 0 } as const;
+
+/**
+ * One round-capped arc. The circle stays mounted at every fraction (0 included),
+ * so a value arriving later — a week or day that was still loading — sweeps in
+ * like any other change instead of popping in.
+ *
+ * Geometry is `pathLength=1`: a dash of length 1 pushed back by `1 - fraction`.
+ * At 0 that dash ends exactly on the start point, where a round cap still draws
+ * a dot, so the arc is hidden outright at (near) zero instead.
+ */
+function Arc({ fraction, cx, cy, r, color, stroke, reduceMotion, glow }: {
+  fraction: number;
+  cx: number;
+  cy: number;
+  r: number;
+  color: string;
+  stroke: number;
+  reduceMotion: boolean | null;
+  glow?: boolean;
+}) {
+  const filled = useMotionValue(0);
+  useEffect(() => {
+    const target = Math.min(1, Math.max(0, fraction));
+    const controls = animate(filled, target, reduceMotion ? { duration: 0 } : SWEEP);
+    return () => controls.stop();
+  }, [fraction, filled, reduceMotion]);
+  const offset = useTransform(filled, (v) => 1 - Math.min(1, Math.max(0, v)));
+  const opacity = useTransform(filled, (v) => (v < 0.002 ? 0 : 1));
+
+  return (
+    <motion.circle
+      data-ring-arc=""
+      cx={cx} cy={cy} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
+      pathLength={1}
+      strokeDasharray={1}
+      style={{ strokeDashoffset: offset, opacity, ...(glow ? { filter: 'drop-shadow(0 0 2px var(--scrim))' } : null) }}
+    />
+  );
+}
 
 /**
  * An Apple-Activity-style ring: a round-capped arc on a faint track. `value`
@@ -23,38 +65,15 @@ export function ActivityRing({ value, goal, color, size = 76, strokeWidth, child
   const reduceMotion = useReducedMotion();
   const stroke = strokeWidth ?? Math.max(4, Math.round(size * 0.12));
   const r = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * r;
+  const c = size / 2;
   const { base, lap } = ringLaps(value, goal);
-
-  // Sweep in on mount; later changes animate from where the arc is.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const arc = (fraction: number) => circumference * (1 - (mounted ? fraction : 0));
-  const transition = reduceMotion ? { duration: 0 } : snappy;
 
   return (
     <div className={cn('relative shrink-0', className)} style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true" style={{ overflow: 'visible' }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeOpacity={0.18} strokeWidth={stroke} />
-        {base > 0 && (
-          <motion.circle
-            cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
-            strokeDasharray={circumference}
-            initial={false}
-            animate={{ strokeDashoffset: arc(base) }}
-            transition={transition}
-          />
-        )}
-        {lap > 0 && (
-          <motion.circle
-            cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
-            strokeDasharray={circumference}
-            style={{ filter: 'drop-shadow(0 0 2px var(--scrim))' }}
-            initial={false}
-            animate={{ strokeDashoffset: arc(lap) }}
-            transition={transition}
-          />
-        )}
+        <circle cx={c} cy={c} r={r} fill="none" stroke={color} strokeOpacity={0.18} strokeWidth={stroke} />
+        <Arc fraction={base} cx={c} cy={c} r={r} color={color} stroke={stroke} reduceMotion={reduceMotion} />
+        <Arc fraction={lap} cx={c} cy={c} r={r} color={color} stroke={stroke} reduceMotion={reduceMotion} glow />
       </svg>
       {children && <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">{children}</div>}
     </div>

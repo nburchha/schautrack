@@ -56,6 +56,8 @@ export default function DayView({ userId, date, onSelectDate, canEdit, shares = 
             overThreshold={day.goal.calories ? day.total > day.goal.calories * (1 + day.goal.goalThreshold / 100) : false}
             onEdit={canEdit ? () => setGoalOpen(true) : undefined}
           />
+        ) : day.loadingGoal ? (
+          <SummaryCard loading goal={day.loadingGoal} eatenCalories={0} macroTotals={{}} />
         ) : (
           <div data-testid="today-panel-skeleton" aria-hidden="true" className="min-h-48 animate-pulse rounded-cell bg-fill-3" />
         )
