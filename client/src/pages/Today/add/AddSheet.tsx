@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { MIN_QUERY, useFoodSearch } from '@/components/FoodSearch/useFoodSearch';
 import { FoodResults } from '@/components/FoodSearch/FoodResults';
-import { Sheet } from '@/components/ui/Sheet';
+import { Sheet, type Detent } from '@/components/ui/Sheet';
 import { SheetStack, type SheetPage } from '@/components/ui/SheetStack';
 import { GlassButton } from '@/components/ui/GlassButton';
 import { SearchField } from '@/components/ui/SearchField';
@@ -60,6 +60,9 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
 
   const [basket, dispatch] = useReducer(basketReducer, emptyBasket);
   const [pages, setPages] = useState<Page[]>([]);
+  // Opens as a half-height bottom sheet; anything that needs room (the keyboard,
+  // results, a pushed page) lifts it to full height, as iOS does.
+  const [detent, setDetent] = useState<Detent>('medium');
   const [query, setQuery] = useState('');
   const [logging, setLogging] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
@@ -96,6 +99,10 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
   const search = useFoodSearch(query);
   // Typing decides what is shown at once; the debounced `search.active` only decides when to ask the server.
   const searching = query.trim().length >= MIN_QUERY;
+  const needsRoom = searching || pages.length > 0;
+  useEffect(() => {
+    if (open && needsRoom) setDetent('large');
+  }, [open, needsRoom]);
   const enabledMacros = config.data?.enabledMacros ?? [];
   const caloriesEnabled = config.data?.caloriesEnabled ?? true;
   const autoCalcCalories = config.data?.autoCalcCalories ?? false;
@@ -169,6 +176,7 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
         aria-label={t('foodSearch.ariaLabel')}
         data-testid="food-search-input"
         autoFocus={false}
+        onFocus={() => setDetent('large')}
         trailing={barcodeEnabled ? (
           <GlassButton
             aria-label={t('entries.scanBarcodeLabel')}
@@ -244,6 +252,10 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
       open={open}
       onClose={onClose}
       title={t('entries.addFood')}
+      detents={['medium', 'large']}
+      mediumRatio={0.62}
+      detent={detent}
+      onDetentChange={setDetent}
       hideTitle={!!top}
       data-testid="add-sheet"
       leading={top ? (

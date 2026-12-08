@@ -1,5 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
+import { getEntry } from '@/api/entries';
 import type { Entry } from '@/types';
 import { DAY_PARTS, groupByDayPart, type DayPart } from '@/lib/dayPart';
 import { MACRO_LABELS, type MacroKey } from '@/lib/macros';
@@ -99,6 +101,7 @@ export function EntryRow({ entry, href, enabledMacros, caloriesEnabled, canEdit 
 }) {
   const { t } = useTranslation('dashboard');
   const deleteWithUndo = useDeleteEntry();
+  const queryClient = useQueryClient();
   const name = entry.name || t('entries.unnamedEntryFallback');
   const componentCount = entry.componentCount ?? 0;
 
@@ -106,6 +109,8 @@ export function EntryRow({ entry, href, enabledMacros, caloriesEnabled, canEdit 
     <SwipeToDelete enabled={canEdit} onDelete={() => void deleteWithUndo(entry)} label={t('entries.deleteEntryAriaLabel')}>
       <PushLink
         to={href}
+        // Warm the detail data on press-down so the pushed page opens filled, not as a skeleton.
+        onPointerDown={canEdit ? () => void queryClient.prefetchQuery({ queryKey: ['entry', entry.id, null], queryFn: () => getEntry(entry.id), staleTime: 10_000 }) : undefined}
         data-testid="entry-row"
         aria-label={t('entries.openMeal', { name })}
         className={cn('row-press flex min-h-[52px] w-full items-center gap-3 bg-cell px-4 py-2 text-label no-underline')}

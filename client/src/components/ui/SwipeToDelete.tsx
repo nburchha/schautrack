@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { motion, type PanInfo } from 'motion/react';
+import { motion, useMotionValue, useTransform, type PanInfo } from 'motion/react';
 import { Trash2 } from 'lucide-react';
 import { useCoarsePointer } from '@/hooks/useCoarsePointer';
 import { haptic } from '@/lib/haptics';
@@ -24,6 +24,11 @@ export function SwipeToDelete({ enabled, onDelete, label, children }: {
   const coarse = useCoarsePointer();
   const justDragged = useRef(false);
   const armed = useRef(false);
+  // The red strip sits under the row, so at rest its edge shows through the
+  // row's anti-aliased rounded corners as a pink outline. Reveal it only once
+  // the row has actually moved.
+  const x = useMotionValue(0);
+  const stripOpacity = useTransform(x, [-6, 0], [1, 0]);
 
   if (!enabled || !coarse) return <>{children}</>;
 
@@ -57,16 +62,18 @@ export function SwipeToDelete({ enabled, onDelete, label, children }: {
         }
       }}
     >
-      <div
+      <motion.div
         aria-hidden="true"
+        style={{ opacity: stripOpacity }}
         data-testid="swipe-delete-strip"
         className="absolute inset-y-0 right-0 flex w-full items-center justify-end gap-1.5 bg-red pr-5 text-body font-semibold text-on-red"
       >
         <Trash2 className="size-5" strokeWidth={2.25} />
         <span className="sr-only">{label}</span>
-      </div>
+      </motion.div>
       <motion.div
         drag="x"
+        style={{ x }}
         dragDirectionLock
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={{ left: 0.5, right: 0 }}

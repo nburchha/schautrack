@@ -4,7 +4,7 @@ import { searchFoods } from '@/api/foods';
 import type { Food } from '@/types';
 
 export const MIN_QUERY = 2;
-const DEBOUNCE_MS = 250;
+const DEBOUNCE_MS = 150;
 
 /**
  * Catalog search as you type. Results update while typing and the previous ones
