@@ -1,6 +1,7 @@
 import { isValidElement, type ReactElement } from 'react';
 import { useLocation, useOutlet } from 'react-router';
 import { AnimatePresence } from 'motion/react';
+import { isSystemPop } from '@/lib/systemBack';
 import StackLayer from './StackLayer';
 
 /**
@@ -31,12 +32,16 @@ function childKey(outlet: ReactElement | null, fallback: string): string {
  * instead of animating every layer in. The exiting layer keeps the element it
  * had (AnimatePresence holds the old child), so it slides out showing the page
  * it was, not the one that replaced it.
+ *
+ * `custom` reaches that held child, whose props can no longer change: it is how
+ * a layer popped by the system's own swipe-back (which has already animated the
+ * pop) leaves at once instead of sliding out a second time. See lib/systemBack.
  */
 export default function StackOutlet() {
   const outlet = useOutlet();
   const { pathname } = useLocation();
   return (
-    <AnimatePresence initial={false}>
+    <AnimatePresence initial={false} custom={isSystemPop()}>
       {outlet && <StackLayer key={childKey(outlet, pathname)}>{outlet}</StackLayer>}
     </AnimatePresence>
   );

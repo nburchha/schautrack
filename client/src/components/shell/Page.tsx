@@ -3,6 +3,7 @@ import { useOutlet } from 'react-router';
 import { motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { push, PARENT_SHIFT } from '@/styles/motion';
+import { isSystemPop } from '@/lib/systemBack';
 import { NavBar, LargeTitle } from './NavBar';
 import StackOutlet from './StackOutlet';
 import { useScrollContainer } from './ScrollContainerContext';
@@ -77,7 +78,8 @@ export function Page({ title, largeTitle, titleTestId, backTo, backLabel, leadin
         aria-hidden={hasChild || undefined}
         initial={false}
         animate={{ x: hasChild ? `${shift}%` : 0, opacity: hasChild ? 0.6 : 1 }}
-        transition={reduceMotion ? { duration: 0 } : push}
+        // A pop the system already animated: spring nothing, the page below is just there.
+        transition={reduceMotion || isSystemPop() ? { duration: 0 } : push}
       >
         {!largeTitle && <div ref={sentinelRef} aria-hidden="true" className="-mb-px h-px" />}
         <NavBar
