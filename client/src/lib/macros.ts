@@ -6,19 +6,15 @@ export type MacroKey = (typeof MACRO_KEYS)[number];
 // `label` is a getter, not a value: this module is evaluated once at import,
 // before a lazily-loaded non-English catalog has arrived and long before a
 // language switch, so a value captured here stays English forever.
-const macroLabel = (short: string, key: string) => ({
-  short,
-  get label() {
-    return i18n.t(key, { ns: 'common' });
-  },
-});
-
+// Literal keys (not a shared helper taking a key variable): the i18next
+// extractor cannot see through a variable and starts guessing keys from
+// unrelated string literals, which fails `npm run i18n:drift`.
 export const MACRO_LABELS: Record<MacroKey, { short: string; readonly label: string }> = {
-  protein: macroLabel('P', 'macros.protein'),
-  carbs: macroLabel('C', 'macros.carbs'),
-  fat: macroLabel('F', 'macros.fat'),
-  fiber: macroLabel('Fi', 'macros.fiber'),
-  sugar: macroLabel('S', 'macros.sugar'),
+  protein: { short: 'P', get label() { return i18n.t('macros.protein', { ns: 'common' }); } },
+  carbs: { short: 'C', get label() { return i18n.t('macros.carbs', { ns: 'common' }); } },
+  fat: { short: 'F', get label() { return i18n.t('macros.fat', { ns: 'common' }); } },
+  fiber: { short: 'Fi', get label() { return i18n.t('macros.fiber', { ns: 'common' }); } },
+  sugar: { short: 'S', get label() { return i18n.t('macros.sugar', { ns: 'common' }); } },
 };
 
 /** Atwater factors: kcal per gram of each energy-giving macro. Fiber is left out on purpose. */

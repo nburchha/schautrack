@@ -114,7 +114,14 @@
     "draftGramsLabel": "Gram {{name}}",
     "draftRemoveLabel": "{{name}} verwijderen",
     "timeLabel": "Tijdstip van eten",
-    "timeClearLabel": "Tijd wissen"
+    "timeClearLabel": "Tijd wissen",
+    "fieldAmbiguous": "Schrijf {{whole}}, of {{decimal}} voor een decimaal getal",
+    "fieldAmbiguousDecimal": "Schrijf {{decimal}} voor een decimaal getal",
+    "fieldComputedRange": "De calorieën uit deze macro's overschrijden {{max}}",
+    "fieldComputedRangeQty": "Maal {{qty}} overschrijden de calorieën uit deze macro's {{max}}",
+    "fieldInvalid": "Vul een getal of een berekening als 2*150 in",
+    "fieldRange": "Vul een waarde van {{min}} tot {{max}} in",
+    "fieldRangeQty": "Maal {{qty}} moet dit tussen {{min}} en {{max}} blijven"
   },
   "foodSearch": {
     "ariaLabel": "Zoek in de voedingsmiddelencatalogus",

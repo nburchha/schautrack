@@ -114,7 +114,14 @@
     "draftGramsLabel": "Gramas de {{name}}",
     "draftRemoveLabel": "Remover {{name}}",
     "timeLabel": "Hora da refeição",
-    "timeClearLabel": "Limpar a hora"
+    "timeClearLabel": "Limpar a hora",
+    "fieldAmbiguous": "Escreve {{whole}}, ou {{decimal}} para um decimal",
+    "fieldAmbiguousDecimal": "Escreve {{decimal}} para um decimal",
+    "fieldComputedRange": "As calorias destes macros excedem {{max}}",
+    "fieldComputedRangeQty": "Vezes {{qty}}, as calorias destes macros excedem {{max}}",
+    "fieldInvalid": "Introduz um número ou uma conta como 2*150",
+    "fieldRange": "Introduz um valor entre {{min}} e {{max}}",
+    "fieldRangeQty": "Vezes {{qty}}, tem de ficar entre {{min}} e {{max}}"
   },
   "foodSearch": {
     "ariaLabel": "Pesquisar no catálogo de alimentos",

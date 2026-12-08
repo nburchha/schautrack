@@ -120,7 +120,14 @@
     "draftGramsLabel": "Gramy: {{name}}",
     "draftRemoveLabel": "Usuń {{name}}",
     "timeLabel": "Godzina posiłku",
-    "timeClearLabel": "Wyczyść godzinę"
+    "timeClearLabel": "Wyczyść godzinę",
+    "fieldAmbiguous": "Wpisz {{whole}} albo {{decimal}} dla ułamka dziesiętnego",
+    "fieldAmbiguousDecimal": "Wpisz {{decimal}} dla ułamka dziesiętnego",
+    "fieldComputedRange": "Kalorie z tych makr przekraczają {{max}}",
+    "fieldComputedRangeQty": "Razy {{qty}} kalorie z tych makr przekraczają {{max}}",
+    "fieldInvalid": "Wpisz liczbę lub działanie, np. 2*150",
+    "fieldRange": "Wpisz wartość od {{min}} do {{max}}",
+    "fieldRangeQty": "Razy {{qty}} wartość musi mieścić się między {{min}} a {{max}}"
   },
   "foodSearch": {
     "ariaLabel": "Szukaj w katalogu produktów",
