@@ -297,7 +297,7 @@ jobs:
           # Pinned rather than floating: a linter that silently gains checks on
           # its own release schedule turns an unrelated PR red for reasons its
           # author did not introduce. Renovate bumps this deliberately.
-          version: v2.14.0
+          version: v2.15.0
 
   # Deliberately NOT in the `needs` chain of compute-version / build-and-push.
   # govulncheck fails on vulnerabilities published upstream, which happens on
@@ -358,7 +358,7 @@ jobs:
 
       - name: Install uv
         # Test-gate cache only — see the cache-poisoning note in `test`.
-        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0  # zizmor: ignore[cache-poisoning]
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3  # zizmor: ignore[cache-poisoning]
 
       # No Go or Node step: the script talks to the stack over HTTP and seeds
       # its token with psql inside the db container. Everything it needs is
@@ -821,7 +821,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install git-cliff
-        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
+        uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
         with:
           tool: git-cliff
 

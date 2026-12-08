@@ -86,7 +86,7 @@ schautrack/
 - **Motion:** `motion` (springs in `styles/motion.ts`); reduced motion swaps slides for cross-fades
 
 ### Backend
-- **Language:** Go 1.26
+- **Language:** Go 1.27
 - **Router:** go-chi/chi v5 (stdlib-compatible)
 - **Database:** PostgreSQL 18 via jackc/pgx v5
 - **Session Store:** Custom PostgreSQL store (internal/session)

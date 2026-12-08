@@ -247,7 +247,6 @@ func (e *goalsEnv) seedAdjustment(date string, calories int, reason *string, ago
 	}
 }
 
-func strp(s string) *string { return &s }
 
 // TestSessionGoalRecentOrdersDedupesAndCaps: the quick-pick list is newest
 // first, shows one entry per distinct (reason, values), and holds at most 8.

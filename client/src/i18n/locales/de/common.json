@@ -78,7 +78,10 @@
     "dismiss": "Schließen"
   },
   "errors": {
-    "failedToSave": "Speichern fehlgeschlagen"
+    "failedToSave": "Speichern fehlgeschlagen",
+    "forbidden": "Zugriff verweigert",
+    "requestFailed": "Anfrage fehlgeschlagen",
+    "unauthorized": "Nicht angemeldet"
   },
   "notifications": {
     "linkRequestWantsToLink": "{{email}} möchte sich mit dir verknüpfen"
@@ -125,7 +128,7 @@
       },
       "share": {
         "art": "Zwei Wochen aus Tageskästchen, durch eine Verknüpfung verbunden",
-        "body": "Setze deine Ziele, schalte tägliche Todos und Notizen ein und verknüpfe Konten, um den Tag einer anderen Person neben deinem zu sehen.",
+        "body": "Setze deine Ziele, schalte tägliche Aufgaben und Notizen ein und verknüpfe Konten, um den Tag einer anderen Person neben deinem zu sehen.",
         "eyebrow": "Einstellungen",
         "title": "Mach es zu deinem"
       },
@@ -135,7 +138,8 @@
         "eyebrow": "Willkommen",
         "title": "Ein Tag nach dem anderen"
       }
-    }
+    },
+    "setGoal": "Ziel festlegen"
   },
   "actions": {
     "back": "Zurück",
