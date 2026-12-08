@@ -27,12 +27,16 @@ test.describe('Back, when the system already animated it', () => {
     psql(`INSERT INTO calorie_entries (user_id, entry_date, amount, entry_name) VALUES (${user.id}, CURRENT_DATE, 472, 'Back swipe meal')`);
   });
 
-  async function openEntry(browser: import('@playwright/test').Browser, vendor: string) {
+  async function openEntry(browser: import('@playwright/test').Browser, vendor: string, standalone = true) {
     const { context, page } = await loginUser(browser, user.email, user.password);
     await page.setViewportSize(PHONE);
-    await context.addInitScript((v) => {
-      Object.defineProperty(navigator, 'vendor', { get: () => v });
-    }, vendor);
+    await context.addInitScript(
+      ({ v, installed }) => {
+        Object.defineProperty(navigator, 'vendor', { get: () => v });
+        Object.defineProperty(navigator, 'standalone', { value: installed });
+      },
+      { v: vendor, installed: standalone },
+    );
     await page.goto('/today');
     const row = entryRow(page, 'Back swipe meal');
     await expect(row).toBeVisible({ timeout: 15000 });
@@ -107,6 +111,23 @@ test.describe('Back, when the system already animated it', () => {
       expect(f.belowX).toBe(0);
       expect(f.belowOpacity).toBe(1);
     }
+    await context.close();
+  });
+
+  test('in a Safari tab, the toolbar back button (no system animation) still slides the layer out', async ({ browser }) => {
+    const { context, page } = await openEntry(browser, WEBKIT, false);
+    const frames = await sample(page, 'history.back()');
+    expect(frames.filter((f) => f.layerX !== null && f.layerX > 20 && f.layerX < PHONE.width - 20).length).toBeGreaterThan(6);
+    await context.close();
+  });
+
+  test('in a Safari tab, a pop that follows an edge touch is the system swipe: no second slide', async ({ browser }) => {
+    const { context, page } = await openEntry(browser, WEBKIT, false);
+    // What WebKit delivers when the finger goes down at the left edge.
+    await page.evaluate(() => window.dispatchEvent(Object.assign(new Event('touchstart'), { touches: [{ clientX: 5 }] })));
+    const frames = await sample(page, 'history.back()');
+    expect(frames.filter((f) => f.layerX !== null && f.layerX > 0)).toEqual([]);
+    expect(frames.some((f) => f.layerX === null)).toBe(true);
     await context.close();
   });
 

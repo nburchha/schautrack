@@ -7,14 +7,27 @@ function vendor(v: string) {
   vi.spyOn(navigator, 'vendor', 'get').mockReturnValue(v);
 }
 
+const WEBKIT = 'Apple Computer, Inc.';
+
+function installed(on: boolean) {
+  Object.defineProperty(navigator, 'standalone', { value: on, configurable: true });
+}
+
+/** A finger going down at x, as WebKit delivers it to the page. */
+function touchAt(x: number) {
+  window.dispatchEvent(Object.assign(new Event('touchstart'), { touches: [{ clientX: x }] }));
+}
+
 describe('systemBack', () => {
   beforeEach(() => {
     resetSystemBack();
+    installed(true);
     vi.useFakeTimers();
     vi.setSystemTime(0);
     vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
   });
   afterEach(() => {
+    installed(false);
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -33,6 +46,38 @@ describe('systemBack', () => {
     expect(isSystemPop()).toBe(false);
     pop();
     expect(isSystemPop()).toBe(true);
+  });
+
+  describe('in a browser tab (no installed app)', () => {
+    beforeEach(() => installed(false));
+
+    it('keeps animating a pop with no edge touch before it: Safari\'s toolbar back has no system animation', () => {
+      vendor(WEBKIT);
+      pop();
+      expect(isSystemPop()).toBe(false);
+    });
+
+    it('skips the animation for a pop that follows a touch at the left edge', () => {
+      vendor(WEBKIT);
+      touchAt(6);
+      pop();
+      expect(isSystemPop()).toBe(true);
+    });
+
+    it('ignores a touch that began away from the edge', () => {
+      vendor(WEBKIT);
+      touchAt(180);
+      pop();
+      expect(isSystemPop()).toBe(false);
+    });
+
+    it('forgets an edge touch after a few seconds', () => {
+      vendor(WEBKIT);
+      touchAt(6);
+      vi.advanceTimersByTime(4000);
+      pop();
+      expect(isSystemPop()).toBe(false);
+    });
   });
 
   it('keeps animating a pop the app started itself', () => {

@@ -196,6 +196,7 @@ describe("StackOutlet and a pop the system already animated", () => {
 
 	async function popFromAccount(opts: { system: boolean }) {
 		vi.spyOn(navigator, "vendor", "get").mockReturnValue("Apple Computer, Inc.");
+		Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
 		resetSystemBack();
 		render(
 			<MemoryRouter initialEntries={["/settings/account"]}>
@@ -218,7 +219,10 @@ describe("StackOutlet and a pop the system already animated", () => {
 		await userEvent.click(screen.getByText("pop"));
 	}
 
-	afterEach(() => vi.restoreAllMocks());
+	afterEach(() => {
+		Object.defineProperty(navigator, "standalone", { value: false, configurable: true });
+		vi.restoreAllMocks();
+	});
 
 	it("removes the layer at once, with no second slide", async () => {
 		await popFromAccount({ system: true });
