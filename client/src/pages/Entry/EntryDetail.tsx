@@ -7,7 +7,8 @@ import { useRequireAuth } from '@/hooks/useAuth';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { useDeleteEntry } from '@/hooks/useDeleteEntry';
 import { ApiError } from '@/api/client';
-import { deleteComponent, getEntry, setEatenAt, updateComponentGrams, updateEntry, type EntryDetailResponse } from '@/api/entries';
+import { deleteComponent, setEatenAt, updateComponentGrams, updateEntry, type EntryDetailResponse } from '@/api/entries';
+import { entryQueryOptions } from '@/api/entryQuery';
 import { saveEntryAsFood } from '@/api/savedFoods';
 import { MACRO_FIELD, kcalShares } from '@/lib/components';
 import { MACRO_LABELS, type MacroKey } from '@/lib/macros';
@@ -48,11 +49,11 @@ export default function EntryDetail({ viewUserId: viewUserIdProp, backTo = '/tod
   const rawUser = viewUserIdProp ?? Number(searchParams.get('user'));
   const viewUserId = Number.isInteger(rawUser) && rawUser > 0 && rawUser !== user?.id ? rawUser : undefined;
   const canEdit = viewUserId === undefined;
-  const queryKey = ['entry', entryId, viewUserId ?? null];
+  const { queryKey, queryFn } = entryQueryOptions(entryId, viewUserId);
 
   const { data, isLoading, isError, error, isFetching, refetch } = useQuery({
     queryKey,
-    queryFn: () => getEntry(entryId, viewUserId),
+    queryFn,
     enabled: !!user && Number.isInteger(entryId) && entryId > 0,
     // A missing or foreign entry will not appear on retry.
     retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 2,

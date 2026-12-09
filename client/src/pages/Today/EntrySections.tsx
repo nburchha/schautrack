@@ -1,5 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
+import { entryQueryOptions } from '@/api/entryQuery';
 import type { Entry } from '@/types';
 import { DAY_PARTS, groupByDayPart, type DayPart } from '@/lib/dayPart';
 import { MACRO_LABELS, type MacroKey } from '@/lib/macros';
@@ -20,6 +22,8 @@ interface Props {
   canEdit: boolean;
   /** Where a row opens; differs for a linked person's entry. */
   entryHref: (entry: Entry) => string;
+  /** The linked account whose entries these are (read-only days); undefined for your own. Keys the press-down prefetch. */
+  viewUserId?: number;
   /** Shown on an empty day for your own account. */
   onAdd?: () => void;
 }
@@ -36,7 +40,7 @@ export function entryFootnote(entry: Entry, enabledMacros: readonly string[]): s
 }
 
 /** One inset section per part of the day, in the order of the day; empty parts are not shown. */
-export default function EntrySections({ entries, enabledMacros, caloriesEnabled, canEdit, entryHref, onAdd }: Props) {
+export default function EntrySections({ entries, enabledMacros, caloriesEnabled, canEdit, viewUserId, entryHref, onAdd }: Props) {
   const { t } = useTranslation('dashboard');
   const groups = groupByDayPart(entries);
 
@@ -81,6 +85,7 @@ export default function EntrySections({ entries, enabledMacros, caloriesEnabled,
                 enabledMacros={enabledMacros}
                 caloriesEnabled={caloriesEnabled}
                 canEdit={canEdit}
+                viewUserId={viewUserId}
               />
             ))}
           </ListSection>
@@ -90,15 +95,17 @@ export default function EntrySections({ entries, enabledMacros, caloriesEnabled,
   );
 }
 
-export function EntryRow({ entry, href, enabledMacros, caloriesEnabled, canEdit }: {
+export function EntryRow({ entry, href, enabledMacros, caloriesEnabled, canEdit, viewUserId }: {
   entry: Entry;
   href: string;
   enabledMacros: readonly string[];
   caloriesEnabled: boolean;
   canEdit: boolean;
+  viewUserId?: number;
 }) {
   const { t } = useTranslation('dashboard');
   const deleteWithUndo = useDeleteEntry();
+  const queryClient = useQueryClient();
   const name = entry.name || t('entries.unnamedEntryFallback');
   const componentCount = entry.componentCount ?? 0;
 
@@ -106,6 +113,8 @@ export function EntryRow({ entry, href, enabledMacros, caloriesEnabled, canEdit 
     <SwipeToDelete enabled={canEdit} onDelete={() => void deleteWithUndo(entry)} label={t('entries.deleteEntryAriaLabel')}>
       <PushLink
         to={href}
+        // Warm the detail data on press-down so the pushed page opens filled, not as a skeleton.
+        onPointerDown={() => void queryClient.prefetchQuery({ ...entryQueryOptions(entry.id, viewUserId), staleTime: 10_000 })}
         data-testid="entry-row"
         aria-label={t('entries.openMeal', { name })}
         className={cn('row-press flex min-h-[52px] w-full items-center gap-3 bg-cell px-4 py-2 text-label no-underline')}

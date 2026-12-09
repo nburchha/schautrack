@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useDashboardConfig } from '@/hooks/useDashboardConfig';
 import { MIN_QUERY, useFoodSearch } from '@/components/FoodSearch/useFoodSearch';
 import { FoodResults } from '@/components/FoodSearch/FoodResults';
-import { Sheet } from '@/components/ui/Sheet';
+import { Sheet, type Detent } from '@/components/ui/Sheet';
 import { SheetStack, type SheetPage } from '@/components/ui/SheetStack';
 import { GlassButton } from '@/components/ui/GlassButton';
 import { SearchField } from '@/components/ui/SearchField';
@@ -60,6 +60,9 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
 
   const [basket, dispatch] = useReducer(basketReducer, emptyBasket);
   const [pages, setPages] = useState<Page[]>([]);
+  // Opens as a half-height bottom sheet; anything that needs room (the keyboard,
+  // results, a pushed page) lifts it to full height, as iOS does.
+  const [detent, setDetent] = useState<Detent>('medium');
   const [query, setQuery] = useState('');
   const [logging, setLogging] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
@@ -91,6 +94,7 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
     dispatch({ type: 'clear' });
     setPages([]);
     setQuery('');
+    setDetent('medium');
   }, [open]);
 
   const search = useFoodSearch(query);
@@ -100,7 +104,13 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
   const caloriesEnabled = config.data?.caloriesEnabled ?? true;
   const autoCalcCalories = config.data?.autoCalcCalories ?? false;
 
-  const push = (page: Page) => setPages((p) => [...p, page]);
+  // Each of these is an event, not a state to mirror: after a swipe back down to
+  // medium, the next focus, keystroke or pushed page lifts the sheet again.
+  const expand = () => setDetent('large');
+  const push = (page: Page) => {
+    expand();
+    setPages((p) => [...p, page]);
+  };
   const pop = () => setPages((p) => p.slice(0, -1));
   const pageKey = (kind: string) => `${kind}-${Date.now()}`;
 
@@ -164,11 +174,15 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
     <div className="flex flex-col gap-5 pt-1">
       <SearchField
         value={query}
-        onValueChange={setQuery}
+        onValueChange={(v) => {
+          setQuery(v);
+          if (v) expand();
+        }}
         placeholder={t('foodSearch.placeholder')}
         aria-label={t('foodSearch.ariaLabel')}
         data-testid="food-search-input"
         autoFocus={false}
+        onFocus={expand}
         trailing={barcodeEnabled ? (
           <GlassButton
             aria-label={t('entries.scanBarcodeLabel')}
@@ -244,6 +258,10 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
       open={open}
       onClose={onClose}
       title={t('entries.addFood')}
+      detents={['medium', 'large']}
+      mediumRatio={0.62}
+      detent={detent}
+      onDetentChange={setDetent}
       hideTitle={!!top}
       data-testid="add-sheet"
       leading={top ? (
