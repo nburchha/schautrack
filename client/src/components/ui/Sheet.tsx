@@ -8,6 +8,7 @@ import { useIsDesktop } from '@/hooks/useIsDesktop';
 import { cn } from '@/lib/utils';
 import { fade, sheet as sheetSpring } from '@/styles/motion';
 import { GlassButton } from './GlassButton';
+import { useSheetTouchDrag } from './useSheetTouchDrag';
 
 // Past this drag distance (px) or release speed (px/s) a swipe-down dismisses.
 const DISMISS_DISTANCE = 100;
@@ -56,7 +57,6 @@ export function Sheet({ open, onClose, title, hideTitle, detents = ['large'], me
   const reduceMotion = useReducedMotion();
   const dragControls = useDragControls();
   const y = useMotionValue(0);
-  const panelRef = useRef<HTMLDivElement | null>(null);
   const [innerDetent, setInnerDetent] = useState<Detent>(detents[0] ?? 'large');
   const detent = detentProp ?? innerDetent;
   const setDetent = useCallback((d: Detent) => {
@@ -68,20 +68,28 @@ export function Sheet({ open, onClose, title, hideTitle, detents = ['large'], me
   const [panelEl, setPanelEl] = useState<HTMLDivElement | null>(null);
   const [offset, setOffset] = useState(0); // px the panel is pushed down at the medium detent
   const canMedium = detents.includes('medium');
+  const canLarge = detents.includes('large');
 
-  // Reset to the first detent every time the sheet opens.
-  useEffect(() => {
-    if (open) setDetent(detents[0] ?? 'large');
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-arm on open only
+  const wasOpen = useRef(open);
+  // Reset to the first detent when the sheet closes (open -> false), not on
+  // mount/open — so a controlled owner can open straight at `'large'`, while a
+  // reopened sheet is already back at its first detent before paint.
+  useLayoutEffect(() => {
+    const closing = wasOpen.current && !open;
+    wasOpen.current = open;
+    if (!closing) return;
+    const first = detents[0] ?? 'large';
+    setInnerDetent(first);
+    if (detentProp !== undefined && detentProp !== first) onDetentChange?.(first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only on open -> closed transition
   }, [open]);
 
   const measure = useCallback(() => {
-    const panel = panelRef.current;
-    if (!panel || isDesktop || !canMedium) return 0;
-    const full = panel.offsetHeight;
+    if (!panelEl || isDesktop || !canMedium) return 0;
+    const full = panelEl.offsetHeight;
     const medium = Math.round(window.innerHeight * mediumRatio);
     return Math.max(0, full - medium);
-  }, [isDesktop, canMedium, mediumRatio]);
+  }, [panelEl, isDesktop, canMedium, mediumRatio]);
 
   const snapY = useCallback((d: Detent, off: number) => (d === 'medium' ? off : 0), []);
 
@@ -97,17 +105,35 @@ export function Sheet({ open, onClose, title, hideTitle, detents = ['large'], me
   // spring-back after a release that changed nothing needs an explicit animation.
   const restY = snapY(detent, offset);
 
+  // If a drag requested a detent change and `restY` did not move (e.g. a
+  // controlled owner declined the change, or offset === 0), declarative
+  // `animate={{ y: restY }}` won't re-run; spring `y` back to `restY`.
+  const settledFromRestY = useRef<number | null>(null);
+  const [settleTick, setSettleTick] = useState(0);
+  useEffect(() => {
+    if (settledFromRestY.current === null || !open || isDesktop) return;
+    if (settledFromRestY.current === restY) {
+      void animate(y, restY, reduceMotion ? { duration: 0 } : sheetSpring);
+    }
+    settledFromRestY.current = null;
+  }, [settleTick, restY, open, isDesktop, y, reduceMotion]);
+
   // Decide where a finished drag lands: dismiss, change detent, or spring back.
   // `down` is how far the sheet moved from where the gesture began (px, + is down).
   const settle = (down: number, velocityY: number) => {
     const pos = snapY(detent, offset) + down;
     const fastDown = velocityY > DISMISS_VELOCITY;
     const fastUp = velocityY < -EXPAND_VELOCITY;
+    const requestDetent = (next: Detent) => {
+      settledFromRestY.current = restY;
+      setDetent(next);
+      setSettleTick((n) => n + 1);
+    };
     if (detent === 'large') {
       if (down > DISMISS_DISTANCE || fastDown) {
         if (canMedium) {
           haptic('select');
-          setDetent('medium');
+          requestDetent('medium');
           return;
         }
         haptic('tap');
@@ -120,9 +146,9 @@ export function Sheet({ open, onClose, title, hideTitle, detents = ['large'], me
         onClose();
         return;
       }
-      if (-down > EXPAND_DISTANCE || fastUp) {
+      if (canLarge && (-down > EXPAND_DISTANCE || fastUp)) {
         haptic('select');
-        setDetent('large');
+        requestDetent('large');
         return;
       }
     }
@@ -131,89 +157,7 @@ export function Sheet({ open, onClose, title, hideTitle, detents = ['large'], me
 
   const handleDragEnd = (_: PointerEvent, info: PanInfo) => settle(info.offset.y, info.velocity.y);
 
-  // Swipe anywhere: a vertical touch drag on the content moves the sheet the way
-  // iOS does. At the large detent it takes over once the content is scrolled to
-  // the top (otherwise the content scrolls); at medium there is nothing to scroll,
-  // so a pull down dismisses and a pull up expands. Native listeners, because the
-  // takeover has to preventDefault a touchmove and React's are passive.
-  const live = useRef({ settle, detent, canMedium, restY });
-  live.current = { settle, detent, canMedium, restY };
-  useEffect(() => {
-    const el = scrollEl;
-    if (!el || isDesktop || !open) return;
-    let startX = 0;
-    let startY = 0;
-    let mode: 'idle' | 'pending' | 'native' | 'sheet' = 'idle';
-    let base = 0;
-    let origin = 0;
-    let samples: { t: number; y: number }[] = [];
-
-    // A nested scroller that is not at its top owns a downward drag.
-    const nestedScrolled = (target: EventTarget | null) => {
-      for (let n = target instanceof Element ? target : null; n && n !== el; n = n.parentElement) {
-        const oy = getComputedStyle(n).overflowY;
-        if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight && n.scrollTop > 0) return true;
-      }
-      return false;
-    };
-
-    const onStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1) { mode = 'native'; return; }
-      const t = e.touches[0]!;
-      startX = t.clientX;
-      startY = t.clientY;
-      mode = 'pending';
-      samples = [];
-    };
-    const onMove = (e: TouchEvent) => {
-      if (mode === 'native' || mode === 'idle') return;
-      const t = e.touches[0]!;
-      const dy = t.clientY - startY;
-      if (mode === 'pending') {
-        const dx = t.clientX - startX;
-        if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
-        if (Math.abs(dx) > Math.abs(dy)) { mode = 'native'; return; }
-        const { detent: d, canMedium: cm } = live.current;
-        const down = dy > 0;
-        const take = down
-          ? (d === 'medium' || (el.scrollTop <= 0 && !nestedScrolled(e.target)))
-          : (cm && d === 'medium');
-        if (!take) { mode = 'native'; return; }
-        mode = 'sheet';
-        base = y.get();
-        origin = t.clientY; // no jump: the sheet starts moving from here
-        el.style.overflowY = 'hidden'; // stop the content scrolling under the finger
-      }
-      if (e.cancelable) e.preventDefault();
-      let pos = base + (t.clientY - origin);
-      if (pos < 0) pos *= 0.15; // rubber band past the top
-      y.set(pos);
-      const now = performance.now();
-      samples.push({ t: now, y: t.clientY });
-      samples = samples.filter((s) => now - s.t < 100);
-    };
-    const onEnd = () => {
-      if (mode !== 'sheet') { mode = 'idle'; return; }
-      mode = 'idle';
-      el.style.overflowY = '';
-      const first = samples[0];
-      const last = samples[samples.length - 1];
-      const velocity = first && last && last.t > first.t ? ((last.y - first.y) / (last.t - first.t)) * 1000 : 0;
-      live.current.settle(y.get() - base, velocity);
-    };
-
-    el.addEventListener('touchstart', onStart, { passive: true });
-    el.addEventListener('touchmove', onMove, { passive: false });
-    el.addEventListener('touchend', onEnd);
-    el.addEventListener('touchcancel', onEnd);
-    return () => {
-      el.removeEventListener('touchstart', onStart);
-      el.removeEventListener('touchmove', onMove);
-      el.removeEventListener('touchend', onEnd);
-      el.removeEventListener('touchcancel', onEnd);
-      el.style.overflowY = '';
-    };
-  }, [scrollEl, isDesktop, open, y]);
+  useSheetTouchDrag({ scrollEl, enabled: open && !isDesktop, y, state: { detent, canMedium, canLarge, settle } });
 
   const panelMotion = isDesktop
     ? {
@@ -256,7 +200,8 @@ export function Sheet({ open, onClose, title, hideTitle, detents = ['large'], me
                 }}
               >
                 <motion.div
-                  ref={(el: HTMLDivElement | null) => { panelRef.current = el; setPanelEl(el); }}
+                  ref={setPanelEl}
+                  data-detent={detent}
                   {...panelMotion}
                   drag={isDesktop ? false : 'y'}
                   dragControls={dragControls}

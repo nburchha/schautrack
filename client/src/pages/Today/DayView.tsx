@@ -76,6 +76,7 @@ export default function DayView({ userId, date, onSelectDate, canEdit, shares = 
           enabledMacros={day.goal.enabledMacros}
           caloriesEnabled={day.goal.caloriesEnabled}
           canEdit={canEdit}
+          viewUserId={canEdit ? undefined : userId}
           entryHref={entryHref}
           onAdd={canEdit ? onAdd : undefined}
         />

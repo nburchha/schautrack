@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import AddSheet from './AddSheet';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 1, timezone: 'UTC' } }) }));
@@ -31,14 +31,44 @@ const oats = {
 function renderSheet(date = '2026-08-05') {
   const onClose = vi.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
+  const tree = (open: boolean) => (
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <AddSheet open onClose={onClose} date={date} />
+        <AddSheet open={open} onClose={onClose} date={date} />
       </MemoryRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return { onClose };
+  const { rerender } = render(tree(true));
+  return { onClose, setOpen: (open: boolean) => rerender(tree(open)) };
+}
+
+// Reduced motion: animations land on their target in one frame, so a swipe has a settled sheet to start from.
+beforeAll(() => {
+  window.matchMedia = ((q: string) => ({
+    matches: q.includes('reduce'),
+    media: q,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+});
+
+const sheetEl = () => screen.getByTestId('add-sheet');
+const detentOf = () => sheetEl().getAttribute('data-detent');
+
+async function settled() {
+  await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+}
+
+/** A long pull down on the content, as a finger would, back to the medium detent. */
+function swipeDownToMedium() {
+  const scroller = sheetEl().querySelector('[data-sheet-scroll]')!;
+  const finger = (y: number) => ({ touches: [{ clientX: 100, clientY: y }], changedTouches: [{ clientX: 100, clientY: y }] });
+  fireEvent.touchStart(scroller, finger(300));
+  fireEvent.touchMove(scroller, finger(310));
+  fireEvent.touchMove(scroller, finger(520));
+  fireEvent.touchEnd(scroller, { touches: [], changedTouches: [{ clientX: 100, clientY: 520 }] });
 }
 
 beforeEach(() => {
@@ -123,5 +153,110 @@ describe('AddSheet', () => {
   it('shows no basket until something is picked', () => {
     renderSheet();
     expect(screen.queryByTestId('basket-bar')).toBeNull();
+  });
+
+  describe('detent', () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+    afterEach(() => {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', original);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetHeight;
+    });
+
+    it('opens as a medium sheet showing 62% of the screen', () => {
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 800 });
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 1000 });
+      renderSheet();
+      expect(detentOf()).toBe('medium');
+      expect(sheetEl().style.getPropertyValue('--detent-offset')).toBe('180px');
+    });
+
+    it('expands when the search field gets focus', async () => {
+      const user = userEvent.setup();
+      renderSheet();
+      expect(detentOf()).toBe('medium');
+      await user.click(screen.getByTestId('food-search-input'));
+      expect(detentOf()).toBe('large');
+    });
+
+    it('expands on the first character, before a search even starts', async () => {
+      const user = userEvent.setup();
+      renderSheet();
+      fireEvent.change(screen.getByTestId('food-search-input'), { target: { value: 'o' } });
+      expect(detentOf()).toBe('large');
+      expect(searchFoods).not.toHaveBeenCalled();
+      await user.clear(screen.getByTestId('food-search-input'));
+    });
+
+    it('expands again on typing after a swipe back down to medium, with the field still focused', async () => {
+      const user = userEvent.setup();
+      renderSheet();
+      await settled();
+      await user.type(screen.getByTestId('food-search-input'), 'oat');
+      expect(detentOf()).toBe('large');
+      swipeDownToMedium();
+      expect(detentOf()).toBe('medium');
+      // Already searching and already focused: only the keystroke can lift it.
+      await user.type(screen.getByTestId('food-search-input'), 's');
+      expect(detentOf()).toBe('large');
+    });
+
+    it('expands on the next one-character edit after a swipe down', async () => {
+      const user = userEvent.setup();
+      renderSheet();
+      await settled();
+      await user.type(screen.getByTestId('food-search-input'), 'o');
+      swipeDownToMedium();
+      expect(detentOf()).toBe('medium');
+      await user.type(screen.getByTestId('food-search-input'), 'a');
+      expect(detentOf()).toBe('large');
+    });
+
+    it('expands when a page is pushed, even after swiping down while a search is showing', async () => {
+      const user = userEvent.setup();
+      renderSheet();
+      await settled();
+      await user.type(screen.getByTestId('food-search-input'), 'oat');
+      const result = await screen.findByTestId('food-search-result');
+      swipeDownToMedium();
+      expect(detentOf()).toBe('medium');
+      await user.click(result);
+      expect(screen.getByTestId('food-search-grams')).toBeInTheDocument();
+      expect(detentOf()).toBe('large');
+    });
+
+    it('expands for a pushed page without any search too', async () => {
+      const user = userEvent.setup();
+      renderSheet();
+      await user.click(screen.getByTestId('add-manual'));
+      expect(detentOf()).toBe('large');
+    });
+
+    it('does not fight a swipe down: it stays medium until the next focus, keystroke or page', async () => {
+      const user = userEvent.setup();
+      renderSheet();
+      await settled();
+      await user.type(screen.getByTestId('food-search-input'), 'oat');
+      swipeDownToMedium();
+      await settled();
+      expect(detentOf()).toBe('medium');
+    });
+
+    it('reopens at medium with a clean slate after closing from large', async () => {
+      const user = userEvent.setup();
+      const { setOpen } = renderSheet();
+      await user.type(screen.getByTestId('food-search-input'), 'oat');
+      await user.click(await screen.findByTestId('food-search-result'));
+      expect(detentOf()).toBe('large');
+
+      setOpen(false);
+      await waitFor(() => expect(screen.queryByTestId('add-sheet')).toBeNull());
+      setOpen(true);
+      // Straight at medium on the first render, not large and then back.
+      expect(detentOf()).toBe('medium');
+      expect(screen.getByTestId('food-search-input')).toHaveValue('');
+      expect(screen.queryByTestId('food-search-grams')).toBeNull();
+      await settled();
+      expect(detentOf()).toBe('medium');
+    });
   });
 });

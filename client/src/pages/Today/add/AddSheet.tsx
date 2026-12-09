@@ -94,20 +94,23 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
     dispatch({ type: 'clear' });
     setPages([]);
     setQuery('');
+    setDetent('medium');
   }, [open]);
 
   const search = useFoodSearch(query);
   // Typing decides what is shown at once; the debounced `search.active` only decides when to ask the server.
   const searching = query.trim().length >= MIN_QUERY;
-  const needsRoom = searching || pages.length > 0;
-  useEffect(() => {
-    if (open && needsRoom) setDetent('large');
-  }, [open, needsRoom]);
   const enabledMacros = config.data?.enabledMacros ?? [];
   const caloriesEnabled = config.data?.caloriesEnabled ?? true;
   const autoCalcCalories = config.data?.autoCalcCalories ?? false;
 
-  const push = (page: Page) => setPages((p) => [...p, page]);
+  // Each of these is an event, not a state to mirror: after a swipe back down to
+  // medium, the next focus, keystroke or pushed page lifts the sheet again.
+  const expand = () => setDetent('large');
+  const push = (page: Page) => {
+    expand();
+    setPages((p) => [...p, page]);
+  };
   const pop = () => setPages((p) => p.slice(0, -1));
   const pageKey = (kind: string) => `${kind}-${Date.now()}`;
 
@@ -171,12 +174,15 @@ export default function AddSheet({ open, onClose, date }: { open: boolean; onClo
     <div className="flex flex-col gap-5 pt-1">
       <SearchField
         value={query}
-        onValueChange={setQuery}
+        onValueChange={(v) => {
+          setQuery(v);
+          if (v) expand();
+        }}
         placeholder={t('foodSearch.placeholder')}
         aria-label={t('foodSearch.ariaLabel')}
         data-testid="food-search-input"
         autoFocus={false}
-        onFocus={() => setDetent('large')}
+        onFocus={expand}
         trailing={barcodeEnabled ? (
           <GlassButton
             aria-label={t('entries.scanBarcodeLabel')}
