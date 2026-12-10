@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { markAppBack } from '@/lib/systemBack';
 
 /** Router state PushLink / usePush attach, naming the page that pushed this one. */
 export interface StackState {
@@ -19,7 +20,11 @@ export function useStackBack(parentPath: string) {
   return useCallback(() => {
     const state = location.state as StackState | null;
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (state?.stackParent === parentPath && idx > 0) navigate(-1);
+    if (state?.stackParent === parentPath && idx > 0) {
+      // Ours, so the pop it causes animates — see lib/systemBack.
+      markAppBack();
+      navigate(-1);
+    }
     else navigate(parentPath, { replace: true });
   }, [navigate, location.state, parentPath]);
 }

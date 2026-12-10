@@ -13,6 +13,10 @@ import { StackRootContext } from './StackRootContext';
 const BACK_FRACTION = 0.35;
 const BACK_VELOCITY = 500;
 
+// What a layer does when it leaves. `systemPop` is AnimatePresence's `custom`.
+const leaveSlide = { leave: (systemPop?: boolean) => ({ x: '100%', ...(systemPop ? { transition: { duration: 0 } } : null) }) };
+const leaveFade = { leave: (systemPop?: boolean) => ({ opacity: 0, ...(systemPop ? { transition: { duration: 0 } } : null) }) };
+
 /**
  * One pushed page: a fixed overlay with its own scroll box that slides in from
  * the right over the page that pushed it. The page below stays mounted (it keeps
@@ -48,9 +52,12 @@ export default function StackLayer({ children }: { children: ReactNode }) {
     void animate(x, 0, push);
   };
 
+  // `exit` is a variant so AnimatePresence can pass `custom` to a layer that is
+  // already leaving: true when the system's swipe-back has animated the pop, and
+  // the layer must go without a second slide (lib/systemBack, StackOutlet).
   const motionProps = reduceMotion
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: fade }
-    : { initial: { x: '100%' }, animate: { x: 0 }, exit: { x: '100%' }, transition: push };
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: 'leave', variants: leaveFade, transition: fade }
+    : { initial: { x: '100%' }, animate: { x: 0 }, exit: 'leave', variants: leaveSlide, transition: push };
 
   // Layers portal into one shared root instead of nesting in the page below:
   // a fixed element inside another layer's scroll box (and its transform while

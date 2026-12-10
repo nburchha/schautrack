@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Page } from "./Page";
 import { StackRootContext } from "./StackRootContext";
 import { useStackBack } from "./useStackBack";
+import { markAppBack, resetSystemBack } from "@/lib/systemBack";
 
 function Where() {
 	return <div data-testid="where">{useLocation().pathname}</div>;
@@ -181,5 +182,56 @@ describe("useStackBack", () => {
 		);
 		await userEvent.click(screen.getByText("back"));
 		expect(screen.getByTestId("where")).toHaveTextContent(/^\/settings$/);
+	});
+});
+
+describe("StackOutlet and a pop the system already animated", () => {
+	// The pop is navigated by hand (MemoryRouter never fires popstate); what the
+	// test controls is whether the app had marked it as its own.
+	function Pop() {
+		const navigate = useNavigate();
+		return <button onClick={() => navigate("/settings", { replace: true })}>pop</button>;
+	}
+	const layers = () => document.querySelectorAll("[data-stack-layer]").length;
+
+	async function popFromAccount(opts: { system: boolean }) {
+		vi.spyOn(navigator, "vendor", "get").mockReturnValue("Apple Computer, Inc.");
+		Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
+		resetSystemBack();
+		render(
+			<MemoryRouter initialEntries={["/settings/account"]}>
+				<Pop />
+				<Shell>
+					<Routes>
+						<Route path="/settings" element={<Page largeTitle="Settings">s</Page>}>
+							<Route path="account" element={<Page title="Account" backTo="/settings">a</Page>} />
+						</Route>
+					</Routes>
+				</Shell>
+			</MemoryRouter>,
+		);
+		expect(layers()).toBe(1);
+		if (opts.system) window.dispatchEvent(new PopStateEvent("popstate"));
+		else {
+			markAppBack();
+			window.dispatchEvent(new PopStateEvent("popstate"));
+		}
+		await userEvent.click(screen.getByText("pop"));
+	}
+
+	afterEach(() => {
+		Object.defineProperty(navigator, "standalone", { value: false, configurable: true });
+		vi.restoreAllMocks();
+	});
+
+	it("removes the layer at once, with no second slide", async () => {
+		await popFromAccount({ system: true });
+		expect(layers()).toBe(0);
+	});
+
+	it("still lets the layer slide out when the app started the back itself", async () => {
+		await popFromAccount({ system: false });
+		// Held by AnimatePresence while its exit plays.
+		expect(layers()).toBe(1);
 	});
 });
