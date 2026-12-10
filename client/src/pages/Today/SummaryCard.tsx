@@ -22,6 +22,12 @@ interface Props {
    * and is not a button (a linked account's day).
    */
   onEdit?: () => void;
+  /**
+   * The shown day is still loading. `goal` only supplies the card's shape (what is
+   * tracked) so it stays mounted and the rings sweep in when the day arrives;
+   * its numbers are never shown, and the card is not editable.
+   */
+  loading?: boolean;
 }
 
 const RING_VAR: Record<string, string> = {
@@ -49,7 +55,7 @@ const label = (key: string) => MACRO_LABELS[key as MacroKey]?.label || key;
  * min-goal that is not reached yet is no failure at midday, so macros never
  * turn red.
  */
-export default function SummaryCard({ goal, eatenCalories, macroTotals, overThreshold, onEdit }: Props) {
+export default function SummaryCard({ goal, eatenCalories, macroTotals, overThreshold, onEdit, loading }: Props) {
   const { t } = useTranslation('dashboard');
   // Sugar stays a Settings option and is never part of this card.
   const macros = goal.enabledMacros.filter((k) => k !== 'sugar');
@@ -64,34 +70,37 @@ export default function SummaryCard({ goal, eatenCalories, macroTotals, overThre
     );
   }
 
-  const remaining = calorieGoal != null ? calorieGoal - eatenCalories : null;
+  const remaining = !loading && calorieGoal != null ? calorieGoal - eatenCalories : null;
+  const ringGoal = loading ? null : calorieGoal;
   const eaten = (key: string) => macroTotals[key] || 0;
 
   return (
     <section
       aria-label={t('todayPanel.title')}
-      data-testid="today-panel"
+      aria-busy={loading || undefined}
+      data-testid={loading ? 'today-panel-skeleton' : 'today-panel'}
       className="relative flex flex-col gap-4 rounded-cell bg-cell p-5"
     >
       {goal.caloriesEnabled && (
         <div className="flex items-center gap-5">
-          <ActivityRing value={eatenCalories} goal={calorieGoal} color={overThreshold ? 'var(--red)' : 'var(--tint)'} size={112} strokeWidth={13}>
+          <ActivityRing value={eatenCalories} goal={ringGoal} color={overThreshold ? 'var(--red)' : 'var(--tint)'} size={112} strokeWidth={13}>
             <span
-              data-testid="today-eaten"
+              data-testid={loading ? undefined : 'today-eaten'}
               className={cn('font-bold tabular-nums text-label', formatNumber(eatenCalories).length >= 5 ? 'text-title2' : 'text-title1')}
             >
-              {formatNumber(eatenCalories)}
+              {loading ? '–' : formatNumber(eatenCalories)}
             </span>
             <span className="mt-1 text-caption1 text-label-2">kcal</span>
           </ActivityRing>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {calorieGoal != null ? (
-              <span data-testid="today-goal" className="text-subheadline tabular-nums text-label-2">
-                {t('todayPanel.ofGoal', { goal: formatNumber(calorieGoal) })}
+              <span data-testid={loading ? undefined : 'today-goal'} className="text-subheadline tabular-nums text-label-2">
+                {loading ? '\u00a0' : t('todayPanel.ofGoal', { goal: formatNumber(calorieGoal) })}
               </span>
             ) : (
               <span className="text-subheadline text-label-2">kcal</span>
             )}
+            {loading && calorieGoal != null && <span aria-hidden="true" className="text-headline">&nbsp;</span>}
             {remaining != null && (
               <span
                 data-testid="today-remaining"
@@ -102,7 +111,7 @@ export default function SummaryCard({ goal, eatenCalories, macroTotals, overThre
                   : t('todayPanel.kcalOver', { amount: formatNumber(-remaining) })}
               </span>
             )}
-            {goal.adjusted && (
+            {goal.adjusted && !loading && (
               <p
                 data-testid="today-adjusted"
                 className="mt-1 inline-flex w-fit max-w-full items-center gap-1.5 rounded-full bg-tint-soft px-2.5 py-1 text-caption1 text-tint"
@@ -126,11 +135,11 @@ export default function SummaryCard({ goal, eatenCalories, macroTotals, overThre
             const g = goal.macroGoals[key];
             const testId = key === 'fiber' ? 'today-fiber' : `today-macro-${key}`;
             return (
-              <div key={key} data-testid={testId} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-                <ActivityRing value={eaten(key)} goal={g ?? null} color={RING_VAR[key] ?? 'var(--tint)'} size={44} strokeWidth={6} />
+              <div key={key} data-testid={loading ? undefined : testId} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+                <ActivityRing value={eaten(key)} goal={loading ? null : (g ?? null)} color={RING_VAR[key] ?? 'var(--tint)'} size={44} strokeWidth={6} />
                 <div className={cn('text-caption2 font-bold uppercase tracking-wider', TEXT_COLOR[key])}>{label(key)}</div>
                 <div className="whitespace-nowrap text-caption1 font-semibold tabular-nums text-label-2">
-                  {g ? t('todayPanel.gramsOfGoal', { eaten: eaten(key), goal: g }) : t('todayPanel.grams', { eaten: eaten(key) })}
+                  {loading ? '\u00a0' : g ? t('todayPanel.gramsOfGoal', { eaten: eaten(key), goal: g }) : t('todayPanel.grams', { eaten: eaten(key) })}
                 </div>
               </div>
             );
@@ -138,7 +147,7 @@ export default function SummaryCard({ goal, eatenCalories, macroTotals, overThre
         </div>
       )}
 
-      {onEdit && (
+      {onEdit && !loading && (
         <button
           type="button"
           data-testid="today-edit"

@@ -77,3 +77,15 @@ describe('SummaryCard', () => {
     expect(screen.getByRole('link')).toBeInTheDocument();
   });
 });
+
+describe('SummaryCard while the day loads', () => {
+  it('keeps the card mounted but shows no numbers, no goal and no edit button', () => {
+    renderCard({ loading: true, onEdit: vi.fn(), eatenCalories: 0, macroTotals: {} });
+    expect(screen.getByTestId('today-panel-skeleton')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByTestId('today-panel')).toBeNull();
+    expect(screen.queryByTestId('today-eaten')).toBeNull();
+    expect(screen.queryByTestId('today-goal')).toBeNull();
+    expect(screen.queryByTestId('today-remaining')).toBeNull();
+    expect(screen.queryByTestId('today-edit')).toBeNull();
+  });
+});

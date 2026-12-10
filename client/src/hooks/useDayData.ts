@@ -57,9 +57,15 @@ export function useDayData({ userId, date, nutrition = true, weight = true }: {
   // Placeholder data from a neighbouring day is never presented as this day's goal.
   const goal: DayGoal | undefined = day.data?.goal?.date === date ? day.data.goal : undefined;
 
+  // Which nutrients the account tracks (not what the day's numbers are): lets the
+  // summary card stay mounted, rings zeroed, while a neighbouring day loads.
+  const loadingGoal: DayGoal | undefined = goal ? undefined : day.isPlaceholderData ? day.data?.goal : undefined;
+
   return {
     entries: entries ?? [],
     goal,
+    /** The previous day's goal while this day loads — for its shape only, never its numbers. */
+    loadingGoal,
     total,
     macroTotals,
     weight: weightQuery.data?.entry ?? null,
